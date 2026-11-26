@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="{{NAME}}">
+<title>{{NAME}}</title>
+<meta name="theme-color" content="{{BRAND}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side" id="side">
+    <a class="jjbrand" href="#/dashboard" aria-label="Home"><img src="/logo.png" alt="{{NAME}}"></a>
+    <div class="acctpick" id="acctPick" hidden>
+      <label for="acctSel">Company</label>
+      <select id="acctSel"></select>
+      <label for="userSel" style="margin-top:6px">You are</label>
+      <select id="userSel"></select>
+    </div>
+    <nav id="nav" aria-label="Main"></nav>
+    <div class="side-foot" id="status"></div>
+  </aside>
+  <main class="main" id="main" tabindex="-1"></main>
+</div>
+<nav class="bottomnav" id="bottomnav" aria-label="Main (mobile)"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="modal-bg" id="modal" hidden><div class="modal" id="modalBox" role="dialog" aria-modal="true"></div></div>
+<script src="/shared/draw.js"></script>
+<script src="/app.js"></script>
+<script src="/app-crm.js"></script>
+<script src="/app-inst.js"></script>
+<script src="/app-sup.js"></script>
+<script src="/app-jj.js"></script>
+<script src="/app-roof.js"></script>
+</body>
+</html>

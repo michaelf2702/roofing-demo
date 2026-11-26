@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f3337">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="{{NAME}}">
+<title>{{NAME}} · Log in</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#eef1f2;color:#1d2226;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;align-items:flex-start;justify-content:center;padding:28px 14px}
+.box{background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.08);width:100%;max-width:460px;padding:26px 22px}
+.logo{display:block;width:240px;max-width:80%;margin:0 auto 6px}
+h1{font-size:20px;margin:14px 0 4px;text-align:center}
+.sub{color:#5f6b72;text-align:center;margin:0 0 16px;font-size:14.5px}
+.grp{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:{{ACCENT}};margin:14px 2px 8px}
+.names{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.names button{border:1.5px solid #dde3e5;background:#fff;border-radius:12px;padding:14px 6px;font-weight:700;font-size:15.5px;cursor:pointer}
+.names button:hover,.names button:focus-visible{border-color:{{ACCENT}};outline:none}
+.names button small{display:block;font-weight:500;font-size:11.5px;color:#7b868c;margin-top:2px}
+label{display:block;font-size:13.5px;font-weight:600;color:#4b565c;margin:12px 0 5px}
+input[type=password],input[type=text]{width:100%;font:inherit;font-size:17px;padding:13px 12px;border:1.5px solid #cfd8dc;border-radius:10px}
+input:focus{border-color:{{ACCENT}};outline:none}
+.rem{display:flex;align-items:center;gap:9px;margin:14px 2px 4px;font-size:15px;font-weight:600;color:#1d2226}
+.rem input{width:20px;height:20px}
+.go{display:block;width:100%;border:0;border-radius:12px;background:{{ACCENT}};color:#fff;font-weight:800;font-size:17px;padding:15px;margin-top:14px;cursor:pointer}
+.go:disabled{opacity:.6}
+.back{display:block;margin:14px auto 0;background:none;border:0;color:#5f6b72;font-size:14.5px;text-decoration:underline;cursor:pointer}
+.err{background:#f9e5e2;color:#9b2f25;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14.5px;font-weight:600}
+.note{background:#fff6e0;border-radius:10px;padding:12px;font-size:14.5px;color:#5a4300;margin-top:10px}
+.who{text-align:center;font-size:22px;font-weight:800;margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="box">
+  <img class="logo" src="/logo.png" alt="{{NAME}}">
+  <div id="v"></div>
+</div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let ST = null;
+async function post(p, b) { const r = await fetch(p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Something went wrong"); return d; }
+async function load() {
+  ST = await (await fetch("/api/auth/status")).json();
+  if (ST.me) { location.href = "/"; return; }
+  pick();
+}
+function pick() {
+  const btn = p => `<button type="button" data-n="${esc(p.name)}">${esc(p.name)}${p.status === "set" ? "" : `<small>${p.status === "code" ? "set up" : "not set up"}</small>`}</button>`;
+  const office = ST.people.filter(p => p.office), fit = ST.people.filter(p => !p.office);
+  $("#v").innerHTML = `<h1>Who are you?</h1><p class="sub">Tap your name to log in.</p>
+    <div class="grp">Office</div><div class="names">${office.map(btn).join("")}</div>
+    <div class="grp">{{WORKERS}}</div><div class="names">${fit.map(btn).join("")}</div>`;
+  document.querySelectorAll("[data-n]").forEach(b => b.onclick = () => person(ST.people.find(p => p.name === b.dataset.n)));
+}
+function person(p) {
+  let mode = p.status === "set" ? "login" : p.office && !ST.officeSet ? "first" : "code";
+  const draw = () => {
+    $("#v").innerHTML = `<div class="who">${esc(p.name)}</div>
+      ${mode === "login" ? `<label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password">`
+        : mode === "first" ? `<p class="sub" style="margin-top:8px">You're the first office login. Choose a password (at least 4 characters).</p><label for="pw">New password</label><input type="password" id="pw" autocomplete="new-password">`
+        : `<div class="note">First time? Enter the 6-digit setup code the office sent you, then choose your password.</div><label for="code">Setup code</label><input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><label for="pw">Choose a password (at least 4 characters)</label><input type="password" id="pw" autocomplete="new-password">`}
+      <label class="rem"><input type="checkbox" id="rem" checked> Remember me on this phone</label>
+      <button class="go" id="go">${mode === "login" ? "Log in" : "Set password and log in"}</button><div id="err"></div>
+      ${mode === "login" ? `<button class="back" id="useCode">Forgotten it? Use a setup code from the office</button>` : ""}
+      <button class="back" id="back">Not ${esc(p.name)}? Go back</button>`;
+    $("#back").onclick = pick;
+    if ($("#useCode")) $("#useCode").onclick = () => { mode = "code"; draw(); };
+    const go = async () => {
+      const b = $("#go"); b.disabled = true; $("#err").innerHTML = "";
+      try {
+        const pw = $("#pw").value, rem = $("#rem").checked;
+        if (mode === "login") await post("/api/auth/login", { name: p.name, password: pw, remember: rem });
+        else await post("/api/auth/setup", { name: p.name, password: pw, code: mode === "code" ? $("#code").value : "", first: mode === "first", remember: rem });
+        location.href = "/";
+      } catch (e) { $("#err").innerHTML = `<div class="err">${esc(e.message)}</div>`; b.disabled = false; }
+    };
+    $("#go").onclick = go;
+    $("#v").querySelectorAll("input").forEach(i => i.onkeydown = e => { if (e.key === "Enter") go(); });
+    setTimeout(() => ($("#code") || $("#pw")).focus(), 30);
+  };
+  draw();
+}
+load().catch(() => { $("#v").innerHTML = '<p class="sub">Could not reach the app. Check your signal and try again.</p>'; });
+</script>
+</body>
+</html>

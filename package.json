@@ -1,0 +1,25 @@
+{
+  "name": "zeloslux-roofing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zeloslux trade app, roofing.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --no-warnings --env-file-if-exists=.env server.js",
+    "dev": "node --watch --no-warnings --env-file-if-exists=.env server.js",
+    "reset-data": "rm -f data/jjwindows.db data/jjwindows.db-wal data/jjwindows.db-shm && echo 'Demo data will be re-seeded on next start'",
+    "test": "node --no-warnings smoke-test.js"
+  },
+  "dependencies": {
+    "express": "4.22.3",
+    "imapflow": "2.1.2",
+    "mailparser": "3.9.31",
+    "nodemailer": "10.0.12",
+    "pdf-parse": "1.1.1",
+    "pdfkit": "0.15.2",
+    "svg-to-pdfkit": "0.1.8"
+  }
+}
