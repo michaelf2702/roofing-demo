@@ -48,6 +48,7 @@ AUTH.routes(app);
 /* ---------------- public routes ---------------- */
 app.get("/health", (_req, res) => res.json({ ok: true }));
 require("./legal")(app);
+require("./video")(app); // public 2-minute video page: /video
 const INV = require("./invoices-sup"); INV.publicRoutes(app); // invoice share links for installers (public, unguessable token)
 const AutoInv = require("./autoinv"); AutoInv.publicRoutes(app); // customer invoice links (public, unguessable token)
 const CQ = require("./custquote"); CQ.publicRoutes(app); // installer → homeowner quotation links (public, unguessable token)
