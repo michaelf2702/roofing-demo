@@ -215,6 +215,7 @@ function startScheduler() {
     n++;
     try { await Mail.followUpTick(); } catch (e) { console.error("[scheduler] follow-ups", e.message); }
     try { await Social.tick(); } catch (e) { console.error("[scheduler] social", e.message); }
+    try { await require("./autoinv").tick(); } catch (e) { console.error("[scheduler] invoices", e.message); }
     if (n % 2 === 0 && Mail.configured()) Mail.sync().catch(() => {});
   };
   setTimeout(tick, 15e3);

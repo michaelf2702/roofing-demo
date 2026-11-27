@@ -228,7 +228,9 @@ async function pageLead(ref) {
   wireLead(l);
 }
 const reloadLead = l => pageLead(l.ref);
-async function go(l, path, body, msg) { try { const r = await leadApi(`/${l.ref}${path}`, body); if (msg) toast(msg); pageLead(l.ref); return r; } catch (er) { toast(er.message); } }
+async function go(l, path, body, msg) { try { const r = await leadApi(`/${l.ref}${path}`, body); if (msg) toast(msg); pageLead(l.ref);
+  if (path === "/stage" || path === "/signoff") setTimeout(() => { if (location.hash.includes(l.ref) && $("#modal").hidden) pageLead(l.ref); }, 1800); // automatic invoices are emailed in the background
+  return r; } catch (er) { toast(er.message); } }
 
 function customerCard(l) {
   return `<section class="card"><h2>Customer <button class="btn sm" type="button" id="editL">Edit</button></h2><div class="pad">
@@ -282,7 +284,7 @@ function nextCard(l) {
   if (st === "date_confirmed") return head(`Fitting ${l.fit_date ? fmtDate(l.fit_date) : ""}${l.fitter ? " · " + esc(l.fitter.name) : ""}`, "On the day, the fitter signs the job off from My day: signature, after photos and any snags.") +
     `<div class="inline"><button class="btn pri" type="button" data-signoff>✍ Sign off the job</button><button class="btn" type="button" data-snag>⚑ Log a snag</button>${fitInputs(l)}</div>` + end;
   if (st === "completed" && isRoof()) return head(l.fensa_done_at ? "Completed: guarantee issued" : `${CERT()}${l.fensaDays != null ? ` (${l.fensaDays <= 0 ? "overdue" : l.fensaDays + " days left"})` : ""}`,
-    l.fensa_done_at ? `Guarantee / certificate: <b>${esc(l.fensa_ref)}</b>. Next, send the invoice.` : esc(S.cat.trade.certificate.hint)) +
+    (l.fensa_done_at ? `Guarantee / certificate: <b>${esc(l.fensa_ref)}</b>.` : esc(S.cat.trade.certificate.hint)) + ((fi => fi ? ` <span class="pill st-won">🧾 ${esc(fi.number)} ${fi.sent_at ? "sent to " + fn : "made"} automatically</span>` : l.fensa_done_at ? " Next, send the invoice." : "")((l.invoices || []).find(i => i.data.kind === "final")))) +
     `<div class="inline">${l.fensa_done_at ? "" : `<input type="text" id="fensaIn" placeholder="Guarantee or certificate number" style="max-width:240px"><button class="btn pri" type="button" id="fensaB">Save</button><button class="btn" type="button" data-upload="cert">📎 Upload</button>`}
       <button class="btn ${l.fensa_done_at ? "acc" : ""}" type="button" data-stage2="invoice">→ Move to Payment: Invoice</button><button class="btn" type="button" data-snag>⚑ Log a snag</button></div>` + end;
   if (st === "completed") return head(l.fensa_done_at ? "Completed and registered" : `Register with FENSA / Certass${l.fensaDays != null ? ` (${l.fensaDays <= 0 ? "overdue" : l.fensaDays + " days left"})` : ""}`,
@@ -291,7 +293,10 @@ function nextCard(l) {
       <button class="btn ${l.fensa_done_at ? "acc" : ""}" type="button" data-stage2="invoice">→ Move to Payment: Invoice</button><button class="btn" type="button" data-snag>⚑ Log a snag</button></div>` + end;
   if (st === "snags") return head(`${plural(l.openSnags, "snag")} to fix${l.snag_visit ? " · visit " + fmtWhen(l.snag_visit) : ""}`, "Book the visit, tick snags off as they're fixed, then move on to payment.") +
     `<div class="inline"><input type="datetime-local" id="snagVisit" class="inp" value="${localInput(l.snag_visit)}"><button class="btn" type="button" id="snagVisitB">Book visit</button><button class="btn" type="button" data-snag>⚑ Add snag</button><button class="btn ${l.openSnags ? "" : "acc"}" type="button" data-stage2="invoice">→ Payment: Invoice</button></div>` + end;
-  if (st === "invoice") return head("Send the invoice", `Type anything you want on it, like "£500 deposit paid, balance on completion", and the assistant drafts it for you to check.`) + invoiceMaker(l) + end;
+  if (st === "invoice") { const fi = (l.invoices || []).find(i => i.data.kind === "final");
+    if (fi) return head(`Invoice ${esc(fi.number)} ${fi.sent_at ? "sent " + fmtDate(fi.sent_at) : "ready to send"}`, `${gbp(fi.data.balance)} due by ${fmtDate(fi.data.dueDate)}. ${fi.data.auto ? "It was made automatically from the quote" + (fi.sent_at ? " and emailed to " + fn + "." : ".") : ""} Reminders go out by themselves if it's late.`) +
+      `<div class="inline"><a class="btn" href="/invoices/${fi.id}" target="_blank" rel="noopener">🧾 Open ${esc(fi.number)}</a><button class="btn ${fi.sent_at ? "" : "acc"}" type="button" data-invsend="${fi.id}">✉ ${fi.sent_at ? "Send again" : "Email it"}</button><button class="btn acc" type="button" data-stage2="check_payment">→ Check payment</button></div>` + end;
+    return head("Send the invoice", `Type anything you want on it, like "£500 deposit paid, balance on completion", and the assistant drafts it for you to check.`) + invoiceMaker(l) + end; }
   if (st === "check_payment") return head("Check the payment has arrived", `${gbp(l.owed)} still owed. Tick payments off below as they land, or set up a payment plan.`) +
     `<div class="inline"><button class="btn pri" type="button" data-addpay="1">✓ Record a payment</button><button class="btn" type="button" data-plan>Set up a payment plan</button></div>` + end;
   if (st === "payment_plan") return head(l.nextAction ? `${esc(l.nextAction)}${l.dueAt ? " " + fmtDate(l.dueAt) : ""}` : "Payment plan", `${gbp(l.paid)} paid, ${gbp(l.owed)} to go.${l.latePayments ? ` <b style="color:var(--bad)">${l.latePayments} instalment${l.latePayments > 1 ? "s" : ""} late.</b>` : ""} When the last one's paid it moves to Complete automatically.`) +
@@ -351,7 +356,7 @@ function paymentsCard(l) {
     <div class="meter" style="margin-bottom:10px"><i style="width:${l.value ? Math.min(100, Math.round(l.paid / l.value * 100)) : 0}%;background:var(--ok)"></i></div>
     ${ps.length ? `<div class="list paylist">${ps.map(p => { const late = !p.paid_at && p.due_date && new Date(p.due_date) < today; return `<div class="li"><div class="grow"><b>${esc(p.label)} · ${gbp(p.amount)}</b><span>${p.paid_at ? `✓ Paid ${fmtDate(p.paid_at)}${p.method ? " · " + esc(p.method) : ""}` : p.due_date ? `${late ? '<strong style="color:var(--bad)">Late</strong>, was due' : "Due"} ${fmtDate(p.due_date)}` : "No due date"}</span></div>
       ${p.paid_at ? `<button class="btn sm" type="button" data-unpay="${p.id}">Undo</button>` : `<button class="btn sm ok" type="button" data-pay="${p.id}">✓ Paid</button>`}<button class="rm" type="button" data-delpay="${p.id}" aria-label="Remove">×</button></div>`; }).join("")}</div>` : `<p class="muted" style="margin:0">No payments recorded yet.</p>`}
-    <div class="btns" style="margin-top:10px"><button class="btn sm" type="button" data-addpay="1">+ Payment</button><button class="btn sm" type="button" data-plan>Payment plan</button>${l.invoices && l.invoices.length ? l.invoices.map(i => `<a class="btn sm" href="/invoices/${i.id}" target="_blank" rel="noopener">🧾 ${i.number}${i.sent_at ? " (sent)" : ""}</a>${i.qb_at ? '<span class="pill st-won">✓ In QuickBooks</span>' : ""}`).join("") : ""}</div>
+    <div class="btns" style="margin-top:10px"><button class="btn sm" type="button" data-addpay="1">+ Payment</button><button class="btn sm" type="button" data-plan>Payment plan</button>${l.invoices && l.invoices.length ? l.invoices.map(i => `<a class="btn sm" href="/invoices/${i.id}" target="_blank" rel="noopener">🧾 ${i.data.kind === "deposit" ? "Deposit " : ""}${i.number}${i.sent_at ? " (sent)" : ""}${(i.data.reminders || []).length ? ` · ${i.data.reminders.length} reminder${i.data.reminders.length > 1 ? "s" : ""}` : ""}</a>${i.qb_at ? '<span class="pill st-won">✓ In QuickBooks</span>' : ""}`).join("") : ""}</div>
   </div></section>`;
 }
 function snagsCard(l) {
@@ -392,6 +397,7 @@ function wireLead(l) {
   on("#editL", () => leadForm(l));
   on("[data-stage]", b => b.dataset.stage === "order" && !l.order ? orderForm(l.ref, after) : go(l, "/stage", { stage: b.dataset.stage }, `Moved to ${stageLabel(b.dataset.stage)}`));
   on("[data-stage2]", b => go(l, "/stage", { stage: b.dataset.stage2 }, `Moved to ${stageLabel(b.dataset.stage2)}`));
+  on("[data-invsend]", async b => { b.disabled = true; try { const r = await api(`/api/invoices/${b.dataset.invsend}/send`, { accountCode: S.account }); toast(r.sent ? "Invoice emailed" : r.status === "demo" ? "Demo customer: invoice marked as sent" : "Not sent: " + (r.reason || "")); after(); } catch (e) { toast(e.message); b.disabled = false; } });
   on("#wonB,[data-won]", () => go(l, "/stage", { stage: "won" }, "Won! Moved to Orders / Installation"));
   on("#lostB,[data-lost]", () => go(l, "/stage", { stage: "lost" }, "Moved to the Lost file"));
   on("#reopen", () => go(l, "/stage", { stage: l.quote ? "quoted" : "enquiry" }, "Reopened"));

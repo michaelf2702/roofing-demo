@@ -151,6 +151,7 @@ const DEFAULT_SETTINGS = {
   price: { window: 180, door: 250, french: 300, bifold: 450, disposal: 60, extras: 0, margin: 35, depositPct: 25 },
   brand: { colour: "#123a5a", tagline: "Local, family-run window and door specialists" },
   social: { time: "19:00", every: 1 },
+  autoInvoices: { deposit: true, final: true, send: true, reminders: true, dueDays: 14, depositDays: 7 },
 };
 function getSettings(accountId) {
   const row = db.prepare("SELECT data FROM settings WHERE account_id = ?").get(accountId);
@@ -160,6 +161,7 @@ function getSettings(accountId) {
   out.price = { ...DEFAULT_SETTINGS.price, ...(s.price || {}) };
   out.brand = { ...DEFAULT_SETTINGS.brand, ...(s.brand || {}) };
   out.social = { ...DEFAULT_SETTINGS.social, ...(s.social || {}) };
+  out.autoInvoices = { ...DEFAULT_SETTINGS.autoInvoices, ...(s.autoInvoices || {}) };
   out.templates = Object.fromEntries(Object.entries(DEFAULT_TEMPLATES).map(([k, t]) => [k, { ...t, ...((s.templates || {})[k] || {}) }]));
   return out;
 }
@@ -173,6 +175,8 @@ function saveSettings(accountId, patch) {
   if (patch.price) for (const k of Object.keys(DEFAULT_SETTINGS.price)) if (patch.price[k] !== undefined) next.price[k] = Math.max(0, Math.min(k === "margin" || k === "depositPct" ? 300 : 100000, +patch.price[k] || 0));
   if (patch.brand) { if (patch.brand.colour && /^#[0-9a-f]{6}$/i.test(patch.brand.colour)) next.brand.colour = patch.brand.colour; if (patch.brand.tagline !== undefined) next.brand.tagline = String(patch.brand.tagline).slice(0, 120); }
   if (patch.social) { if (/^\d\d:\d\d$/.test(patch.social.time || "")) next.social.time = patch.social.time; if (patch.social.every) next.social.every = Math.max(1, Math.min(7, +patch.social.every)); }
+  if (patch.autoInvoices) { const a = patch.autoInvoices; for (const k of ["deposit", "final", "send", "reminders"]) if (typeof a[k] === "boolean") next.autoInvoices[k] = a[k];
+    if (a.dueDays !== undefined) next.autoInvoices.dueDays = Math.max(0, Math.min(90, Math.round(+a.dueDays || 0))); if (a.depositDays !== undefined) next.autoInvoices.depositDays = Math.max(0, Math.min(90, Math.round(+a.depositDays || 0))); }
   if (patch.templates) for (const [k, t] of Object.entries(patch.templates)) if (DEFAULT_TEMPLATES[k] && t) next.templates[k] = { ...next.templates[k], subject: String(t.subject ?? next.templates[k].subject).slice(0, 200), body: String(t.body ?? next.templates[k].body).slice(0, 5000) };
   db.prepare("INSERT INTO settings (account_id, data) VALUES (?,?) ON CONFLICT(account_id) DO UPDATE SET data = excluded.data").run(accountId, JSON.stringify(next));
   return next;
@@ -594,14 +598,19 @@ function saveInvoice(ref, data, userId) {
   const number = `INV-${String(1001 + count)}`;
   const due = Math.max(0, Math.min(90, +data.dueDays || 14));
   const inv = { lines, vatRate, sub, vat, total: P.r2(sub + vat), less: P.r2(less), balance: P.r2(sub + vat - less), notes: clean(data.notes, 1200), dueDays: due, dueDate: new Date(Date.now() + due * DAY).toISOString(),
-    to: { name: l.name, address: l.address, postcode: l.postcode, email: l.email } };
-  const id = Number(db.prepare("INSERT INTO invoices (account_id, lead_id, number, data, created_at) VALUES (?,?,?,?,?)").run(l.account_id, l.id, number, JSON.stringify(inv), nowISO()).lastInsertRowid);
-  addEvent(l.id, "invoice", `Invoice ${number} created: £${inv.balance.toLocaleString("en-GB", { minimumFractionDigits: 2 })} due`, nowISO(), userId);
+    to: { name: l.name, address: l.address, postcode: l.postcode, email: l.email }, kind: ["deposit", "final"].includes(data.kind) ? data.kind : "", auto: !!data.auto, reminders: [] };
+  const id = Number(db.prepare("INSERT INTO invoices (account_id, lead_id, number, data, created_at, token) VALUES (?,?,?,?,?,?)").run(l.account_id, l.id, number, JSON.stringify(inv), nowISO(), token(12)).lastInsertRowid);
+  { const what = (inv.kind === "deposit" ? "deposit invoice" : "invoice"); const t = inv.auto ? `Automatic ${what}` : what[0].toUpperCase() + what.slice(1);
+    addEvent(l.id, "invoice", `${t} ${number} created: £${inv.balance.toLocaleString("en-GB", { minimumFractionDigits: 2 })} due`, nowISO(), userId); }
   touch(l.id);
   return getInvoice(id);
 }
 const getInvoice = id => { const r = db.prepare("SELECT * FROM invoices WHERE id = ?").get(id); return r && { ...r, data: JSON.parse(r.data) }; };
 if (!db.prepare("PRAGMA table_info(invoices)").all().some(c => c.name === "qb_at")) db.exec("ALTER TABLE invoices ADD COLUMN qb_at TEXT");
+if (!db.prepare("PRAGMA table_info(invoices)").all().some(c => c.name === "token")) db.exec("ALTER TABLE invoices ADD COLUMN token TEXT");
+db.prepare("SELECT id FROM invoices WHERE token IS NULL").all().forEach(r => db.prepare("UPDATE invoices SET token = ? WHERE id = ?").run(token(12), r.id));
+const getInvoiceByToken = t => { const r = /^[a-f0-9]{24}$/.test(String(t || "")) ? db.prepare("SELECT * FROM invoices WHERE token = ?").get(t) : null; return r && { ...r, data: JSON.parse(r.data) }; };
+const setInvoiceData = (id, data) => db.prepare("UPDATE invoices SET data = ? WHERE id = ?").run(JSON.stringify(data), id);
 /** Marks an invoice as sent to QuickBooks (shown on the job and in its timeline). */
 function markInvoiceQb(id, userId) {
   const inv = getInvoice(id); if (!inv) return null;
@@ -617,7 +626,7 @@ function invoicesQbCsv(accountId) {
   const rows = [["InvoiceNo", "Customer", "InvoiceDate", "DueDate", "Terms", "Memo", "Item(Product/Service)", "ItemDescription", "ItemQuantity", "ItemRate", "ItemAmount", "ItemTaxCode", "ItemTaxAmount"]];
   db.prepare("SELECT * FROM invoices WHERE account_id = ? ORDER BY id").all(accountId).forEach(r => {
     const x = JSON.parse(r.data || "{}");
-    (x.lines || []).forEach(li => { const amt = P.r2(li.qty * li.unit); rows.push([r.number, (x.to && x.to.name) || "", d(r.created_at), d(x.dueDate || r.created_at), "Net " + (x.dueDays || 14), x.less ? `Less paid £${(+x.less).toFixed(2)}` : "", "Windows and doors", li.description, li.qty, (+li.unit).toFixed(2), amt.toFixed(2), x.vatRate === 0 ? "No VAT" : "20.0% S", P.r2(amt * (x.vatRate || 0)).toFixed(2)]); });
+    (x.lines || []).forEach(li => { const amt = P.r2(li.qty * li.unit); rows.push([r.number, (x.to && x.to.name) || "", d(r.created_at), d(x.dueDate || r.created_at), "Net " + (x.dueDays || 14), x.less ? `Less paid £${(+x.less).toFixed(2)}` : "", TRADE.key === "roofing" ? "Roofing" : "Windows and doors", li.description, li.qty, (+li.unit).toFixed(2), amt.toFixed(2), x.vatRate === 0 ? "No VAT" : "20.0% S", P.r2(amt * (x.vatRate || 0)).toFixed(2)]); });
   });
   return rows.map(r => r.map(cell).join(",")).join("\r\n") + "\r\n";
 }
@@ -866,7 +875,7 @@ module.exports = {
   saveFile, getFile, fileByToken, leadFiles, filePath, deleteFile,
   getLead, rawLead, leadById, listLeads, createLead, updateLead, setStage, stageHooks, bookAppointment, addNote, linkQuote, placeOrder,
   setJob, saveSurvey, addSnag, toggleSnag, signOff, addPayment, planPayments, markPayment, deletePayment,
-  saveInvoice, getInvoice, markInvoiceSent, markInvoiceQb, invoicesQbCsv, reportRemake, listRemakes, setRemake,
+  saveInvoice, getInvoice, getInvoiceByToken, setInvoiceData, markInvoiceSent, markInvoiceQb, invoicesQbCsv, reportRemake, listRemakes, setRemake,
   proposalToken, leadByProposal, signProposal, payDeposit, suggestedPrice,
   calendar, addCalEvent, deleteCalEvent, sourceReport, summary, myDay, orderSpecForQuote, defaultSpec, applySurvey, orderFor, addEvent, setCols, getEvents, summariseItems,
   kvGet, kvSet, fmtDay, fmtWhen, listPayments,

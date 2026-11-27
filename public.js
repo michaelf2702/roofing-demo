@@ -135,12 +135,12 @@ ${error ? `<div class="err">${esc(error)}</div>` : ""}
 /* ---------------- invoice ---------------- */
 function invoiceHtml(inv, { forEmail = false } = {}) {
   const l = CRM.leadById(inv.lead_id), a = D.getAccount(inv.account_id), s0 = CRM.getSettings(inv.account_id), d = inv.data;
-  const co = require("./jjco").get(inv.account_id), s = { ...s0, brand: { ...s0.brand, colour: "#2b2f33" } };
+  const co = require("./jjco").get(inv.account_id), TB = require("./trade").brand || {}, s = { ...s0, brand: { ...s0.brand, colour: TB.colour || "#2b2f33" } }, ACC = TB.accent || "#f5a800";
   const logo = (process.env.PUBLIC_URL || "").replace(/\/$/, "") + "/logo.png";
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice ${esc(inv.number)} · ${esc(a.name)}</title>
 ${forEmail ? "" : FONTS}<style>${forEmail ? "" : base(s.brand.colour)}
 .inv{background:#fff;max-width:760px;margin:20px auto;padding:28px;border:1px solid #dde3e5;border-radius:12px;font-family:Barlow,Arial,sans-serif;color:#17222b}
-.hd{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:4px solid #f5a800;padding-bottom:14px}
+.hd{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:4px solid ${ACC};padding-bottom:14px}
 .ft{margin-top:22px;border-top:1px solid #dde3e5;padding-top:10px;font-size:12px;color:#5b6a74;text-align:center}
 .hd b.co{font:700 26px 'Barlow Condensed',Arial,sans-serif;color:${s.brand.colour}}
 .tt{font:700 30px 'Barlow Condensed',Arial,sans-serif;text-align:right}
@@ -152,12 +152,13 @@ td{padding:9px 6px;border-bottom:1px solid #eef1f2;vertical-align:top}.r{text-al
 ${forEmail ? "" : `<div class="noprint" style="max-width:760px;margin:16px auto 0;padding:0 16px;display:flex;gap:8px"><button class="btn" onclick="print()">Print or save as PDF</button></div>`}
 <div class="inv">
  <div class="hd"><div><img src="${esc(logo)}" alt="${esc(co.name)}" style="height:62px;display:block;margin-bottom:6px"><div style="color:#5b6a74;font-size:14px"><b style="color:#17222b">${esc(co.name)}</b><br>${esc(co.address || "")}<br>${esc(co.phone || "")}${co.mobile ? " · " + esc(co.mobile) : ""}<br>${esc(co.quoteEmail || "")}${co.website ? " · " + esc(co.website) : ""}</div></div>
-  <div><div class="tt">INVOICE</div><div style="text-align:right;font-size:14px">${esc(inv.number)}<br>Date: ${new Date(inv.created_at).toLocaleDateString("en-GB")}<br>Due: ${new Date(d.dueDate).toLocaleDateString("en-GB")}</div></div></div>
+  <div><div class="tt">${d.kind === "deposit" ? "DEPOSIT INVOICE" : "INVOICE"}</div><div style="text-align:right;font-size:14px">${esc(inv.number)}<br>Date: ${new Date(inv.created_at).toLocaleDateString("en-GB")}<br>Due: ${new Date(d.dueDate).toLocaleDateString("en-GB")}</div></div></div>
  <div style="margin-top:14px;font-size:14.5px"><b>Bill to</b><br>${esc(d.to.name)}<br>${esc(d.to.address || "")}${d.to.postcode ? "<br>" + esc(d.to.postcode) : ""}</div>
  <table><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Unit (ex VAT)</th><th class="r">Amount</th></tr></thead><tbody>
  ${d.lines.map(x => `<tr><td>${esc(x.description)}</td><td class="r">${x.qty}</td><td class="r">${gbp(x.unit)}</td><td class="r">${gbp(x.qty * x.unit)}</td></tr>`).join("")}</tbody></table>
  <div class="tot"><div><span>Subtotal</span><span>${gbp(d.sub)}</span></div><div><span>VAT ${Math.round(d.vatRate * 100)}%</span><span>${gbp(d.vat)}</span></div><div><span>Total</span><span>${gbp(d.total)}</span></div>
  ${d.less ? `<div><span>Less paid</span><span>−${gbp(d.less)}</span></div>` : ""}<div class="g"><span>Balance due</span><span>${gbp(d.balance)}</span></div></div>
+ ${co.sortCode && co.accountNo && !/Sort code/.test(d.notes || "") ? `<div class="nt"><b>How to pay</b>\nBank transfer to ${esc(co.bankName || co.name)} · Sort code ${esc(co.sortCode)} · Account ${esc(co.accountNo)}\nReference: ${esc(inv.number)}</div>` : ""}
  ${d.notes ? `<div class="nt">${esc(d.notes)}</div>` : ""}
  ${co.guarantee ? `<div class="nt"><b>Guarantee:</b> ${esc(co.guarantee)}${co.terms ? "\n\n" + esc(co.terms) : ""}</div>` : co.terms ? `<div class="nt">${esc(co.terms)}</div>` : ""}
  <div class="ft">${esc([co.name, co.companyNo && "Company no. " + co.companyNo, co.vatNo && "VAT no. " + co.vatNo, co.fensa && "FENSA " + co.fensa, co.hip && "HIP " + co.hip].filter(Boolean).join(" · "))}${co.postAddress ? "<br>Correspondence: " + esc(co.postAddress) : ""}</div>

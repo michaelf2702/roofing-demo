@@ -49,6 +49,7 @@ AUTH.routes(app);
 app.get("/health", (_req, res) => res.json({ ok: true }));
 require("./legal")(app);
 const INV = require("./invoices-sup"); INV.publicRoutes(app); // invoice share links for installers (public, unguessable token)
+const AutoInv = require("./autoinv"); AutoInv.publicRoutes(app); // customer invoice links (public, unguessable token)
 const CQ = require("./custquote"); CQ.publicRoutes(app); // installer → homeowner quotation links (public, unguessable token)
 app.get("/webhook", wa.verify);
 app.post("/webhook", wa.receive);

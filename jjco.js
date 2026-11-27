@@ -12,6 +12,7 @@ const DEF = {
   companyNo: T.companyNo || "", vatNo: T.vatNo || "", fensa: T.scheme || "", hip: "",
   guarantee: T.guarantee, leadTime: T.leadTime, validDays: T.validDays, paymentTerms: T.paymentTerms,
   terms: "", depositType: "pct", depositValue: T.depositValue,
+  bankName: T.bankName || "", sortCode: T.sortCode || "", accountNo: T.accountNo || "",
 };
 function legacy() { try { const s = require("./jjauth").legacyState(); return (s && s.co) || {}; } catch { return {}; } }
 function get(accountId) {

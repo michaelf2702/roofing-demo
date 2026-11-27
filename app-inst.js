@@ -389,7 +389,8 @@ async function pageReports() {
 const SET = { tpl: "fu1" };
 const CO_FIELDS_ROOF = [["name", "Company name"], ["address", "Address"], ["phone", "Office phone"], ["mobile", "Mobile"], ["website", "Website"], ["quoteEmail", "Quotes email"],
   ["merchantName", "Your merchant"], ["merchantEmail", "Merchant's email (materials orders)"], ["companyNo", "Company number"], ["vatNo", "VAT number"], ["fensa", "Trade scheme / membership"],
-  ["guarantee", "Guarantee"], ["leadTime", "Lead time (quotes)"], ["validDays", "Quotes valid for (days)"], ["paymentTerms", "Payment terms"], ["depositValue", "Deposit %"]];
+  ["guarantee", "Guarantee"], ["leadTime", "Lead time (quotes)"], ["validDays", "Quotes valid for (days)"], ["paymentTerms", "Payment terms"], ["depositValue", "Deposit %"],
+  ["bankName", "Bank account name (on invoices)"], ["sortCode", "Sort code"], ["accountNo", "Account number"]];
 const CO_FIELDS = [["name", "Company name"], ["address", "Address"], ["postAddress", "Correspondence address"], ["phone", "Office phone"], ["mobile", "Mobile"], ["website", "Website"],
   ["quoteEmail", "Quotes email"], ["ordersEmail", "Order acknowledgements to"], ["supplierOrdersTo", "Direct Trade orders go to"], ["companyNo", "Company number"], ["vatNo", "VAT number"], ["fensa", "FENSA number"], ["hip", "HIP number"],
   ["guarantee", "Guarantee"], ["leadTime", "Lead time (quotes)"], ["validDays", "Quotes guaranteed for (days)"], ["paymentTerms", "Payment terms"], ["depositValue", "Deposit %"]];
@@ -436,6 +437,11 @@ async function pageSettings() {
       <label class="fld chk"><input type="checkbox" id="aFu" ${s.autoFollowUps ? "checked" : ""}> <b>Send follow-up emails automatically</b></label>
       <div class="inline" style="margin:0 0 12px 26px;font-size:14px">Follow up 1 after <input type="text" id="fd1" value="${s.followDays.quoted}" style="width:48px"> days, then <input type="text" id="fd2" value="${s.followDays.fu1}" style="width:48px"> and <input type="text" id="fd3" value="${s.followDays.fu2}" style="width:48px"> days</div>
       <label class="fld chk"><input type="checkbox" id="aUp" ${s.autoUpdates ? "checked" : ""}> <b>Email customers at each stage</b> <span class="muted">(order placed, fitting date, fitted, thank you + review)</span></label>
+      <div style="border-top:1px solid var(--line);margin:12px 0 10px;padding-top:12px"><b>Invoices</b></div>
+      <label class="fld chk"><input type="checkbox" id="aiDep" ${s.autoInvoices.deposit ? "checked" : ""}> <b>Deposit invoice when a job is won</b> <span class="muted">(deposit % from Company details, due in <input type="text" id="aiDepD" value="${s.autoInvoices.depositDays}" style="width:44px"> days)</span></label>
+      <label class="fld chk"><input type="checkbox" id="aiFin" ${s.autoInvoices.final ? "checked" : ""}> <b>Final invoice when the job is signed off</b> <span class="muted">(built from the quote, less what's been paid, due in <input type="text" id="aiFinD" value="${s.autoInvoices.dueDays}" style="width:44px"> days)</span></label>
+      <label class="fld chk"><input type="checkbox" id="aiSend" ${s.autoInvoices.send ? "checked" : ""}> <b>Email invoices to the customer automatically</b> <span class="muted">(untick to check each one first)</span></label>
+      <label class="fld chk"><input type="checkbox" id="aiRem" ${s.autoInvoices.reminders ? "checked" : ""}> <b>Chase late payments</b> <span class="muted">(a polite reminder the day after it's due, a firmer one after 7 days)</span></label>
       <label class="fld" style="margin-top:12px"><span>Google review link</span><input type="text" id="revLink" value="${esc(s.reviewLink)}" placeholder="https://g.page/r/…/review"></label>
       <p class="muted" style="font-size:13px;margin:-4px 0 8px">In Google, search your business name, then click <b>Ask for reviews</b> and copy the link.</p>
       <button class="btn pri" type="button" id="autoSave">Save</button></div></section>
@@ -465,7 +471,7 @@ async function pageSettings() {
       <div class="list" id="loginList"><p class="muted">Loading…</p></div></div></section>
   </div>`;
   const save = async (patch, msg = "Saved") => { try { await api(`/api/settings?${acctQ()}`, { ...patch, accountCode: S.account }); toast(msg); } catch (e) { toast(e.message); } };
-  $("#autoSave").onclick = () => save({ autoFollowUps: $("#aFu").checked, autoUpdates: $("#aUp").checked, reviewLink: $("#revLink").value, followDays: { quoted: $("#fd1").value, fu1: $("#fd2").value, fu2: $("#fd3").value } });
+  $("#autoSave").onclick = () => save({ autoInvoices: { deposit: $("#aiDep").checked, final: $("#aiFin").checked, send: $("#aiSend").checked, reminders: $("#aiRem").checked, depositDays: $("#aiDepD").value, dueDays: $("#aiFinD").value }, autoFollowUps: $("#aFu").checked, autoUpdates: $("#aUp").checked, reviewLink: $("#revLink").value, followDays: { quoted: $("#fd1").value, fu1: $("#fd2").value, fu2: $("#fd3").value } });
   main.querySelectorAll("[data-tpl]").forEach(b => b.onclick = () => { SET.tpl = b.dataset.tpl; pageSettings(); });
   $("#tSave").onclick = () => save({ templates: { [SET.tpl]: { subject: $("#tSub").value, body: $("#tBody").value } } }, "Message saved");
   $("#tTest").onclick = async () => { await save({ templates: { [SET.tpl]: { subject: $("#tSub").value, body: $("#tBody").value } } }, "Saved"); try { const r = await api(`/api/settings/test-email?${acctQ()}`, { accountCode: S.account, key: SET.tpl }); toast(`Test sent to ${r.to}`); } catch (e) { toast(e.message); } };

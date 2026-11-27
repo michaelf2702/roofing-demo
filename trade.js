@@ -19,7 +19,8 @@ const TRADE = {
     phone: "01524 000000", mobile: "07700 900000", email: "quotes@summitroofing.example", website: "summitroofing.example",
     companyNo: "", vatNo: "", scheme: "", guarantee: "10 year workmanship guarantee on full re-roofs, 12 months on repairs",
     leadTime: "Usually 2–4 weeks, weather permitting", validDays: "30", paymentTerms: "25% deposit to book. Balance on completion.",
-    merchantName: "", merchantEmail: "", depositValue: 25
+    merchantName: "", merchantEmail: "", depositValue: 25,
+    bankName: "Summit Roofing (demo)", sortCode: "00-00-00", accountNo: "12345678"
   },
   team: [["Dan", "Owner"], ["Sarah", "Office"], ["Lee", "Roofer"], ["Josh", "Roofer"], ["Kyle", "Roofer"]],
 

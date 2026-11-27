@@ -131,8 +131,10 @@ module.exports = function seedCrm({ seedInbox } = {}) {
     }
     if (x.paidAll) db.prepare("INSERT INTO payments (lead_id, label, amount, due_date, paid_at, method, created_at) VALUES (?,?,?,?,?,?,?)").run(row.id, "Balance", value - Math.round(value * 0.25), ago(x.days), ago(x.days), "Bank transfer", ago(x.days));
     if (x.invoice) {
-      const inv = CRM.saveInvoice(l.ref, { lines: [{ description: `Roofing work as quoted at ${x.street}${acct.town ? ", " + acct.town : ""}`, qty: 1, unit: Math.round(value / 1.2 * 100) / 100 }], less: x.deposit ? Math.round(value * 0.25) : 0, dueDays: 14, notes: "Payment by bank transfer please, quoting the invoice number.\nThank you for choosing us." });
-      db.prepare("UPDATE invoices SET created_at = ?, sent_at = ? WHERE id = ?").run(ago(x.days + 1), x.invoice === "sent" ? ago(x.days) : null, inv.id);
+      const inv = CRM.saveInvoice(l.ref, { lines: [{ description: `Roofing work as quoted at ${x.street}${acct.town ? ", " + acct.town : ""}`, qty: 1, unit: Math.round(value / 1.2 * 100) / 100 }], less: x.deposit ? Math.round(value * 0.25) : 0, dueDays: 14, notes: require("./autoinv").payNote(require("./jjco").get(acct.id)), kind: "final", auto: true });
+      const d = { ...inv.data, dueDate: new Date(new Date(ago(x.days + 1)).getTime() + 14 * DAY).toISOString() };
+      db.prepare("UPDATE invoices SET created_at = ?, sent_at = ?, data = ? WHERE id = ?").run(ago(x.days + 1), x.invoice === "sent" ? ago(x.days) : null, JSON.stringify(d), inv.id);
+      if (x.invoice === "sent") { const due = value - (x.deposit ? Math.round(value * 0.25) : 0); db.prepare("INSERT INTO payments (lead_id, label, amount, due_date, created_at) VALUES (?,?,?,?,?)").run(row.id, "Balance", due, d.dueDate, ago(x.days + 1)); CRM.addEvent(row.id, "invoice", `Invoice ${inv.number} emailed to the customer automatically`, ago(x.days)); }
     }
     if (x.review) CRM.setCols(row.id, { review_sent_at: ago(x.days) });
     CRM.setCols(row.id, { updated_at: ago(x.days, rnd() * 3) });
@@ -169,7 +171,7 @@ module.exports = function seedCrm({ seedInbox } = {}) {
     { name: "Graham Holt", street: "30 Lancaster Road, Morecambe", interests: ["Roofline"], source: "Facebook", stage: "snags", days: 3, items: ["roofline"], deposit: true, fit: -6, fitterIdx: 1, snags: ["Gutter joint dripping over the back door", "Soffit vent cover missing at the front"], snagVisit: 3 },
     // Payment
     { name: "Janet Pilling", street: "14 Euston Road, Morecambe", interests: ["Re-roof (tiles)"], source: "Google", stage: "invoice", days: 1, span: 40, items: ["reroofSemi"], deposit: true, fit: -3, fensaDone: true },
-    { name: "Mark Sutcliffe", street: "77 Princes Crescent, Morecambe", interests: ["Chimney", "Roof repair"], source: "Referral", stage: "check_payment", days: 3, span: 45, items: ["chimney", "repair"], deposit: true, fit: -8, fensaDone: true, invoice: "sent" },
+    { name: "Mark Sutcliffe", street: "77 Princes Crescent, Morecambe", interests: ["Chimney", "Roof repair"], source: "Referral", stage: "check_payment", days: 17, span: 45, items: ["chimney", "repair"], deposit: true, fit: -19, fensaDone: true, invoice: "sent" },
     { name: "The Okonkwo family", street: "3 Broadway, Morecambe", interests: ["Re-roof (slate)"], source: "Facebook", stage: "payment_plan", days: 40, span: 30, items: ["slate"], deposit: true, fit: -50, fensaDone: true, plan: { n: 4, first: -33, paid: 1 } },
     { name: "Brian Wood", street: "9 Hall Drive, Heysham", interests: ["Flat roof"], source: "Website", stage: "complete", days: 9, span: 50, items: ["flatExt"], deposit: true, paidAll: true, fit: -20, fensaDone: true, review: true },
     // Subcontract
