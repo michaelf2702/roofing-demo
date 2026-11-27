@@ -11,6 +11,7 @@ const CONTACT = {
   email: process.env.CONTACT_EMAIL || "zelosluxai@gmail.com",
   phone: process.env.CONTACT_PHONE || "",
   website: "zelosluxai.com",
+  booking: process.env.BOOKING_URL || "https://calendly.com/zelosluxai/30min",
 };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -37,7 +38,7 @@ video{width:100%;border-radius:14px;background:#000;box-shadow:0 10px 30px rgba(
 <h1>Quote, invoice and run every roofing job from your phone</h1>
 <p class="lead">A 2-minute walk through a real job: a measured quote, the deposit invoice, the materials order, and the final invoice going out on its own.</p>
 <video controls playsinline preload="metadata" poster="/roofing-demo.jpg"><source src="/roofing-demo.mp4" type="video/mp4"></video>
-<div class="btns"><a class="btn pri" href="${esc(mail)}">Book a 15-minute call</a><a class="btn sec" href="/login">Try it yourself</a></div>
+<div class="btns"><a class="btn pri" href="${esc(CONTACT.booking || mail)}" target="_blank" rel="noopener">Book a 15-minute call</a><a class="btn sec" href="/login">Try it yourself</a></div>
 <p style="margin:-8px 0 20px;color:#5b6a74">To try it: tap <b>Dan</b> and use the password <b>demo</b>. It's a made-up firm, so press anything you like.</p>
 <div class="grid">
  <div class="card"><b>Quotes in minutes</b><span>Type the roof size and pitch. It prices it from your own price list and sends a proper PDF.</span></div>
