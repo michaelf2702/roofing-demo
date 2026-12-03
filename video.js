@@ -6,10 +6,10 @@
    ========================================================================== */
 const path = require("path");
 const CONTACT = {
-  name: "Michael Fairclough",
+  name: "Michael",
   company: "Zeloslux",
-  email: process.env.CONTACT_EMAIL || "zelosluxai@gmail.com",
-  phone: process.env.CONTACT_PHONE || "",
+  email: process.env.CONTACT_EMAIL || "michael@zelosluxhq.co.uk",
+  phone: process.env.CONTACT_PHONE || "07831 662024",
   website: "zelosluxai.com",
   booking: process.env.BOOKING_URL || "https://calendly.com/zelosluxai/30min",
 };
