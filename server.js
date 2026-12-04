@@ -25,6 +25,16 @@ require("./jjauth").demoLogins();
 const SUP = require("./supplier"); // (supplier-side tools: not used by JJ, kept so shared code still loads)
 
 const app = express();
+/* Landlord App demo: one public page, made-up data. landlord.zelosluxai.com shows it at /, and /landlord works on any host. */
+app.use((req, res, next) => {
+  const ll = /^landlord\./i.test(req.hostname || "");
+  if (req.path === "/landlord" || (ll && req.method === "GET" && (req.path === "/" || req.path === "/index.html"))) {
+    res.setHeader("Cache-Control", "no-cache");
+    return res.sendFile(path.join(__dirname, "landlord.html"));
+  }
+  if (ll && req.path !== "/health") return res.redirect(302, "/");
+  next();
+});
 const PORT = process.env.PORT || 3000;
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "40mb", verify: (req, _res, buf) => { req.rawBody = buf; } }));

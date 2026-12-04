@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landlord App Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a landlord's key cabinet. Green rail of sections, a "needs doing" list first, each property a card with its certificates as dated tags. Single light theme by choice, because it's a demo shown on a laptop in daylight. */
+:root {
+  --paper: #f5f4ef;
+  --card: #ffffff;
+  --ink: #1d2622;
+  --muted: #5f6b65;
+  --line: #dcdfd8;
+  --green: #1f5a46;
+  --green-soft: #e3efe9;
+  --ok: #1f7a4d; --ok-soft: #e2f3ea;
+  --warn: #9a5b00; --warn-soft: #fcefd7;
+  --bad: #b3261e; --bad-soft: #fde7e4;
+  --display: "Bricolage Grotesque", "Segoe UI", sans-serif;
+  --body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--paper); color: var(--ink); font: 16px/1.5 var(--body); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.15; text-wrap: balance; }
+.num { font-variant-numeric: tabular-nums; }
+
+.banner { background: #fff3c4; color: #4a3800; font-size: 13.5px; padding: 7px 16px; text-align: center; }
+.app { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100% - 34px); }
+.rail { background: var(--green); color: #d7e8e0; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+.brand { color: #fff; font: 700 21px/1.1 var(--display); padding: 0 10px 18px; }
+.brand small { display: block; font: 500 12px/1.4 var(--body); color: #a9cbbd; margin-top: 4px; }
+.rail { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; }
+.grp { font: 600 11px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: #9fc4b4; padding: 14px 12px 4px; }
+.nav { padding-top: 7px !important; padding-bottom: 7px !important; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.stat { padding: 14px 16px; }
+.stat b { display: block; font: 700 26px/1.1 var(--display); }
+.stat span { color: var(--muted); font-size: 14px; }
+.tick { display: flex; gap: 10px; align-items: flex-start; padding: 9px 18px; border-bottom: 1px solid var(--line); }
+.tick:last-child { border-bottom: 0; }
+.tick input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--green); }
+.nav { background: none; border: 0; color: inherit; text-align: left; padding: 10px 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.nav:hover { background: rgba(255,255,255,.08); color: #fff; }
+.nav[aria-current="page"] { background: #fff; color: var(--green); font-weight: 600; }
+.nav .badge { font-size: 12px; background: #e8b54a; color: #3a2700; border-radius: 10px; padding: 0 7px; font-weight: 600; }
+.rail .foot { margin-top: auto; font-size: 12.5px; color: #a9cbbd; padding: 12px 10px 0; border-top: 1px solid rgba(255,255,255,.15); }
+
+main { padding: 28px 32px 48px; min-width: 0; }
+.view { display: none; max-width: 1040px; }
+.view.on { display: grid; gap: 20px; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.head h1 { font-size: 32px; }
+.head p { margin: 4px 0 0; color: var(--muted); max-width: 62ch; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.card-h { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.card-h h2 { font-size: 18px; }
+.card-b { padding: 16px 18px; }
+
+.todo { list-style: none; margin: 0; padding: 0; }
+.todo li { display: grid; grid-template-columns: 6px 1fr auto; gap: 14px; align-items: center; padding: 13px 18px; border-bottom: 1px solid var(--line); }
+.todo li:last-child { border-bottom: 0; }
+.todo .stripe { align-self: stretch; border-radius: 3px; }
+.todo .t { font-weight: 600; }
+.todo .s { color: var(--muted); font-size: 14.5px; }
+.stripe.bad { background: var(--bad); } .stripe.warn { background: #e0a030; } .stripe.ok { background: var(--ok); }
+
+.btn { border: 1px solid var(--line); background: var(--card); padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 14.5px; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+.btn.primary:hover { background: #17463a; }
+.btn.small { padding: 5px 10px; font-size: 13.5px; }
+
+.props { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.prop { padding: 18px; display: grid; gap: 10px; }
+.prop h3 { font-size: 18px; }
+.prop .meta { color: var(--muted); font-size: 14.5px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 12px; white-space: nowrap; }
+.tag.ok { background: var(--ok-soft); color: var(--ok); }
+.tag.warn { background: var(--warn-soft); color: var(--warn); }
+.tag.bad { background: var(--bad-soft); color: var(--bad); }
+.tag.plain { background: var(--paper); color: var(--muted); }
+
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 10px 18px; border-bottom: 1px solid var(--line); }
+td { padding: 11px 18px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.tablewrap { overflow-x: auto; }
+
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.field { display: grid; gap: 5px; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-weight: 600; font-size: 14.5px; }
+.field input, .field select, .field textarea { border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: #fff; width: 100%; }
+.field .hint { font-size: 13.5px; color: var(--muted); }
+.check { padding: 12px 14px; border-radius: 8px; font-size: 14.5px; display: flex; gap: 10px; align-items: flex-start; }
+.check b { font-weight: 600; }
+.check.ok { background: var(--ok-soft); } .check.warn { background: var(--warn-soft); } .check.bad { background: var(--bad-soft); }
+.check .ic { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700; margin-top: 1px; }
+.check.ok .ic { background: var(--ok); } .check.warn .ic { background: #c98400; } .check.bad .ic { background: var(--bad); }
+.checks { display: grid; gap: 8px; }
+.two { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; align-items: start; }
+.doc { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; font-size: 14.5px; display: grid; gap: 10px; }
+.doc h3 { font-size: 17px; }
+.doc dl { display: grid; grid-template-columns: 170px 1fr; gap: 6px 14px; margin: 0; }
+.doc dt { color: var(--muted); }
+.doc dd { margin: 0; }
+.doc .small { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+.count { font: 700 34px/1 var(--display); }
+.pet { display: grid; grid-template-columns: 1fr auto; gap: 14px; padding: 16px 18px; border-bottom: 1px solid var(--line); align-items: center; }
+.pet:last-child { border-bottom: 0; }
+.bar { height: 8px; background: var(--paper); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+.bar i { display: block; height: 100%; background: var(--green); }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 14px; display: none; z-index: 5; }
+.toast.on { display: block; }
+#serve-dlg[hidden] { display: none !important; }
+
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .rail { flex-direction: row; overflow-x: auto; padding: 10px; align-items: center; }
+  .brand small, .rail .foot { display: none; }
+  .brand { padding: 0 10px 0 4px; font-size: 18px; white-space: nowrap; }
+  .nav { white-space: nowrap; }
+  main { padding: 20px 16px 40px; }
+  .two, .form { grid-template-columns: 1fr; }
+  .doc dl { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="banner" role="note"><b>Demo with made-up properties and tenants.</b> Rules are based on the Renters' Rights Act 2025 (England) and must be checked by a solicitor before real use. Not legal advice.</div>
+<div class="app">
+  <nav class="rail" aria-label="Sections">
+    <div class="brand">Landlord App<small>Working name · by Zeloslux</small></div>
+    <div class="grp">Day to day</div>
+    <button class="nav" data-view="home" aria-current="page">Needs doing <span class="badge" id="b-home">0</span></button>
+    <button class="nav" data-view="repairs">Repairs <span class="badge" id="b-rep">0</span></button>
+    <button class="nav" data-view="rentpay">Rent</button>
+    <button class="nav" data-view="money">Money &amp; tax</button>
+    <div class="grp">Tenancies</div>
+    <button class="nav" data-view="apply">Finding a tenant</button>
+    <button class="nav" data-view="tenancy">New tenancy</button>
+    <button class="nav" data-view="inv">Move in &amp; out</button>
+    <button class="nav" data-view="insp">Inspections</button>
+    <div class="grp">Notices</div>
+    <button class="nav" data-view="rent">Rent increase</button>
+    <button class="nav" data-view="pets">Pet requests <span class="badge" id="b-pets">0</span></button>
+    <button class="nav" data-view="notice">Tenant leaving</button>
+    <button class="nav" data-view="end">Ending a tenancy</button>
+    <div class="grp">Compliance</div>
+    <button class="nav" data-view="props">Properties &amp; traders</button>
+    <button class="nav" data-view="reg">Landlord register</button>
+    <button class="nav" data-view="epc">Energy ratings</button>
+    <button class="nav" data-view="dhs">Property standards</button>
+    <button class="nav" data-view="log">Records</button>
+    <button class="nav" data-view="tenant" style="margin-top:14px;border:1px dashed rgba(255,255,255,.35)">Tenant's view (demo)</button>
+    <div class="foot">Demo for self-managing landlords in England.</div>
+  </nav>
+
+  <main>
+    <!-- HOME -->
+    <section class="view on" id="v-home">
+      <div class="head">
+        <div><h1>Good morning</h1><p>Everything across your properties that needs doing, most urgent first.</p></div>
+        <button class="btn primary" data-go="tenancy">+ New tenancy</button>
+      </div>
+      <div class="card"><ul class="todo" id="todo"></ul></div>
+      <div class="card">
+        <div class="card-h"><h2>This month at a glance</h2></div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Property</th><th>Tenant</th><th class="num">Rent</th><th>Certificates</th></tr></thead>
+          <tbody id="glance"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- REPAIRS -->
+    <section class="view" id="v-repairs">
+      <div class="head"><div><h1>Repairs</h1><p>Reports from your tenants, most urgent first. Every step is dated, so you have a record of how quickly you acted.</p></div>
+        <button class="btn" data-go="tenant" type="button">Try it as a tenant →</button></div>
+      <div class="card"><ul class="todo" id="rep-list"></ul></div>
+      <div class="card" id="rep-detail" hidden></div>
+    </section>
+
+    <!-- RENT -->
+    <section class="view" id="v-rentpay">
+      <div class="head"><div><h1>Rent</h1><p>Most tenants pay by standing order. Mark rent as received, see who's late, and send a polite reminder.</p></div></div>
+      <div class="card"><div class="tablewrap"><table>
+        <thead><tr><th>Property</th><th>Tenant</th><th class="num">Due</th><th>Due date</th><th>Status</th><th></th></tr></thead>
+        <tbody id="rent-rows"></tbody>
+      </table></div></div>
+      <div class="card" id="rent-msg" hidden></div>
+      <p style="color:var(--muted);font-size:14px;margin:0">Later: connect your bank so payments are matched automatically through a regulated provider. Zeloslux never holds rent money.</p>
+    </section>
+
+    <!-- MONEY -->
+    <section class="view" id="v-money">
+      <div class="head"><div><h1>Money &amp; tax</h1><p>Rent in, costs out, receipts kept. A year-end summary for your accountant.</p></div>
+        <button class="btn primary" type="button" id="m-add">+ Add a cost</button></div>
+      <div class="grid3" id="m-stats"></div>
+      <div class="card"><div class="card-h"><h2>Costs this tax year</h2><span class="tag plain">Tax year runs 6 April to 5 April</span></div>
+        <div class="tablewrap"><table><thead><tr><th>Date</th><th>Property</th><th>What</th><th>Type</th><th class="num">Amount</th><th>Receipt</th></tr></thead><tbody id="m-rows"></tbody></table></div></div>
+      <p style="color:var(--muted);font-size:14px;margin:0">Later: link your bank, and send figures to your accountant or Making Tax Digital software. Check tax treatment with your accountant.</p>
+    </section>
+
+    <!-- FINDING A TENANT -->
+    <section class="view" id="v-apply">
+      <div class="head"><div><h1>Finding a tenant</h1><p>Log every applicant and why you chose who you did. It shows you were fair if anyone asks.</p></div></div>
+      <div class="card"><div class="card-b checks">
+        <div class="check bad"><span class="ic">!</span><div><b>No bidding.</b> You can't ask for or accept offers above the advertised rent.</div></div>
+        <div class="check bad"><span class="ic">!</span><div><b>No blanket bans on children or benefits.</b> "No DSS" or "no kids" in an advert is now illegal. Judge each applicant on their own situation.</div></div>
+        <div class="check warn"><span class="ic">!</span><div><b>Right to Rent:</b> check every adult's right to rent before the tenancy starts, and keep a copy.</div></div>
+      </div></div>
+      <div class="card"><div class="card-h"><h2>Applicants for 5 Test Close, Bolton-le-Sands</h2><span class="tag plain">Advertised at £800 a month</span></div>
+        <div class="tablewrap"><table><thead><tr><th>Applicant</th><th>Household</th><th>Offer</th><th>Right to Rent</th><th>Decision and reason</th></tr></thead><tbody id="a-rows"></tbody></table></div></div>
+    </section>
+
+    <!-- MOVE IN & OUT -->
+    <section class="view" id="v-inv">
+      <div class="head"><div><h1>Move in &amp; out</h1><p>Photos of every room, meter readings and keys on the day the tenant moves in. At move-out, compare side by side. Dated photos win deposit disputes.</p></div></div>
+      <div class="two">
+        <div class="card"><div class="card-h"><h2>Check-in: 14 Example Street</h2><span class="tag ok">Completed</span></div>
+          <div id="inv-in"></div></div>
+        <div class="card"><div class="card-h"><h2>Check-out</h2><span class="tag plain">When the tenant leaves</span></div>
+          <div id="inv-out"></div></div>
+      </div>
+      <div class="card"><div class="card-h"><h2>Meters and keys</h2></div><div class="tablewrap"><table>
+        <thead><tr><th>Item</th><th>Move-in</th><th>Move-out</th></tr></thead>
+        <tbody><tr><td>Electricity meter</td><td class="num">04512</td><td><input class="cell" placeholder="Reading" style="border:1px solid var(--line);border-radius:6px;padding:4px 8px;width:110px"></td></tr>
+        <tr><td>Gas meter</td><td class="num">01877</td><td><input placeholder="Reading" style="border:1px solid var(--line);border-radius:6px;padding:4px 8px;width:110px"></td></tr>
+        <tr><td>Water meter</td><td class="num">00321</td><td><input placeholder="Reading" style="border:1px solid var(--line);border-radius:6px;padding:4px 8px;width:110px"></td></tr>
+        <tr><td>Keys handed over</td><td>2 front, 2 back, 1 window set</td><td><input placeholder="Keys returned" style="border:1px solid var(--line);border-radius:6px;padding:4px 8px;width:160px"></td></tr></tbody></table></div></div>
+    </section>
+
+    <!-- INSPECTIONS -->
+    <section class="view" id="v-insp">
+      <div class="head"><div><h1>Inspections</h1><p>Book a visit, give your tenant written notice, then tick through the checklist with photos.</p></div></div>
+      <div class="two">
+        <div class="card"><div class="card-b form">
+          <div class="field full"><label for="i-prop">Property</label><select id="i-prop"></select></div>
+          <div class="field"><label for="i-date">Visit date</label><input type="date" id="i-date"></div>
+          <div class="field"><label for="i-time">Time</label><input type="time" id="i-time" value="10:00"></div>
+          <div class="field full"><label for="i-letter">Notice to tenant</label><textarea id="i-letter" rows="6"></textarea><span class="hint">Give at least 24 hours' written notice, and follow what your tenancy says.</span></div>
+          <div class="field full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="i-copy">Copy notice</button><button class="btn" type="button" id="i-sent">Record as served</button></div>
+        </div></div>
+        <div class="card"><div class="card-h"><h2>On the day</h2></div><div id="i-list"></div></div>
+      </div>
+    </section>
+
+    <!-- ENDING A TENANCY -->
+    <section class="view" id="v-end">
+      <div class="head"><div><h1>Ending a tenancy</h1><p>Section 21 has gone. To get a property back you need a Section 8 notice with a legal reason (a "ground"). Pick your reason and the app shows the ground, the notice period and the evidence you'll need.</p></div></div>
+      <div class="two">
+        <div class="card"><div class="card-b form">
+          <div class="field full"><label for="e-prop">Property</label><select id="e-prop"></select></div>
+          <div class="field full"><label for="e-why">Why do you need the property back?</label>
+            <select id="e-why">
+              <option value="sell">I want to sell it</option>
+              <option value="move">I or close family want to live in it</option>
+              <option value="arrears3">The tenant owes 3 months' rent or more</option>
+              <option value="arrears">The tenant owes some rent (less than 3 months)</option>
+              <option value="late">The tenant keeps paying late</option>
+              <option value="breach">The tenant has broken the tenancy terms</option>
+              <option value="asb">Serious antisocial behaviour</option>
+            </select></div>
+          <div class="field"><label for="e-serve">Date you'll serve it</label><input type="date" id="e-serve"></div>
+          <div class="field"><label for="e-owed">Rent owed now (£)</label><input type="number" id="e-owed" value="2400"></div>
+        </div></div>
+        <div style="display:grid;gap:16px">
+          <div class="card"><div class="card-h"><h2>Checks</h2></div><div class="card-b checks" id="e-checks"></div></div>
+          <div class="card"><div class="card-h"><h2>Evidence to gather</h2></div><div id="e-evidence"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGISTER -->
+    <section class="view" id="v-reg">
+      <div class="head"><div><h1>Landlord register</h1><p>Every landlord will have to register each property, with gas, electrical and energy certificates. The app keeps everything ready so it takes minutes.</p></div></div>
+      <div class="grid3">
+        <div class="card stat"><b>15 Apr 2027</b><span>Registration opens in Yorkshire and the Humber</span></div>
+        <div class="card stat"><b>15 May 2027</b><span>Registration opens in the North West</span></div>
+        <div class="card stat"><b>About £65</b><span>Per property, per year</span></div>
+      </div>
+      <div class="card"><div class="tablewrap"><table><thead><tr><th>Property</th><th>Gas</th><th>Electrical</th><th>Energy</th><th>Ready?</th></tr></thead><tbody id="reg-rows"></tbody></table></div></div>
+      <p style="color:var(--muted);font-size:14px;margin:0">Dates and fee as published by Propertymark. Check the government's final details before launch.</p>
+    </section>
+
+    <!-- ENERGY -->
+    <section class="view" id="v-epc">
+      <div class="head"><div><h1>Energy ratings</h1><p>You need an E or better to let today. The government has said the minimum will rise to C by 1 October 2030. See which properties need work and get quotes.</p></div></div>
+      <div class="card"><div class="tablewrap"><table><thead><tr><th>Property</th><th>Rating</th><th>Certificate runs out</th><th>For 2030</th><th></th></tr></thead><tbody id="epc-rows"></tbody></table></div></div>
+    </section>
+
+    <!-- STANDARDS -->
+    <section class="view" id="v-dhs">
+      <div class="head"><div><h1>Property standards</h1><p>Awaab's Law and the Decent Homes Standard are coming to private renting. Do a quick self-check each year and fix anything flagged.</p></div></div>
+      <div class="card"><div class="card-h"><h2>Yearly self-check: <select id="d-prop" style="border:1px solid var(--line);border-radius:6px;padding:3px 6px"></select></h2><span class="tag plain" id="d-score"></span></div><div id="d-list"></div></div>
+      <p style="color:var(--muted);font-size:14px;margin:0">Draft checklist. The final standard and Awaab's Law deadlines for private landlords are still to be confirmed.</p>
+    </section>
+
+    <!-- RECORDS -->
+    <section class="view" id="v-log">
+      <div class="head"><div><h1>Records</h1><p>Everything that's happened at each property, with dates: repairs, notices, pet requests and messages. If there's ever a complaint to the new landlord ombudsman, it's all here.</p></div>
+        <button class="btn" type="button" id="log-copy">Copy record</button></div>
+      <div class="card"><div class="card-h"><h2>Notices served</h2><span class="tag plain">Your proof if a notice is ever challenged</span></div>
+        <div class="tablewrap"><table><thead><tr><th>Served</th><th>Property</th><th>What</th><th>How</th><th>Proof</th></tr></thead><tbody id="served-rows"></tbody></table></div></div>
+      <div class="card"><div class="card-h"><h2><select id="log-prop" style="border:1px solid var(--line);border-radius:6px;padding:3px 6px"></select></h2></div><ul class="todo" id="log-list"></ul></div>
+    </section>
+
+    <!-- TENANT VIEW -->
+    <section class="view" id="v-tenant">
+      <div class="head"><div><h1>Report a problem</h1><p>This is what your tenant sees on their phone. They report it, and you get a notification straight away.</p></div>
+        <button class="btn" data-go="repairs" type="button">← Back to landlord view</button></div>
+      <div class="two">
+        <div class="card"><div class="card-b form">
+          <div class="field full"><label for="tr-prop">Your home</label><select id="tr-prop"></select></div>
+          <div class="field full"><label for="tr-cat">What's the problem?</label>
+            <select id="tr-cat">
+              <option value="gas">I can smell gas</option>
+              <option value="heat">No heating or hot water</option>
+              <option value="leak">Water leak or flooding</option>
+              <option value="elec">Sparking, burning smell or exposed wires</option>
+              <option value="lock">Door or window won't lock</option>
+              <option value="nowater">No water</option>
+              <option value="damp" selected>Damp or mould</option>
+              <option value="boiler">Boiler not working properly</option>
+              <option value="toilet">Toilet not working</option>
+              <option value="tap">Dripping tap</option>
+              <option value="window">Window or door sticking</option>
+              <option value="other">Something else</option>
+            </select></div>
+          <div class="field full"><label for="tr-desc">Tell us more</label><textarea id="tr-desc" rows="3">Black mould spreading on the bedroom wall behind the wardrobe.</textarea></div>
+          <div class="field full"><label for="tr-photo">Add photos</label><input id="tr-photo" type="file" accept="image/*" multiple><span class="hint" id="tr-photo-n">No photos added</span></div>
+          <div class="field full" id="tr-alert"></div>
+          <div class="field full"><button class="btn primary" id="tr-send" type="button">Send to my landlord</button></div>
+        </div></div>
+        <div class="card"><div class="card-h"><h2>What happens next</h2></div><div class="card-b checks">
+          <div class="check ok"><span class="ic">1</span><div>Your landlord gets a notification on their phone straight away.</div></div>
+          <div class="check ok"><span class="ic">2</span><div>They can ring you or send the job to their trader with your photos.</div></div>
+          <div class="check ok"><span class="ic">3</span><div>You'll see updates here, with the date of each step.</div></div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- PROPERTIES -->
+    <section class="view" id="v-props">
+      <div class="head"><div><h1>Properties</h1><p>Each property's certificates and paperwork, with the date each one runs out.</p></div></div>
+      <div class="props" id="props"></div>
+      <div class="card">
+        <div class="card-h"><h2>What every let needs (England)</h2></div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Item</th><th>How often / when</th></tr></thead>
+          <tbody>
+            <tr><td>Gas safety record (CP12)</td><td>Every 12 months; copy to tenant within 28 days, or before a new tenant moves in</td></tr>
+            <tr><td>Electrical report (EICR)</td><td>At least every 5 years; copy to tenants within 28 days</td></tr>
+            <tr><td>Energy certificate (EPC)</td><td>Valid 10 years; rating E or better to let</td></tr>
+            <tr><td>Smoke and carbon monoxide alarms</td><td>Smoke alarm on every storey; CO alarm where there's a fixed combustion appliance</td></tr>
+            <tr><td>Deposit protection</td><td>Protected in an approved scheme, with prescribed information, within 30 days</td></tr>
+            <tr><td>Written terms</td><td>Written statement of terms at the start of the tenancy</td></tr>
+            <tr><td>Renters' Rights Act Information Sheet</td><td>For tenancies that started before 1 May 2026: due by 31 May 2026</td></tr>
+            <tr><td>Private Rented Sector Database</td><td>"Register your rental property": about £65 per property a year. Opens in Yorkshire on 15 Apr 2027 and the North West on 15 May 2027 (dates to confirm)</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- NEW TENANCY -->
+    <section class="view" id="v-tenancy">
+      <div class="head"><div><h1>New tenancy</h1><p>Fill in the details. The app stops anything the new rules don't allow and builds a summary of terms.</p></div></div>
+      <div class="two">
+        <div class="card"><div class="card-b form">
+          <div class="field full"><label for="t-prop">Property</label><select id="t-prop"></select></div>
+          <div class="field full"><label for="t-tenant">Tenant name(s)</label><input id="t-tenant" value="Sam and Alex Taylor"></div>
+          <div class="field"><label for="t-start">Start date</label><input type="date" id="t-start"><span class="hint">There's no end date. New tenancies roll on until ended properly.</span></div>
+          <div class="field"><label for="t-period">Rent paid</label>
+            <select id="t-period"><option value="monthly">Monthly</option><option value="4weekly">Every 4 weeks</option><option value="fortnightly">Fortnightly</option><option value="weekly">Weekly</option><option value="quarterly">Quarterly</option></select></div>
+          <div class="field"><label for="t-rent">Rent (£ per period)</label><input id="t-rent" type="number" min="0" step="1" value="850" inputmode="decimal"></div>
+          <div class="field"><label for="t-adv">Rent taken before move-in (£)</label><input id="t-adv" type="number" min="0" step="1" value="850" inputmode="decimal"></div>
+          <div class="field"><label for="t-dep">Deposit (£)</label><input id="t-dep" type="number" min="0" step="1" value="980" inputmode="decimal"></div>
+          <div class="field"><label for="t-scheme">Deposit scheme</label><select id="t-scheme"><option>DPS</option><option>mydeposits</option><option>TDS</option><option value="">Not chosen yet</option></select></div>
+          <div class="field"><label for="t-fixed">Fixed term?</label><select id="t-fixed"><option value="no">No, rolling</option><option value="12">12 months fixed</option></select></div>
+          <div class="field"><label for="t-pets">Pets</label><select id="t-pets"><option value="ask">Tenant can ask, I'll consider each request</option><option value="ban">No pets, ever</option></select></div>
+        </div></div>
+        <div style="display:grid;gap:16px">
+          <div class="card"><div class="card-h"><h2>Rule checks</h2></div><div class="card-b checks" id="t-checks"></div></div>
+          <div class="doc" id="t-doc"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RENT INCREASE -->
+    <section class="view" id="v-rent">
+      <div class="head"><div><h1>Rent increase</h1><p>Rent can only change once every 52 weeks (counted from when the last increase took effect), by a Section 13 notice on Form 4A giving at least 2 months' notice. The new rent must start on the first day of a rent period. The app works out the earliest date and keeps your proof of service.</p></div></div>
+      <div class="two">
+        <div class="card"><div class="card-b form">
+          <div class="field full"><label for="r-prop">Property</label><select id="r-prop"></select></div>
+          <div class="field"><label for="r-cur">Current rent (£ / month)</label><input id="r-cur" type="number" readonly></div>
+          <div class="field"><label for="r-new">Proposed rent (£ / month)</label><input id="r-new" type="number" min="0" step="5" inputmode="decimal"></div>
+          <div class="field"><label for="r-last">Last increase (or tenancy start)</label><input id="r-last" type="date" readonly></div>
+          <div class="field"><label for="r-serve">Date you'll serve the notice</label><input id="r-serve" type="date"></div>
+          <div class="field"><label for="r-how">How you'll serve it</label><select id="r-how"><option value="">Not decided</option><option>By hand</option><option>First class post</option><option>Email (tenant agreed to email notices)</option></select></div>
+        </div></div>
+        <div style="display:grid;gap:16px">
+          <div class="card"><div class="card-h"><h2>Checks</h2></div><div class="card-b checks" id="r-checks"></div></div>
+          <div class="doc" id="r-doc"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PETS -->
+    <section class="view" id="v-pets">
+      <div class="head"><div><h1>Pet requests</h1><p>You must answer a written pet request within 28 days and can't refuse without a reasonable reason.</p></div></div>
+      <div class="card" id="pets"></div>
+      <div class="card" id="pet-reply" hidden>
+        <div class="card-h"><h2 id="pr-title">Reply</h2><button class="btn small" id="pr-close" type="button">Close</button></div>
+        <div class="card-b form">
+          <div class="field full"><label for="pr-choice">Your answer</label>
+            <select id="pr-choice"><option value="yes">Yes, with conditions</option><option value="info">I need more information first</option><option value="no">No, with a reason</option></select></div>
+          <div class="field full" id="pr-reason-wrap" hidden><label for="pr-reason">Reason</label>
+            <select id="pr-reason"><option>The lease of the building doesn't allow pets</option><option>The property is too small for this animal</option><option>Other (write it in the letter)</option></select></div>
+          <div class="field full"><label for="pr-text">Letter to tenant</label><textarea id="pr-text" rows="7"></textarea><span class="hint">Copy it and send it yourself. Keep a copy for your records.</span></div>
+          <div class="field full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="pr-copy" type="button">Copy letter</button><button class="btn" id="pr-sent" type="button">Record as sent</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TENANT NOTICE -->
+    <section class="view" id="v-notice">
+      <div class="head"><div><h1>Tenant giving notice</h1><p>Tenants give at least 2 months' notice. Enter the date you received it to see the earliest the tenancy can end.</p></div></div>
+      <div class="two">
+        <div class="card"><div class="card-b form">
+          <div class="field full"><label for="n-prop">Property</label><select id="n-prop"></select></div>
+          <div class="field"><label for="n-got">Notice received</label><input id="n-got" type="date"></div>
+          <div class="field"><label for="n-want">Date tenant wants to leave</label><input id="n-want" type="date"></div>
+        </div></div>
+        <div class="card"><div class="card-h"><h2>Result</h2></div><div class="card-b checks" id="n-checks"></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="serve-dlg" hidden style="position:fixed;inset:0;background:rgba(20,30,25,.45);display:grid;place-items:center;z-index:6;padding:16px">
+  <div class="card" style="max-width:460px;width:100%" role="dialog" aria-modal="true" aria-labelledby="sv-h">
+    <div class="card-h"><h2 id="sv-h">Proof of service</h2><button class="btn small" type="button" id="sv-close">Close</button></div>
+    <div class="card-b form">
+      <div class="field full"><b id="sv-what"></b><span class="hint" id="sv-prop"></span></div>
+      <div class="field"><label for="sv-how">How you served it</label><select id="sv-how"><option value="">Choose…</option><option>By hand</option><option>First class post</option><option>Recorded delivery</option><option>Email (tenant agreed to email notices)</option><option>Through the tenant's app</option></select></div>
+      <div class="field"><label for="sv-date">Date served</label><input type="date" id="sv-date"></div>
+      <div class="field full"><label for="sv-ref">Proof</label><input id="sv-ref" placeholder="e.g. certificate of posting, tracking number, photo of hand delivery, witness"><span class="hint">Keep a full copy of exactly what you served, every page.</span></div>
+      <div class="field full"><button class="btn primary" type="button" id="sv-save">Save to records</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const DAY = 864e5;
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const addDays = (d, n) => new Date(d.getTime() + n * DAY);
+const addMonths = (d, n) => { const r = new Date(d); const day = r.getDate(); r.setMonth(r.getMonth() + n); if (r.getDate() < day) r.setDate(0); return r; };
+const iso = d => { const z = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return z.toISOString().slice(0, 10); };
+const fromIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const nice = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const daysBetween = (a, b) => Math.round((b - a) / DAY);
+const gbp = n => '£' + (Math.round(n * 100) / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
+
+/* ---------- sample data, dated from today so the demo always looks live ---------- */
+const PROPS = [
+  { id: 'p1', addr: '14 Example Street, Morecambe', type: '2-bed terrace', tenant: 'J. Walker', rent: 725, start: addMonths(today, -26), lastRise: addMonths(today, -13), preMay: true,
+    gas: addDays(today, 19), eicr: addMonths(today, 30), epc: { until: addMonths(today, 70), band: 'D' }, deposit: 'ok', infoSheet: true },
+  { id: 'p2', addr: 'Flat 3, 8 Sample Road, Lancaster', type: '1-bed flat', tenant: 'R. Okoye', rent: 650, start: addMonths(today, -5), lastRise: addMonths(today, -5), preMay: false,
+    gas: addMonths(today, 7), eicr: addDays(today, -6), epc: { until: addMonths(today, 40), band: 'C' }, deposit: 'ok', infoSheet: null },
+  { id: 'p3', addr: '22 Demo Avenue, Heysham', type: '3-bed semi', tenant: 'The Brennan family', rent: 950, start: addMonths(today, -40), lastRise: addMonths(today, -9), preMay: true,
+    gas: addMonths(today, 4), eicr: addMonths(today, 14), epc: { until: addDays(today, 45), band: 'E' }, deposit: 'ok', infoSheet: false },
+  { id: 'p4', addr: '5 Test Close, Bolton-le-Sands', type: '2-bed bungalow', tenant: 'Empty, ready to let', rent: 800, start: null, lastRise: null, preMay: false,
+    gas: addMonths(today, 10), eicr: addMonths(today, 44), epc: { until: addMonths(today, 90), band: 'C' }, deposit: null, infoSheet: null },
+];
+const PETS = [
+  { id: 'q1', prop: 'p2', tenant: 'R. Okoye', pet: 'Cat, 3 years old, indoor', got: addDays(today, -12) },
+  { id: 'q2', prop: 'p3', tenant: 'The Brennan family', pet: 'Small dog (cockapoo)', got: addDays(today, -25) },
+];
+
+function state(d, warnDays) { const n = daysBetween(today, d); return n < 0 ? 'bad' : n <= warnDays ? 'warn' : 'ok'; }
+function dueText(d) { const n = daysBetween(today, d); return n < 0 ? `${-n} days overdue` : n === 0 ? 'due today' : `${n} days left`; }
+
+/* ---------- needs doing ---------- */
+function buildTodo() {
+  const items = [];
+  for (const p of PROPS) {
+    const g = state(p.gas, 30); if (g !== 'ok') items.push({ lvl: g, t: `Gas safety check ${g === 'bad' ? 'overdue' : 'due soon'}`, s: `${p.addr} · ${nice(p.gas)} · ${dueText(p.gas)}`, act: 'Book engineer' });
+    const e = state(p.eicr, 60); if (e !== 'ok') items.push({ lvl: e, t: `Electrical report (EICR) ${e === 'bad' ? 'overdue' : 'due soon'}`, s: `${p.addr} · ${nice(p.eicr)} · ${dueText(p.eicr)}`, act: 'Book electrician' });
+    const c = state(p.epc.until, 60); if (c !== 'ok') items.push({ lvl: c, t: `Energy certificate (EPC) runs out`, s: `${p.addr} · ${nice(p.epc.until)} · rated ${p.epc.band}`, act: 'Book assessor' });
+    if (p.preMay && p.infoSheet === false) items.push({ lvl: 'bad', t: 'Information Sheet not recorded as given', s: `${p.addr} · tenancy began before 1 May 2026; the deadline was 31 May 2026`, act: 'Record it' });
+  }
+  for (const q of PETS) {
+    const by = addDays(q.got, 28); const lvl = daysBetween(today, by) <= 7 ? 'bad' : 'warn';
+    items.push({ lvl, t: `Answer pet request: ${q.pet.split(',')[0]}`, s: `${q.tenant} · reply by ${nice(by)} · ${dueText(by)}`, act: 'Reply', go: 'pets' });
+  }
+  for (const r of REPAIRS) { const c = CATS[r.cat]; if (c.lvl === 'ok' || r.steps.some(s => s.done)) continue;
+    const p = PROPS.find(x => x.id === r.prop);
+    items.push({ lvl: c.lvl, t: `${c.pri} repair: ${c.lbl}`, s: `${p.addr} · reported ${ago(r.at)}`, act: 'Open', go: 'repairs', rep: r.id }); }
+  for (const p of PROPS) if (p.lastRise && daysBetween(addDays(p.lastRise, 7 * 52), today) >= -60) {
+    items.push({ lvl: 'ok', t: 'Rent review possible', s: `${p.addr} · last change ${nice(p.lastRise)}`, act: 'Plan increase', go: 'rent', prop: p.id });
+  }
+  const order = { bad: 0, warn: 1, ok: 2 };
+  items.sort((a, b) => order[a.lvl] - order[b.lvl]);
+  $('#todo').innerHTML = items.map((it, i) => `<li><span class="stripe ${it.lvl}"></span><div><div class="t">${esc(it.t)}</div><div class="s">${esc(it.s)}</div></div><button class="btn small" type="button" data-i="${i}">${esc(it.act)}</button></li>`).join('');
+  $('#todo').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    const it = items[+b.dataset.i];
+    if (it.go) { if (it.prop) $('#r-prop').value = it.prop; show(it.go); if (it.go === 'rent') calcRent(); if (it.rep) openRepair(it.rep); }
+    else toast(`In the full app: "${it.act}" sends you to a local trader to book.`);
+  }));
+  $('#b-home').textContent = items.filter(i => i.lvl !== 'ok').length;
+  $('#b-pets').textContent = PETS.length;
+
+  $('#glance').innerHTML = PROPS.map(p => `<tr><td>${esc(p.addr)}<div class="s" style="color:var(--muted);font-size:14px">${esc(p.type)}</div></td><td>${esc(p.tenant)}</td><td class="num">${p.start ? gbp(p.rent) : '—'}</td><td><div class="tags">${certTags(p)}</div></td></tr>`).join('');
+}
+function certTags(p) {
+  const t = (lbl, d, w) => `<span class="tag ${state(d, w)}">${lbl} · ${nice(d)}</span>`;
+  return t('Gas', p.gas, 30) + t('EICR', p.eicr, 60) + `<span class="tag ${state(p.epc.until, 60)}">EPC ${p.epc.band}</span>`;
+}
+function buildProps() {
+  $('#props').innerHTML = PROPS.map(p => `<article class="card prop"><h3>${esc(p.addr)}</h3>
+    <div class="meta">${esc(p.type)} · ${esc(p.tenant)}${p.start ? ` · ${gbp(p.rent)}/month since ${nice(p.start)}` : ''}</div>
+    <div class="tags">${certTags(p)}
+      ${p.deposit === 'ok' ? '<span class="tag ok">Deposit protected</span>' : p.start ? '<span class="tag bad">Deposit not recorded</span>' : ''}
+      ${p.preMay ? (p.infoSheet ? '<span class="tag ok">Info Sheet given</span>' : '<span class="tag bad">Info Sheet missing</span>') : ''}
+      ${p.start && !p.preMay ? '<span class="tag plain">Started after 1 May 2026</span>' : ''}
+    </div></article>`).join('');
+}
+
+/* ---------- new tenancy ---------- */
+const PER_YEAR = { monthly: 12, '4weekly': 13, fortnightly: 26, weekly: 52, quarterly: 4 };
+const PERIOD_LBL = { monthly: 'month', '4weekly': '4 weeks', fortnightly: 'fortnight', weekly: 'week', quarterly: 'quarter' };
+function calcTenancy() {
+  const prop = PROPS.find(p => p.id === $('#t-prop').value);
+  const period = $('#t-period').value, rent = +$('#t-rent').value || 0, adv = +$('#t-adv').value || 0, dep = +$('#t-dep').value || 0;
+  const annual = rent * PER_YEAR[period];
+  const weekly = annual / 52;
+  const depWeeks = annual >= 50000 ? 6 : 5;
+  const depCap = Math.floor(weekly * depWeeks * 100) / 100;
+  const start = $('#t-start').value ? fromIso($('#t-start').value) : addDays(today, 14);
+  const C = [];
+  const add = (lvl, html) => C.push(`<div class="check ${lvl}"><span class="ic">${lvl === 'ok' ? '✓' : '!'}</span><div>${html}</div></div>`);
+
+  if ($('#t-fixed').value !== 'no') add('bad', '<b>Fixed terms aren\'t allowed</b> for new assured tenancies. Set it to rolling.');
+  else add('ok', '<b>Rolling tenancy.</b> No end date, as the new rules require.');
+
+  if (period === 'quarterly') add('bad', '<b>Rent period too long.</b> Rent must be paid monthly or more often (up to 28 days).');
+  else add('ok', `<b>Rent every ${PERIOD_LBL[period]}.</b> Allowed.`);
+
+  const advCap = period === 'monthly' ? rent : Math.min(rent, weekly * 4);
+  if (adv > advCap + 0.005) add('bad', `<b>Too much rent up front.</b> Only the first rent payment (up to one month) can be taken before move-in, and only after signing. Maximum here: ${gbp(advCap)}.`);
+  else add('ok', `<b>Up-front rent ${gbp(adv)}.</b> Within the one-month limit. Take it only after the agreement is signed.`);
+
+  if (dep > depCap + 0.005) add('bad', `<b>Deposit over the cap.</b> Maximum is ${depWeeks} weeks' rent: ${gbp(depCap)}.`);
+  else add('ok', `<b>Deposit ${gbp(dep)}.</b> Within the ${depWeeks}-week cap of ${gbp(depCap)}.`);
+
+  if (!$('#t-scheme').value) add('warn', '<b>Choose a deposit scheme.</b> The deposit must be protected, with prescribed information, within 30 days.');
+  else add('ok', `<b>Protect with ${esc($('#t-scheme').value)}</b> by ${nice(addDays(start, 30))} (30 days from receiving it, if paid on move-in day).`);
+
+  if ($('#t-pets').value === 'ban') add('bad', '<b>Blanket "no pets" isn\'t allowed.</b> Tenants can ask in writing and you must consider each request.');
+  else add('ok', '<b>Pet requests considered case by case.</b> You\'ll reply within 28 days.');
+
+  if (prop) {
+    if (state(prop.gas, 0) === 'bad') add('bad', '<b>Gas safety record has expired.</b> Get a new one before move-in.');
+    if (state(prop.eicr, 0) === 'bad') add('bad', '<b>EICR has expired.</b> Get a new report before move-in.');
+    if (!['A', 'B', 'C', 'D', 'E'].includes(prop.epc.band)) add('bad', '<b>EPC below E.</b> The property can\'t be let.');
+  }
+  $('#t-checks').innerHTML = C.join('');
+  const blocked = C.some(c => c.includes('check bad'));
+
+  $('#t-doc').innerHTML = `<h3>Summary of terms (draft)</h3>
+    <dl>
+      <dt>Property</dt><dd>${esc(prop ? prop.addr : '')}</dd>
+      <dt>Tenant(s)</dt><dd>${esc($('#t-tenant').value)}</dd>
+      <dt>Type</dt><dd>Assured periodic tenancy (rolling, no end date)</dd>
+      <dt>Starts</dt><dd>${nice(start)}</dd>
+      <dt>Rent</dt><dd>${gbp(rent)} every ${PERIOD_LBL[period]} (${gbp(annual)} a year)</dd>
+      <dt>Deposit</dt><dd>${gbp(dep)}${$('#t-scheme').value ? ', protected with ' + esc($('#t-scheme').value) : ''}</dd>
+      <dt>Tenant notice</dt><dd>At least 2 months</dd>
+      <dt>Rent increases</dt><dd>Once a year at most, by Section 13 notice with at least 2 months' notice</dd>
+      <dt>Pets</dt><dd>Tenant may ask in writing; landlord replies within 28 days</dd>
+    </dl>
+    <div class="small">${blocked ? '<b style="color:var(--bad)">Fix the red items before using this.</b> ' : ''}Draft for discussion only. The full written statement of terms must follow the government's required content and be checked before use.</div>
+    <div><button class="btn primary" type="button" id="t-copy" ${blocked ? 'disabled' : ''}>Copy summary</button></div>`;
+  const cp = $('#t-copy'); if (cp) cp.addEventListener('click', () => copy($('#t-doc').innerText.replace(/Copy summary$/, '').trim()));
+}
+
+/* ---------- rent increase ---------- */
+function calcRent() {
+  const p = PROPS.find(x => x.id === $('#r-prop').value);
+  if (!p || !p.start) { $('#r-checks').innerHTML = '<div class="check warn"><span class="ic">!</span><div>This property is empty, so there\'s no rent to increase.</div></div>'; $('#r-doc').innerHTML = ''; return; }
+  $('#r-cur').value = p.rent; $('#r-last').value = iso(p.lastRise);
+  if (!$('#r-new').value || $('#r-new').dataset.prop !== p.id) { $('#r-new').value = Math.round(p.rent * 1.04 / 5) * 5; $('#r-new').dataset.prop = p.id; }
+  if (!$('#r-serve').value) $('#r-serve').value = iso(today);
+  const serve = fromIso($('#r-serve').value), nw = +$('#r-new').value || 0;
+  const yearOn = addDays(p.lastRise, 7 * 52), twoOn = addMonths(serve, 2);
+  const base = yearOn > twoOn ? yearOn : twoOn;
+  // new rent must start at the beginning of a rent period: next rent day on or after base
+  const rentDay = p.start.getDate();
+  const onDay = (y, m) => new Date(y, m, Math.min(rentDay, new Date(y, m + 1, 0).getDate()));
+  let earliest = onDay(base.getFullYear(), base.getMonth());
+  if (earliest < base) earliest = onDay(base.getFullYear(), base.getMonth() + 1);
+  const pct = (nw - p.rent) / p.rent * 100;
+  const C = [];
+  const add = (lvl, html) => C.push(`<div class="check ${lvl}"><span class="ic">${lvl === 'ok' ? '✓' : '!'}</span><div>${html}</div></div>`);
+  if (yearOn > twoOn) add('warn', `<b>Too soon after the last change.</b> The last rent change took effect on ${nice(p.lastRise)}, so the new rent can't start before ${nice(yearOn)} (52 weeks; 53 in some cases, to be confirmed).`);
+  else add('ok', `<b>52 weeks since the last change took effect</b> (${nice(p.lastRise)}).`);
+  add('ok', `<b>Earliest the new rent can start: ${nice(earliest)}</b>. That's at least 2 months after serving on ${nice(serve)}, moved to the start of a rent period (rent day: the ${rentDay}${[,'st','nd','rd'][rentDay % 10 > 3 || Math.floor(rentDay / 10) === 1 ? 0 : rentDay % 10] || 'th'}).`);
+  add($('#r-how').value ? 'ok' : 'warn', $('#r-how').value ? `<b>Serving by ${esc($('#r-how').value.toLowerCase())} on ${nice(serve)}.</b> Press "Record as served" once it's gone, so the proof is in Records.` : '<b>Choose how you\'ll serve it.</b> If it\'s ever challenged, you\'ll need proof of how and when the notice was given.');
+  if (nw <= p.rent) add('warn', '<b>The proposed rent isn\'t higher</b> than the current rent.');
+  else add(pct > 10 ? 'warn' : 'ok', `<b>Increase of ${gbp(nw - p.rent)} a month (${pct.toFixed(1)}%).</b> ${pct > 10 ? 'Check local market rents: tenants can challenge at the First-tier Tribunal, which can\'t set it higher than you propose.' : 'Keep evidence of local market rents in case the tenant challenges it.'}`);
+  if (p.preMay) add('ok', '<b>Old rent review clauses no longer count.</b> This tenancy began before 1 May 2026, so the Section 13 route applies.');
+  $('#r-checks').innerHTML = C.join('');
+  $('#r-doc').innerHTML = `<h3>Section 13 notice: details to fill in</h3>
+    <dl><dt>Property</dt><dd>${esc(p.addr)}</dd><dt>Tenant</dt><dd>${esc(p.tenant)}</dd>
+    <dt>Current rent</dt><dd>${gbp(p.rent)} a month</dd><dt>New rent</dt><dd>${gbp(nw)} a month</dd>
+    <dt>Serve on</dt><dd>${nice(serve)}</dd><dt>New rent starts</dt><dd>${nice(earliest)}</dd></dl>
+    <div class="small">Use the government's prescribed Section 13 form (Form 4A), with every page. In the full app this fills the form in for you. Check the details before serving.</div>
+    <div><button class="btn primary" type="button" id="r-served">Record as served</button></div>`;
+  $('#r-served').addEventListener('click', () => serveDialog(p.id, `Section 13 notice (Form 4A): rent to ${gbp(nw)} a month from ${nice(earliest)}`, $('#r-how').value, serve));
+}
+
+/* ---------- pets ---------- */
+let curPet = null;
+function buildPets() {
+  $('#pets').innerHTML = PETS.map(q => {
+    const by = addDays(q.got, 28), used = daysBetween(q.got, today), left = daysBetween(today, by);
+    const p = PROPS.find(x => x.id === q.prop);
+    return `<div class="pet"><div><b>${esc(q.pet)}</b><div style="color:var(--muted);font-size:14.5px">${esc(q.tenant)} · ${esc(p.addr)} · received ${nice(q.got)}</div>
+      <div class="bar" aria-hidden="true"><i style="width:${Math.min(100, used / 28 * 100)}%;background:${left <= 7 ? 'var(--bad)' : 'var(--green)'}"></i></div>
+      <div style="font-size:14px;margin-top:6px">Reply by <b>${nice(by)}</b> · ${dueText(by)}</div></div>
+      <div style="text-align:right"><div class="count num" style="color:${left <= 7 ? 'var(--bad)' : 'var(--ink)'}">${left}</div><div style="font-size:13px;color:var(--muted)">days left</div>
+      <button class="btn primary small" type="button" data-q="${q.id}" style="margin-top:8px">Reply</button></div></div>`;
+  }).join('');
+  $('#pets').querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { curPet = PETS.find(q => q.id === b.dataset.q); $('#pet-reply').hidden = false; petLetter(); $('#pet-reply').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }));
+}
+function petLetter() {
+  if (!curPet) return;
+  const p = PROPS.find(x => x.id === curPet.prop), ch = $('#pr-choice').value;
+  $('#pr-reason-wrap').hidden = ch !== 'no';
+  $('#pr-title').textContent = 'Reply to ' + curPet.tenant;
+  const head = `Dear ${curPet.tenant},\n\nRe: ${p.addr}\n\nThank you for your written request of ${nice(curPet.got)} to keep a pet (${curPet.pet}).\n\n`;
+  let body;
+  if (ch === 'yes') body = 'I am happy to agree, on condition that the pet is kept under control, any damage it causes is put right, and you let me know if anything changes.\n\n';
+  else if (ch === 'info') body = 'Before I decide, please could you send me some more information: [what you need, e.g. breed, size, how long it will be left alone].\n\n';
+  else body = `I am sorry, but I have to refuse your request for this reason: ${$('#pr-reason').value.replace(' (write it in the letter)', ': [explain]')}.\n\n`;
+  $('#pr-text').value = head + body + 'Yours sincerely,\n[Landlord name]\n' + nice(today);
+}
+
+/* ---------- tenant notice ---------- */
+function calcNotice() {
+  const got = $('#n-got').value ? fromIso($('#n-got').value) : today;
+  const want = $('#n-want').value ? fromIso($('#n-want').value) : null;
+  const earliest = addMonths(got, 2);
+  const C = [];
+  const add = (lvl, html) => C.push(`<div class="check ${lvl}"><span class="ic">${lvl === 'ok' ? '✓' : '!'}</span><div>${html}</div></div>`);
+  add('ok', `<b>Earliest end date: around ${nice(earliest)}</b>, 2 months after the notice was received on ${nice(got)}.`);
+  if (want) {
+    if (want < earliest) add('bad', `<b>${nice(want)} is too early</b> unless you both agree in writing to end it sooner.`);
+    else add('ok', `<b>${nice(want)} works.</b> It's at least 2 months after the notice.`);
+  }
+  add('warn', '<b>Check the end date lines up with the rent period</b> and with what your tenancy says about notice. A solicitor will confirm the exact rule for the full app.');
+  add('ok', '<b>Next steps:</b> book the check-out, start the deposit return, and plan viewings. The app will remind you.');
+  $('#n-checks').innerHTML = C.join('');
+}
+
+/* ---------- proof of service ---------- */
+const SERVED = [
+  { prop: 'p1', what: 'Section 13 notice (Form 4A): rent to £725.00 a month', how: 'First class post', ref: 'Certificate of posting kept', at: addMonths(today, -15) },
+];
+function serveDialog(prop, what, how, when) {
+  const d = $('#serve-dlg');
+  $('#sv-what').textContent = what; $('#sv-prop').textContent = (PROPS.find(p => p.id === prop) || {}).addr || '';
+  $('#sv-how').value = how || ''; $('#sv-date').value = iso(when || today); $('#sv-ref').value = '';
+  d.dataset.prop = prop; d.dataset.what = what; d.hidden = false; $('#sv-how').focus();
+}
+function buildServed() {
+  $('#served-rows').innerHTML = SERVED.slice().sort((a, b) => b.at - a.at).map(s => `<tr><td>${nice(s.at)}</td><td>${esc((PROPS.find(p => p.id === s.prop) || {}).addr || '')}</td><td>${esc(s.what)}</td><td>${esc(s.how)}</td><td>${esc(s.ref || '')}</td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted)">Nothing served yet.</td></tr>';
+}
+
+/* ---------- helpers + wiring ---------- */
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Copy didn\'t work here. Select the text and copy it.'); } }
+function show(v) {
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('.nav').forEach(n => n.toggleAttribute('aria-current', n.dataset.view === v) || n.removeAttribute('aria-current'));
+  document.querySelectorAll('.nav').forEach(n => { if (n.dataset.view === v) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); });
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.nav').forEach(n => n.addEventListener('click', () => show(n.dataset.view)));
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
+
+const opts = (filter) => PROPS.filter(filter).map(p => `<option value="${p.id}">${esc(p.addr)}</option>`).join('');
+$('#t-prop').innerHTML = opts(p => !p.start) + opts(p => p.start);
+$('#r-prop').innerHTML = opts(p => p.start);
+$('#n-prop').innerHTML = opts(p => p.start);
+$('#t-start').value = iso(addDays(today, 14));
+$('#n-got').value = iso(today);
+$('#n-want').value = iso(addMonths(today, 1));
+['#t-prop', '#t-tenant', '#t-start', '#t-period', '#t-rent', '#t-adv', '#t-dep', '#t-scheme', '#t-fixed', '#t-pets'].forEach(s => $(s).addEventListener('input', calcTenancy));
+['#r-prop', '#r-new', '#r-serve', '#r-how'].forEach(s => $(s).addEventListener('input', calcRent));
+['#n-prop', '#n-got', '#n-want'].forEach(s => $(s).addEventListener('input', calcNotice));
+['#pr-choice', '#pr-reason'].forEach(s => $(s).addEventListener('input', petLetter));
+$('#pr-close').addEventListener('click', () => { $('#pet-reply').hidden = true; });
+$('#pr-copy').addEventListener('click', () => copy($('#pr-text').value));
+$('#pr-sent').addEventListener('click', () => { if (curPet) serveDialog(curPet.prop, `Pet request reply (${$('#pr-choice').selectedOptions[0].text.toLowerCase()})`, '', today); });
+
+/* ---------- traders, repairs, rent ---------- */
+const TRADES = {
+  p1: [{ trade: 'Gas engineer', name: 'Sample Heating Ltd', phone: '01524 000 101' }, { trade: 'Plumber', name: 'Example Plumbing', phone: '07700 900 102' }, { trade: 'Electrician', name: 'Demo Electrical', phone: '07700 900 103' }],
+  p2: [{ trade: 'Gas engineer', name: 'Sample Heating Ltd', phone: '01524 000 101' }, { trade: 'Electrician', name: 'Demo Electrical', phone: '07700 900 103' }, { trade: 'Locksmith', name: 'Test Locks', phone: '07700 900 104' }],
+  p3: [{ trade: 'Gas engineer', name: 'Sample Heating Ltd', phone: '01524 000 101' }, { trade: 'Plumber', name: 'Example Plumbing', phone: '07700 900 102' }, { trade: 'Damp specialist', name: 'Demo Damp Care', phone: '07700 900 105' }, { trade: 'Window fitter', name: 'Sample Windows', phone: '07700 900 106' }],
+  p4: [{ trade: 'Gas engineer', name: 'Sample Heating Ltd', phone: '01524 000 101' }],
+};
+const CATS = {
+  gas: { lbl: 'Smell of gas', lvl: 'bad', pri: 'Emergency', trade: 'Gas engineer', tip: 'Tenant told to ring the National Gas Emergency line (0800 111 999) first, open windows and not use switches.' },
+  heat: { lbl: 'No heating or hot water', lvl: 'bad', pri: 'Emergency', trade: 'Gas engineer' },
+  leak: { lbl: 'Water leak', lvl: 'bad', pri: 'Emergency', trade: 'Plumber' },
+  elec: { lbl: 'Electrical danger', lvl: 'bad', pri: 'Emergency', trade: 'Electrician', tip: 'Tenant told to switch off at the consumer unit if safe to do so.' },
+  lock: { lbl: "Door or window won't lock", lvl: 'bad', pri: 'Emergency', trade: 'Locksmith' },
+  nowater: { lbl: 'No water', lvl: 'bad', pri: 'Emergency', trade: 'Plumber' },
+  damp: { lbl: 'Damp or mould', lvl: 'warn', pri: 'Urgent', trade: 'Damp specialist', tip: 'Damp and mould will be covered by Awaab\'s Law in private renting. Keep a dated record of every step.' },
+  boiler: { lbl: 'Boiler not working properly', lvl: 'warn', pri: 'Urgent', trade: 'Gas engineer' },
+  toilet: { lbl: 'Toilet not working', lvl: 'warn', pri: 'Urgent', trade: 'Plumber' },
+  tap: { lbl: 'Dripping tap', lvl: 'ok', pri: 'Routine', trade: 'Plumber' },
+  window: { lbl: 'Window or door sticking', lvl: 'ok', pri: 'Routine', trade: 'Window fitter' },
+  other: { lbl: 'Something else', lvl: 'ok', pri: 'Routine', trade: null },
+};
+const now = new Date();
+const REPAIRS = [
+  { id: 'r1', prop: 'p1', cat: 'leak', desc: 'Water coming through the kitchen ceiling under the bathroom.', photos: 2, at: new Date(now.getTime() - 35 * 6e4), steps: [] },
+  { id: 'r2', prop: 'p3', cat: 'damp', desc: 'Mould on the back bedroom ceiling, getting worse.', photos: 3, at: new Date(now.getTime() - 26 * 36e5), steps: [{ at: new Date(now.getTime() - 25 * 36e5), t: 'Landlord rang the tenant' }] },
+  { id: 'r3', prop: 'p2', cat: 'tap', desc: 'Bathroom tap drips all the time.', photos: 1, at: new Date(now.getTime() - 3 * DAY), steps: [] },
+];
+const stamp = d => d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const ago = d => { const m = Math.round((Date.now() - d) / 6e4); const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'} ago`; return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? pl(Math.round(m / 60), 'hour') : pl(Math.round(m / 1440), 'day'); };
+function buildRepairs() {
+  const order = { bad: 0, warn: 1, ok: 2 };
+  REPAIRS.sort((a, b) => order[CATS[a.cat].lvl] - order[CATS[b.cat].lvl] || b.at - a.at);
+  $('#rep-list').innerHTML = REPAIRS.map(r => { const c = CATS[r.cat], p = PROPS.find(x => x.id === r.prop);
+    return `<li><span class="stripe ${c.lvl}"></span><div><div class="t">${esc(c.pri)}: ${esc(c.lbl)}</div><div class="s">${esc(p.addr)} · ${esc(p.tenant)} · ${ago(r.at)} · ${r.photos} photo${r.photos === 1 ? '' : 's'}${r.steps.length ? ' · ' + esc(r.steps[r.steps.length - 1].t) : ' · not actioned yet'}</div></div><button class="btn small" type="button" data-r="${r.id}">Open</button></li>`; }).join('');
+  $('#rep-list').querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => openRepair(b.dataset.r)));
+  $('#b-rep').textContent = REPAIRS.filter(r => CATS[r.cat].lvl !== 'ok' && !r.steps.some(s => s.done)).length;
+}
+function openRepair(id) {
+  const r = REPAIRS.find(x => x.id === id), c = CATS[r.cat], p = PROPS.find(x => x.id === r.prop);
+  const trades = TRADES[r.prop] || [];
+  const best = trades.find(t => t.trade === c.trade);
+  const d = $('#rep-detail'); d.hidden = false;
+  d.innerHTML = `<div class="card-h"><h2>${esc(c.pri)}: ${esc(c.lbl)}</h2><span class="tag ${c.lvl}">${esc(c.pri)}</span></div>
+    <div class="card-b" style="display:grid;gap:14px">
+      <div><b>${esc(p.addr)}</b> · ${esc(p.tenant)}<br><span style="color:var(--muted)">"${esc(r.desc)}"</span></div>
+      ${c.tip ? `<div class="check warn"><span class="ic">!</span><div>${esc(c.tip)}</div></div>` : ''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" type="button" data-act="Rang the tenant">📞 Call tenant</button>
+        ${best ? `<button class="btn primary" type="button" data-act="Rang ${esc(best.name)} (${esc(best.trade.toLowerCase())})">📞 Call ${esc(best.name)}</button>
+        <button class="btn" type="button" data-act="Sent job and photos to ${esc(best.name)}">Send job + photos to ${esc(best.trade.toLowerCase())}</button>` : `<span class="tag warn">No ${esc((c.trade || 'trader').toLowerCase())} saved for this property</span>`}
+        <button class="btn" type="button" data-act="Marked as fixed" data-done="1">✓ Mark fixed</button>
+      </div>
+      <div><b>Record</b><ul style="margin:6px 0 0;padding-left:18px">
+        <li>${stamp(r.at)}: tenant reported it with ${r.photos} photo${r.photos === 1 ? '' : 's'}</li>
+        ${r.steps.map(s => `<li>${stamp(s.at)}: ${esc(s.t)}</li>`).join('')}
+      </ul></div>
+      ${trades.length ? `<div style="font-size:14px;color:var(--muted)">Traders for this property: ${trades.map(t => `${esc(t.trade)} · ${esc(t.name)} · ${esc(t.phone)}`).join(' | ')}</div>` : ''}
+    </div>`;
+  d.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
+    r.steps.push({ at: new Date(), t: b.dataset.act, done: !!b.dataset.done });
+    toast(b.dataset.done ? 'Marked as fixed. The tenant sees the update.' : 'In the full app this rings the number. Step recorded.');
+    buildRepairs(); buildTodo(); openRepair(id);
+  }));
+}
+function tenantAlert() {
+  const c = CATS[$('#tr-cat').value];
+  $('#tr-alert').innerHTML = `<div class="check ${c.lvl}"><span class="ic">${c.lvl === 'ok' ? '✓' : '!'}</span><div><b>This will be flagged: ${esc(c.pri)}.</b>${c.lvl === 'bad' ? ' Your landlord is told it needs sorting today.' : c.lvl === 'warn' ? ' Your landlord is told it needs sorting within days.' : ''}${$('#tr-cat').value === 'gas' ? ' <b>Ring the National Gas Emergency line now on 0800 111 999.</b> Open windows and don\'t use switches.' : ''}</div></div>`;
+}
+$('#tr-prop').innerHTML = PROPS.filter(p => p.start).map(p => `<option value="${p.id}">${esc(p.addr)}</option>`).join('');
+$('#tr-prop').value = 'p3';
+$('#tr-cat').addEventListener('input', tenantAlert);
+$('#tr-photo').addEventListener('change', e => { const n = e.target.files.length; $('#tr-photo-n').textContent = n ? `${n} photo${n === 1 ? '' : 's'} added` : 'No photos added'; });
+$('#tr-send').addEventListener('click', () => {
+  const r = { id: 'r' + Date.now(), prop: $('#tr-prop').value, cat: $('#tr-cat').value, desc: $('#tr-desc').value || '(no description)', photos: $('#tr-photo').files.length, at: new Date(), steps: [] };
+  REPAIRS.push(r); buildRepairs(); buildTodo(); show('repairs'); openRepair(r.id);
+  toast(`🔔 New ${CATS[r.cat].pri.toLowerCase()} report from ${PROPS.find(p => p.id === r.prop).tenant}`);
+});
+
+const RENT = PROPS.filter(p => p.start).map((p, i) => {
+  const due = new Date(today.getFullYear(), today.getMonth(), Math.min(p.start.getDate(), 28));
+  return { p, due, status: i === 1 ? 'late' : due > today ? 'upcoming' : 'paid' };
+});
+function buildRent() {
+  $('#rent-rows').innerHTML = RENT.map((r, i) => {
+    const late = r.status === 'late', days = daysBetween(r.due, today);
+    return `<tr><td>${esc(r.p.addr)}</td><td>${esc(r.p.tenant)}</td><td class="num">${gbp(r.p.rent)}</td><td>${nice(r.due)}</td>
+      <td>${r.status === 'paid' ? '<span class="tag ok">Received</span>' : late ? `<span class="tag bad">Late${days > 0 ? ` · ${days} days` : ''}</span>` : '<span class="tag plain">Not due yet</span>'}</td>
+      <td>${late ? `<button class="btn small" type="button" data-rem="${i}">Reminder</button> <button class="btn small" type="button" data-paid="${i}">Mark paid</button>` : r.status === 'upcoming' ? `<button class="btn small" type="button" data-paid="${i}">Mark paid</button>` : ''}</td></tr>`;
+  }).join('');
+  $('#rent-rows').querySelectorAll('[data-paid]').forEach(b => b.addEventListener('click', () => { RENT[+b.dataset.paid].status = 'paid'; $('#rent-msg').hidden = true; buildRent(); toast('Marked as received'); }));
+  $('#rent-rows').querySelectorAll('[data-rem]').forEach(b => b.addEventListener('click', () => {
+    const r = RENT[+b.dataset.rem];
+    const text = `Hi ${r.p.tenant},\n\nJust a friendly reminder that the rent of ${gbp(r.p.rent)} for ${r.p.addr} was due on ${nice(r.due)} and hasn't reached us yet. If you've already paid, please ignore this. If there's a problem, let me know and we can talk it through.\n\nThanks,\n[Landlord name]`;
+    const m = $('#rent-msg'); m.hidden = false;
+    m.innerHTML = `<div class="card-h"><h2>Reminder to ${esc(r.p.tenant)}</h2></div><div class="card-b form"><div class="field full"><textarea rows="7" id="rent-text">${esc(text)}</textarea><span class="hint">Copy and send it yourself, or in the full app send it through the tenant's app.</span></div><div class="field full"><button class="btn primary" type="button" id="rent-copy">Copy reminder</button></div></div>`;
+    $('#rent-copy').addEventListener('click', () => copy($('#rent-text').value));
+  }));
+}
+
+/* traders on property cards */
+const _buildProps = buildProps;
+buildProps = function () {
+  _buildProps();
+  document.querySelectorAll('#props .prop').forEach((card, i) => {
+    const t = TRADES[PROPS[i].id] || [];
+    card.insertAdjacentHTML('beforeend', `<div style="font-size:14px;border-top:1px solid var(--line);padding-top:10px"><b>Traders</b>${t.length ? '<ul style="margin:4px 0 0;padding-left:18px">' + t.map(x => `<li>${esc(x.trade)}: ${esc(x.name)} · ${esc(x.phone)}</li>`).join('') + '</ul>' : '<div style="color:var(--muted)">None saved yet</div>'}<button class="btn small" type="button" style="margin-top:8px" data-addtrade>+ Add trader</button></div>`);
+  });
+  document.querySelectorAll('[data-addtrade]').forEach(b => b.addEventListener('click', () => toast('In the full app: add a trader with their name, trade and number. We can set these up for you.')));
+};
+
+/* ---------- renewals ---------- */
+const RENEW = { p1: [['Landlord insurance', addDays(today, 24)], ['Mortgage fixed rate ends', addMonths(today, 8)]], p3: [['HMO / council licence', addMonths(today, 5)], ['Landlord insurance', addMonths(today, 3)]], p2: [['Landlord insurance', addMonths(today, 9)]], p4: [] };
+
+/* ---------- money ---------- */
+const COSTS = [
+  { d: addDays(today, -40), p: 'p1', w: 'Gas safety check', t: 'Safety', a: 75 },
+  { d: addDays(today, -32), p: 'p3', w: 'Boiler repair', t: 'Repairs', a: 240 },
+  { d: addDays(today, -20), p: 'p2', w: 'Landlord insurance', t: 'Insurance', a: 210 },
+  { d: addDays(today, -9), p: 'p1', w: 'Replacement extractor fan', t: 'Repairs', a: 95 },
+];
+function taxYearStart() { const y = today.getMonth() > 3 || (today.getMonth() === 3 && today.getDate() >= 6) ? today.getFullYear() : today.getFullYear() - 1; return new Date(y, 3, 6); }
+function buildMoney() {
+  const months = Math.max(1, Math.round(daysBetween(taxYearStart(), today) / 30.4));
+  const rentIn = PROPS.filter(p => p.start).reduce((a, p) => a + p.rent * months, 0);
+  const out = COSTS.reduce((a, c) => a + c.a, 0);
+  $('#m-stats').innerHTML = `<div class="card stat"><b>${gbp(rentIn)}</b><span>Rent in this tax year (${months} months)</span></div>
+    <div class="card stat"><b>${gbp(out)}</b><span>Costs recorded</span></div>
+    <div class="card stat"><b>${gbp(rentIn - out)}</b><span>Before tax, mortgage interest and other items</span></div>`;
+  $('#m-rows').innerHTML = COSTS.slice().sort((a, b) => b.d - a.d).map(c => `<tr><td>${nice(c.d)}</td><td>${esc(PROPS.find(p => p.id === c.p).addr)}</td><td>${esc(c.w)}</td><td><span class="tag plain">${esc(c.t)}</span></td><td class="num">${gbp(c.a)}</td><td><span class="tag ok">Photo saved</span></td></tr>`).join('');
+}
+$('#m-add').addEventListener('click', () => { COSTS.push({ d: today, p: 'p3', w: 'New cost (demo)', t: 'Repairs', a: 50 }); buildMoney(); toast('In the full app: snap the receipt and the details fill in.'); });
+
+/* ---------- applicants ---------- */
+const APPS = [
+  { n: 'Applicant A', h: 'Couple, 1 child', o: 800, r: 'Checked', dec: '' },
+  { n: 'Applicant B', h: 'Single, receives Universal Credit', o: 800, r: 'Checked', dec: '' },
+  { n: 'Applicant C', h: 'Sharers, 2 adults', o: 850, r: 'Not yet', dec: '' },
+];
+function buildApps() {
+  $('#a-rows').innerHTML = APPS.map((a, i) => `<tr><td>${esc(a.n)}</td><td>${esc(a.h)}</td>
+    <td>${a.o > 800 ? `<span class="tag bad">${gbp(a.o)}: above advertised rent, can't accept</span>` : gbp(a.o)}</td>
+    <td>${a.r === 'Checked' ? '<span class="tag ok">Checked</span>' : '<span class="tag warn">Not yet</span>'}</td>
+    <td><input data-a="${i}" value="${esc(a.dec)}" placeholder="e.g. Chosen: affordability and references checked" style="border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:100%;min-width:220px"></td></tr>`).join('');
+  $('#a-rows').querySelectorAll('[data-a]').forEach(inp => inp.addEventListener('input', () => { APPS[+inp.dataset.a].dec = inp.value; }));
+}
+
+/* ---------- move in & out ---------- */
+const ROOMS = ['Hallway', 'Living room', 'Kitchen', 'Bathroom', 'Bedroom 1', 'Bedroom 2', 'Garden'];
+function buildInv() {
+  $('#inv-in').innerHTML = ROOMS.map((r, i) => `<div class="tick"><span class="tag ok">${4 + (i % 3)} photos</span><div><b>${r}</b><div style="color:var(--muted);font-size:14px">Good condition. ${i === 2 ? 'Small chip on worktop by sink.' : i === 3 ? 'Grout slightly stained.' : 'No marks noted.'}</div></div></div>`).join('');
+  $('#inv-out').innerHTML = ROOMS.map(r => `<div class="tick"><label class="btn small" style="cursor:pointer">+ Photos<input type="file" accept="image/*" multiple hidden></label><div><b>${r}</b><div style="color:var(--muted);font-size:14px">Compare with move-in photos</div></div></div>`).join('');
+  $('#inv-out').querySelectorAll('input[type=file]').forEach(f => f.addEventListener('change', () => { f.parentElement.firstChild.textContent = `${f.files.length} added `; }));
+}
+
+/* ---------- inspections ---------- */
+const INSP = ['Smoke alarms tested on every floor', 'Carbon monoxide alarm tested', 'Any damp or mould?', 'Any leaks under sinks or around the boiler?', 'Windows and doors lock properly', 'Garden and outside kept tidy', 'Any damage to note (add photos)', 'Anything the tenant wants to raise'];
+function buildInsp() {
+  const p = PROPS.find(x => x.id === $('#i-prop').value), d = $('#i-date').value ? fromIso($('#i-date').value) : addDays(today, 7);
+  $('#i-letter').value = `Dear ${p.tenant},\n\nRe: ${p.addr}\n\nI'd like to carry out a routine inspection of the property on ${nice(d)} at ${$('#i-time').value}. If this time doesn't suit you, please let me know and we can arrange another.\n\nYours sincerely,\n[Landlord name]`;
+  $('#i-list').innerHTML = INSP.map(x => `<label class="tick"><input type="checkbox"><span>${esc(x)}</span></label>`).join('');
+}
+
+/* ---------- ending a tenancy ---------- */
+const GROUNDS = {
+  sell: { g: 'Ground 1A (selling)', type: 'Mandatory', n: { months: 4 }, first12: true, ev: ['Evidence you genuinely intend to sell (for example an estate agent\'s instruction)', 'You can\'t re-let or re-advertise the property for 12 months after the notice ends'] },
+  move: { g: 'Ground 1 (you or family moving in)', type: 'Mandatory', n: { months: 4 }, first12: true, ev: ['Who will live there and their relationship to you', 'You can\'t re-let or re-advertise the property for 12 months after the notice ends'] },
+  arrears3: { g: 'Ground 8 (serious rent arrears)', type: 'Mandatory', n: { weeks: 4 }, arrears: true, ev: ['Rent statement showing at least 3 months owed', 'It must still be 3 months or more on the day of the court hearing', 'Usually also cite Grounds 10 and 11 as back-up'] },
+  arrears: { g: 'Ground 10 (some rent unpaid)', type: 'Discretionary', n: { weeks: 4 }, ev: ['Rent statement', 'Copies of reminders you sent', 'The court decides whether it\'s reasonable to evict'] },
+  late: { g: 'Ground 11 (persistent late payment)', type: 'Discretionary', n: { weeks: 4 }, ev: ['Full payment history showing the late payments', 'Reminders you sent'] },
+  breach: { g: 'Ground 12 (breach of tenancy)', type: 'Discretionary', n: { weeks: 2 }, ev: ['The tenancy term that was broken', 'Photos, letters and dates showing the breach'] },
+  asb: { g: 'Ground 14 (antisocial behaviour)', type: 'Discretionary', n: { now: true }, ev: ['Dated log of incidents', 'Witness statements, police or council reference numbers'] },
+};
+function calcEnd() {
+  const p = PROPS.find(x => x.id === $('#e-prop').value), G = GROUNDS[$('#e-why').value];
+  const serve = $('#e-serve').value ? fromIso($('#e-serve').value) : today;
+  const C = []; const add = (lvl, html) => C.push(`<div class="check ${lvl}"><span class="ic">${lvl === 'ok' ? '✓' : '!'}</span><div>${html}</div></div>`);
+  add('ok', `<b>${esc(G.g)}.</b> ${G.type} ground${G.type === 'Mandatory' ? ': the court must give possession if you prove it' : ': the court decides if it\'s reasonable'}.`);
+  const earliest = G.n.now ? serve : G.n.months ? addMonths(serve, G.n.months) : addDays(serve, G.n.weeks * 7);
+  add('ok', `<b>Notice period: ${G.n.now ? 'none, court action can start straight away' : G.n.months ? G.n.months + ' months' : G.n.weeks + ' weeks'}.</b> Earliest you can apply to court: ${nice(earliest)}.`);
+  if (G.first12) { const ok = addMonths(p.start, 12); if (ok > earliest) add('bad', `<b>Too early in the tenancy.</b> This ground can't be used to take possession in the first 12 months. The tenancy began ${nice(p.start)}, so not before ${nice(ok)}.`); else add('ok', '<b>Past the first 12 months of the tenancy.</b>'); }
+  if (G.arrears) { const owed = +$('#e-owed').value || 0, need = p.rent * 3; if (owed < need) add('bad', `<b>Not enough arrears for Ground 8.</b> You need at least 3 months (${gbp(need)}); ${gbp(owed)} is owed. Use Grounds 10 and 11 instead.`); else add('ok', `<b>${gbp(owed)} owed</b>, at least 3 months (${gbp(need)}).`); }
+  add('warn', '<b>Use the government\'s official Section 8 notice form</b> and record how you served it. If you use more than one ground, the longest notice period applies.');
+  $('#e-checks').innerHTML = C.join('');
+  $('#e-evidence').innerHTML = G.ev.map(x => `<label class="tick"><input type="checkbox"><span>${esc(x)}</span></label>`).join('') + '<label class="tick"><input type="checkbox"><span>Proof of how and when you served the notice</span></label>'
+    + `<div class="tick"><button class="btn primary small" type="button" id="e-served">Record Section 8 as served</button></div>`;
+  $('#e-served').addEventListener('click', () => serveDialog(p.id, `Section 8 notice: ${G.g}`, '', serve));
+}
+
+/* ---------- register, energy, standards, records ---------- */
+function buildReg() {
+  $('#reg-rows').innerHTML = PROPS.map(p => { const g = state(p.gas, 0), e = state(p.eicr, 0), c = state(p.epc.until, 0); const ready = g === 'ok' && e === 'ok' && c === 'ok';
+    return `<tr><td>${esc(p.addr)}</td><td><span class="tag ${g}">${g === 'ok' ? 'Saved' : 'Expired'}</span></td><td><span class="tag ${e}">${e === 'ok' ? 'Saved' : 'Expired'}</span></td><td><span class="tag ${c}">${c === 'ok' ? 'Saved' : 'Expired'}</span></td><td>${ready ? '<span class="tag ok">Ready to register</span>' : '<span class="tag bad">Fix first</span>'}</td></tr>`; }).join('');
+}
+function buildEpc() {
+  const rank = b => 'ABCDEFG'.indexOf(b);
+  $('#epc-rows').innerHTML = PROPS.map(p => { const ok = rank(p.epc.band) <= 2;
+    return `<tr><td>${esc(p.addr)}</td><td><span class="tag ${rank(p.epc.band) > 4 ? 'bad' : ok ? 'ok' : 'warn'}">${p.epc.band}</span></td><td>${nice(p.epc.until)}</td><td>${ok ? '<span class="tag ok">Already C or better</span>' : '<span class="tag warn">Needs improving to C</span>'}</td>
+    <td>${ok ? '' : '<button class="btn small" type="button" data-q="1">Get quotes</button>'}</td></tr>`; }).join('');
+  $('#epc-rows').querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => toast('In the full app: quotes from local window fitters, insulation firms and electricians.')));
+}
+const DHS = ['Free from serious hazards (damp, mould, cold, fire, falls)', 'In reasonable repair', 'Kitchen and bathroom in reasonable condition', 'Effective heating and insulation', 'No damp or mould anywhere', 'Smoke and CO alarms working', 'Windows and doors secure'];
+const DHS_STATE = {};
+function buildDhs() {
+  const id = $('#d-prop').value; DHS_STATE[id] = DHS_STATE[id] || DHS.map((_, i) => !(id === 'p3' && i === 4));
+  $('#d-list').innerHTML = DHS.map((x, i) => `<label class="tick"><input type="checkbox" data-d="${i}" ${DHS_STATE[id][i] ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('');
+  const n = DHS_STATE[id].filter(Boolean).length; $('#d-score').textContent = `${n} of ${DHS.length} OK`; $('#d-score').className = 'tag ' + (n === DHS.length ? 'ok' : 'warn');
+  $('#d-list').querySelectorAll('[data-d]').forEach(c => c.addEventListener('change', () => { DHS_STATE[id][+c.dataset.d] = c.checked; buildDhs(); }));
+}
+function logFor(id) {
+  const p = PROPS.find(x => x.id === id), L = [];
+  if (p.start) L.push([p.start, 'Tenancy started with ' + p.tenant]);
+  if (p.lastRise && p.lastRise > p.start) L.push([p.lastRise, 'Rent changed to ' + gbp(p.rent) + ' a month']);
+  REPAIRS.filter(r => r.prop === id).forEach(r => { L.push([r.at, `Tenant reported: ${CATS[r.cat].lbl}`]); r.steps.forEach(s => L.push([s.at, s.t])); });
+  PETS.filter(q => q.prop === id).forEach(q => L.push([q.got, 'Pet request received: ' + q.pet]));
+  SERVED.filter(s => s.prop === id).forEach(s => L.push([s.at, `Served: ${s.what} · ${s.how}${s.ref ? ' · ' + s.ref : ''}`]));
+  L.push([addMonths(p.gas, -12), 'Gas safety check done']);
+  return L.sort((a, b) => b[0] - a[0]);
+}
+function buildLog() {
+  const L = logFor($('#log-prop').value);
+  $('#log-list').innerHTML = L.map(([d, t]) => `<li><span class="stripe ok"></span><div><div class="t">${esc(t)}</div><div class="s">${stamp(d)}</div></div><span></span></li>`).join('');
+}
+$('#log-copy').addEventListener('click', () => copy(logFor($('#log-prop').value).map(([d, t]) => `${stamp(d)}  ${t}`).join('\n')));
+
+/* renewals in Needs doing and property cards */
+const _buildTodo = buildTodo;
+buildTodo = function () {
+  _buildTodo();
+  const extra = [];
+  for (const p of PROPS) for (const [w, d] of RENEW[p.id] || []) { const s = state(d, 30); if (s !== 'ok') extra.push(`<li><span class="stripe ${s}"></span><div><div class="t">${esc(w)} ${s === 'bad' ? 'overdue' : 'due soon'}</div><div class="s">${esc(p.addr)} · ${nice(d)} · ${dueText(d)}</div></div><button class="btn small" type="button" data-remind>Remind me</button></li>`); }
+  $('#todo').insertAdjacentHTML('beforeend', extra.join(''));
+  $('#todo').querySelectorAll('[data-remind]').forEach(b => b.addEventListener('click', () => { b.textContent = 'Reminder set'; }));
+  $('#b-home').textContent = +$('#b-home').textContent + extra.length;
+};
+const _bp2 = buildProps;
+buildProps = function () {
+  _bp2();
+  document.querySelectorAll('#props .prop').forEach((card, i) => { const r = RENEW[PROPS[i].id] || []; if (r.length) card.querySelector('.tags').insertAdjacentHTML('beforeend', r.map(([w, d]) => `<span class="tag ${state(d, 30)}">${esc(w)} · ${nice(d)}</span>`).join('')); });
+};
+
+/* wiring */
+const let_opts = PROPS.filter(p => p.start).map(p => `<option value="${p.id}">${esc(p.addr)}</option>`).join('');
+$('#i-prop').innerHTML = let_opts; $('#e-prop').innerHTML = let_opts; $('#log-prop').innerHTML = let_opts; $('#d-prop').innerHTML = PROPS.map(p => `<option value="${p.id}">${esc(p.addr)}</option>`).join('');
+$('#d-prop').value = 'p3'; $('#log-prop').value = 'p3';
+$('#i-date').value = iso(addDays(today, 7)); $('#e-serve').value = iso(today); $('#e-prop').value = 'p3';
+['#i-prop', '#i-date', '#i-time'].forEach(s => $(s).addEventListener('input', buildInsp));
+['#e-prop', '#e-why', '#e-serve', '#e-owed'].forEach(s => $(s).addEventListener('input', calcEnd));
+$('#d-prop').addEventListener('input', buildDhs); $('#log-prop').addEventListener('input', buildLog);
+$('#i-copy').addEventListener('click', () => copy($('#i-letter').value));
+$('#i-sent').addEventListener('click', () => serveDialog($('#i-prop').value, `Inspection notice for ${nice($('#i-date').value ? fromIso($('#i-date').value) : addDays(today, 7))}`, '', today));
+document.querySelectorAll('.nav').forEach(n => n.addEventListener('click', () => { if (n.dataset.view === 'log') buildLog(); if (n.dataset.view === 'reg') buildReg(); }));
+
+buildRepairs(); buildTodo(); buildProps(); calcTenancy(); calcRent(); buildPets(); calcNotice(); tenantAlert(); buildRent();
+buildMoney(); buildApps(); buildInv(); buildInsp(); calcEnd(); buildReg(); buildEpc(); buildDhs(); buildLog(); buildServed();
+$('#sv-close').addEventListener('click', () => { $('#serve-dlg').hidden = true; });
+$('#sv-save').addEventListener('click', () => {
+  const d = $('#serve-dlg'); if (!$('#sv-how').value) { toast('Choose how you served it'); $('#sv-how').focus(); return; }
+  SERVED.push({ prop: d.dataset.prop, what: d.dataset.what, how: $('#sv-how').value, ref: $('#sv-ref').value.trim(), at: $('#sv-date').value ? fromIso($('#sv-date').value) : today });
+  d.hidden = true; buildServed(); buildLog(); toast('Saved to Records with the date and how it was served');
+});
+})();
+</script>
+</body>
+</html>
