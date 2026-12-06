@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Castlegate Hub Demo</title>
+<style>
+/* Layout idea: an operations desk. Dark navy rail, a pipeline board as the home screen, every job a card that holds its photos, voice notes, quote and reports. Single light theme by choice for office use. */
+:root {
+  --navy: #14213a; --navy2: #1f2f4f; --ink: #18202e; --muted: #5d6676; --line: #dde1e8;
+  --paper: #f3f5f8; --card: #fff; --accent: #c8102e; --accent-soft: #fbe7ea;
+  --ok: #1d7a4b; --ok-soft: #e2f3ea; --warn: #9a5c00; --warn-soft: #fcefd6; --info: #2f5d9b; --info-soft: #e5edf8;
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 15px/1.5 var(--body); color: var(--ink); background: var(--paper); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance; }
+.num { font-variant-numeric: tabular-nums; }
+.banner { background: #fff3c4; color: #4a3800; font-size: 13px; padding: 6px 14px; text-align: center; }
+.app { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100% - 32px); }
+.rail { background: var(--navy); color: #c9d2e3; padding: 18px 12px; display: flex; flex-direction: column; gap: 3px; }
+.brand { padding: 0 10px 16px; color: #fff; }
+.brand b { display: block; font: 800 22px/1 var(--display); letter-spacing: .08em; }
+.brand span { font-size: 12px; color: #9fb0cc; }
+.grp { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #8193b2; padding: 14px 12px 4px; }
+.nav { background: none; border: 0; color: inherit; text-align: left; padding: 9px 12px; border-radius: 7px; display: flex; justify-content: space-between; gap: 8px; }
+.nav:hover { background: var(--navy2); color: #fff; }
+.nav[aria-current="page"] { background: #fff; color: var(--navy); font-weight: 600; }
+.badge { font-size: 11.5px; background: var(--accent); color: #fff; border-radius: 10px; padding: 0 7px; font-weight: 600; }
+.nav small { font-size: 10.5px; border: 1px solid #4a5c80; border-radius: 4px; padding: 0 5px; color: #9fb0cc; }
+main { padding: 24px 28px 48px; min-width: 0; }
+.view { display: none; gap: 18px; }
+.view.on { display: grid; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.head h1 { font: 700 30px/1.1 var(--display); letter-spacing: .01em; }
+.head p { margin: 4px 0 0; color: var(--muted); max-width: 64ch; }
+.btn { border: 1px solid var(--line); background: var(--card); padding: 8px 14px; border-radius: 7px; font-weight: 600; font-size: 14px; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: #a50d26; }
+.btn.small { padding: 4px 10px; font-size: 13px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.card-h { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.card-h h2 { font-size: 16px; }
+.card-b { padding: 14px 16px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.stat { padding: 14px 16px; }
+.stat b { display: block; font: 700 28px/1.1 var(--display); }
+.stat span { color: var(--muted); font-size: 13.5px; }
+.board { display: grid; grid-template-columns: repeat(5, minmax(200px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.col { background: #e9edf3; border-radius: 10px; padding: 10px; min-height: 200px; display: flex; flex-direction: column; gap: 8px; }
+.col h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); display: flex; justify-content: space-between; }
+.job { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--info); border-radius: 8px; padding: 10px 11px; text-align: left; width: 100%; display: grid; gap: 4px; }
+.job:hover { border-color: var(--muted); }
+.job b { font-size: 14px; }
+.job .s { color: var(--muted); font-size: 12.5px; }
+.job.security { border-left-color: var(--accent); } .job.cleaning { border-left-color: #1d8a8a; } .job.maintenance { border-left-color: #8a6a1d; } .job.cctv { border-left-color: var(--info); }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+.tag.ok { background: var(--ok-soft); color: var(--ok); } .tag.warn { background: var(--warn-soft); color: var(--warn); } .tag.bad { background: var(--accent-soft); color: var(--accent); } .tag.info { background: var(--info-soft); color: var(--info); } .tag.plain { background: var(--paper); color: var(--muted); }
+.tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.todo { list-style: none; margin: 0; padding: 0; }
+.todo li { display: grid; grid-template-columns: 5px 1fr auto; gap: 12px; align-items: center; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.todo li:last-child { border-bottom: 0; }
+.stripe { align-self: stretch; border-radius: 3px; background: var(--info); }
+.stripe.bad { background: var(--accent); } .stripe.warn { background: #d99400; } .stripe.ok { background: var(--ok); }
+.todo .t { font-weight: 600; } .todo .s { color: var(--muted); font-size: 13.5px; }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.field { display: grid; gap: 4px; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-weight: 600; font-size: 13.5px; }
+.field input, .field select, .field textarea { border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; background: #fff; width: 100%; }
+.hint { font-size: 12.5px; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; }
+.thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
+.thumbs img { width: 92px; height: 92px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+.ph { width: 92px; height: 92px; border-radius: 6px; background: repeating-linear-gradient(45deg, #e6eaf0, #e6eaf0 8px, #f2f4f8 8px, #f2f4f8 16px); display: grid; place-items: center; font-size: 11px; color: var(--muted); text-align: center; padding: 4px; border: 1px solid var(--line); }
+.voice { display: flex; gap: 10px; align-items: center; padding: 8px 10px; background: var(--paper); border-radius: 7px; margin-top: 6px; font-size: 13.5px; }
+.voice audio { height: 32px; max-width: 220px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td input { border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; width: 100%; }
+.r { text-align: right; }
+.tablewrap { overflow-x: auto; }
+.doc { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 26px 30px; display: grid; gap: 14px; font-size: 14px; }
+.doc-top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 3px solid var(--accent); padding-bottom: 12px; }
+.doc-top .lg { font: 800 26px/1 var(--display); letter-spacing: .08em; color: var(--navy); }
+.doc-top .lg small { display: block; font: 400 12px/1.4 var(--body); letter-spacing: 0; color: var(--muted); margin-top: 4px; }
+.doc-top .tt { text-align: right; } .doc-top .tt b { font: 700 24px/1 var(--display); color: var(--navy); display: block; }
+.doc th { background: var(--navy); color: #fff; }
+.totals { justify-self: end; min-width: 240px; display: grid; gap: 4px; }
+.totals div { display: flex; justify-content: space-between; gap: 20px; }
+.totals .big { font: 700 20px/1.2 var(--display); border-top: 1px solid var(--line); padding-top: 6px; }
+.sig { border: 1px dashed var(--muted); border-radius: 6px; background: #fff; touch-action: none; width: 100%; height: 120px; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+.check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }
+.modal { position: fixed; inset: 0; background: rgba(20,33,58,.55); display: none; align-items: flex-start; justify-content: center; padding: 28px 14px; overflow-y: auto; z-index: 20; }
+.modal.on { display: flex; }
+.sheet { background: #fff; border-radius: 12px; width: min(980px, 100%); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.sheet-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.sheet-h h2 { font: 700 24px/1.1 var(--display); }
+.sheet-b { padding: 18px 20px; display: grid; gap: 16px; }
+.steps { display: flex; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex-wrap: wrap; }
+.steps button { flex: 1 1 110px; border: 0; border-right: 1px solid var(--line); background: #fff; padding: 8px 10px; font-size: 13px; color: var(--muted); }
+.steps button:last-child { border-right: 0; }
+.steps button.done { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+.steps button.now { background: var(--navy); color: #fff; font-weight: 600; }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px; }
+.timeline li { display: grid; grid-template-columns: 110px 1fr; gap: 10px; }
+.timeline .d { color: var(--muted); }
+.search { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; font-size: 15px; background: #fff; }
+.grid7 { display: grid; grid-template-columns: 150px repeat(7, 1fr); font-size: 12.5px; }
+.grid7 > div { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 6px; min-height: 38px; }
+.grid7 .hd { background: var(--paper); font-weight: 600; }
+.shift { background: var(--info-soft); color: var(--info); border-radius: 4px; padding: 2px 5px; font-weight: 600; font-size: 11.5px; }
+.rota2 { grid-template-columns: 150px repeat(7, minmax(110px, 1fr)); }
+.rota2 > div { display: grid; gap: 4px; align-content: start; }
+.rota2 .hd.now { background: var(--info-soft); color: var(--info); }
+.rota2 .un { background: #fff8ec; }
+.chip { border: 1px solid transparent; border-radius: 6px; padding: 3px 6px; font-size: 11.5px; font-weight: 600; text-align: left; line-height: 1.3; background: var(--ok-soft); color: var(--ok); }
+.chip span { font-weight: 400; } .chip i { display: block; font-style: normal; font-size: 10.5px; }
+.chip.pending { background: var(--warn-soft); color: var(--warn); border-color: #e7c27a; border-style: dashed; }
+.chip.bad { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.chip.open { background: #fff; color: var(--accent); border: 1px dashed var(--accent); }
+.addc { border: 1px dashed var(--line); background: none; color: var(--muted); border-radius: 6px; font-size: 13px; padding: 0; opacity: .5; }
+.addc:hover { opacity: 1; border-color: var(--muted); }
+.msgs { display: grid; grid-template-columns: 260px 1fr; min-height: 460px; overflow: hidden; }
+.chans { border-right: 1px solid var(--line); display: grid; align-content: start; }
+.chan { border: 0; border-bottom: 1px solid var(--line); background: #fff; text-align: left; padding: 10px 14px; display: grid; gap: 2px; }
+.chan span { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chan.on { background: var(--info-soft); }
+.thread { display: flex; flex-direction: column; min-width: 0; }
+.mlist { flex: 1; padding: 14px 16px; display: grid; gap: 10px; align-content: start; overflow-y: auto; max-height: 420px; }
+.bub { background: var(--paper); border-radius: 10px; padding: 9px 12px; max-width: 80%; font-size: 14px; }
+.bub.me { background: var(--info-soft); justify-self: end; }
+.bub .w { font-size: 11.5px; color: var(--muted); margin-bottom: 2px; }
+.mbox { border-top: 1px solid var(--line); padding: 10px 14px; display: grid; gap: 8px; }
+.mbox textarea { border: 1px solid var(--line); border-radius: 7px; padding: 8px; }
+.ph-nav { grid-template-columns: repeat(5, 1fr) !important; }
+.gps { font-size: 13px; padding: 10px; border-radius: 8px; background: var(--ok-soft); color: var(--ok); }
+.gps.no { background: var(--accent-soft); color: var(--accent); }
+@media (max-width: 960px) { .msgs { grid-template-columns: 1fr; } .chans { border-right: 0; } }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 14px; display: none; z-index: 30; }
+.toast.on { display: block; }
+/* login + staff app */
+.login { position: fixed; inset: 0; background: var(--navy); display: grid; place-items: center; z-index: 40; padding: 20px; }
+.login.off { display: none; }
+.login-box { background: #fff; border-radius: 14px; padding: 28px; width: min(440px, 100%); display: grid; gap: 14px; }
+.login-box .lg { font: 800 28px/1 var(--display); letter-spacing: .1em; color: var(--navy); }
+.who { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fff; text-align: left; width: 100%; }
+.who:hover { border-color: var(--navy); }
+.who .av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; }
+.who b { display: block; } .who span { color: var(--muted); font-size: 13px; }
+.switch { position: fixed; right: 14px; bottom: 14px; z-index: 25; }
+.staff { display: none; min-height: calc(100% - 32px); background: #dfe4ec; padding: 24px 12px; }
+.staff.on { display: block; }
+.phone { width: min(400px, 100%); margin: 0 auto; background: var(--paper); border-radius: 26px; overflow: hidden; box-shadow: 0 10px 40px rgba(20,33,58,.25); min-height: 760px; display: flex; flex-direction: column; }
+.ph-top { background: var(--navy); color: #fff; padding: 16px 18px 14px; }
+.ph-top b { font: 700 20px/1.1 var(--display); letter-spacing: .02em; display: block; }
+.ph-top span { font-size: 12.5px; color: #b8c4da; }
+.ph-body { flex: 1; padding: 14px; display: grid; gap: 12px; align-content: start; }
+.ph-nav { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); background: #fff; }
+.ph-nav button { border: 0; background: none; padding: 10px 4px 12px; font-size: 11.5px; color: var(--muted); display: grid; gap: 2px; justify-items: center; }
+.ph-nav button i { font-style: normal; font-size: 18px; }
+.ph-nav button[aria-current="page"] { color: var(--accent); font-weight: 700; }
+.shiftcard { background: #fff; border-radius: 12px; border: 1px solid var(--line); padding: 14px; display: grid; gap: 8px; }
+.shiftcard h3 { font-size: 17px; }
+.bigbtn { border: 0; border-radius: 10px; padding: 14px; font-weight: 700; font-size: 16px; color: #fff; background: var(--ok); width: 100%; }
+.bigbtn.out { background: var(--accent); }
+.row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.row span:first-child { color: var(--muted); }
+.feed li { cursor: default; }
+@media print {
+  body * { visibility: hidden; }
+  .printable, .printable * { visibility: visible; }
+  .printable { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
+  .noprint { display: none !important; }
+}
+@media (max-width: 960px) {
+  .app { grid-template-columns: 1fr; }
+  .rail { flex-direction: row; overflow-x: auto; padding: 8px; align-items: center; }
+  .grp, .brand span { display: none; }
+  .brand { padding: 0 8px 0 4px; } .brand b { font-size: 18px; }
+  .nav { white-space: nowrap; }
+  main { padding: 16px 14px 40px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .two, .form { grid-template-columns: 1fr; }
+  .board { grid-template-columns: repeat(5, 240px); }
+}
+</style>
+</head>
+<body>
+<div class="banner noprint">Demo for Castlegate Security Services. Clients, sites, staff and prices are made-up examples.</div>
+<div class="login" id="login">
+  <div class="login-box">
+    <div class="lg">CASTLEGATE</div>
+    <div class="hint" style="margin-top:-8px">Hub · sign in</div>
+    <p style="margin:0;color:var(--muted)">Every member of staff gets their own login. Office staff see sales and jobs. Site staff only see their own work.</p>
+    <button class="who" type="button" data-login="office"><span class="av" style="background:var(--navy)">D</span><span><b>Danny (Office)</b><span>Quotes, jobs, invoices, reports and rotas</span></span></button>
+    <button class="who" type="button" data-login="staff"><span class="av" style="background:var(--accent)">JS</span><span><b>J. Smith (Site staff)</b><span>My shifts, my jobs, clock in, photos and reports</span></span></button>
+    <div class="hint">Demo: tap a person to sign in as them.</div>
+  </div>
+</div>
+<button class="btn switch noprint" id="switch" type="button">Switch login</button>
+
+<!-- STAFF APP -->
+<div class="staff" id="staff">
+  <div class="phone">
+    <div class="ph-top"><b id="st-title">Hi John</b><span id="st-sub">Site staff · SIA 1234-5678</span></div>
+    <div class="ph-body" id="st-body"></div>
+    <nav class="ph-nav" aria-label="Staff app">
+      <button type="button" data-st="today" aria-current="page"><i>🏠</i>Today</button>
+      <button type="button" data-st="cal"><i>📅</i>My calendar</button>
+      <button type="button" data-st="msgs"><i>💬</i>Messages</button>
+      <button type="button" data-st="incident"><i>⚠️</i>Report</button>
+      <button type="button" data-st="me"><i>👤</i>Me</button>
+    </nav>
+  </div>
+</div>
+<div class="app">
+  <nav class="rail noprint" aria-label="Sections">
+    <div class="brand"><b>CASTLEGATE</b><span>Hub · by Zeloslux</span></div>
+    <div class="grp">Sales</div>
+    <button class="nav" data-view="pipe" aria-current="page">Quotes pipeline</button>
+    <button class="nav" data-view="follow">Follow-ups <span class="badge" id="b-follow">0</span></button>
+    <button class="nav" data-view="find">Find an old job</button>
+    <div class="grp">Jobs</div>
+    <button class="nav" data-view="reports">Job reports</button>
+    <button class="nav" data-view="invoices">Invoices</button>
+    <button class="nav" data-view="updates">Live from site <span class="badge" id="b-upd" hidden>0</span></button>
+    <div class="grp">Staff · replaces Connecteam</div>
+    <button class="nav" data-view="rota">Rotas <span class="badge" id="b-req" hidden>0</span></button>
+    <button class="nav" data-view="onsite">On site now <span class="badge" id="b-late" hidden>0</span></button>
+    <button class="nav" data-view="times">Timesheets</button>
+    <button class="nav" data-view="msgs">Messages</button>
+    <button class="nav" data-view="staffv">Staff &amp; SIA</button>
+  </nav>
+
+  <main>
+    <!-- PIPELINE -->
+    <section class="view on" id="v-pipe">
+      <div class="head"><div><h1>Quotes pipeline</h1><p>Every enquiry from email or phone lands here and moves left to right until it's won. Nothing goes missing in a Word document again.</p></div>
+        <button class="btn primary" id="new-enq" type="button">+ New enquiry</button></div>
+      <div class="stats" id="stats"></div>
+      <div class="board" id="board"></div>
+    </section>
+
+    <!-- FOLLOW-UPS -->
+    <section class="view" id="v-follow">
+      <div class="head"><div><h1>Follow-ups</h1><p>Quotes that need chasing today, most overdue first. One tap writes the follow-up email.</p></div></div>
+      <div class="card"><ul class="todo" id="follow-list"></ul></div>
+    </section>
+
+    <!-- FIND -->
+    <section class="view" id="v-find">
+      <div class="head"><div><h1>Find an old job</h1><p>A client rings back three months later. Type their name, the street or the town and the whole job comes up: photos, voice notes, the quote and what was said.</p></div></div>
+      <input class="search" id="find-q" placeholder="Try: Lune, Morecambe, CCTV, Harbour" aria-label="Search jobs">
+      <div class="card"><ul class="todo" id="find-list"></ul></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="view" id="v-reports">
+      <div class="head"><div><h1>Job reports</h1><p>Ready-made report forms for every type of work. Filled in on the phone on site, with photos and a signature, then sent to the client as a PDF.</p></div></div>
+      <div class="two">
+        <div class="card"><div class="card-h"><h2>Fill in a report</h2></div><div class="card-b form">
+          <div class="field full"><label for="r-type">Report type</label><select id="r-type"></select></div>
+          <div class="field"><label for="r-site">Site / client</label><select id="r-site"></select></div>
+          <div class="field"><label for="r-by">Completed by</label><input id="r-by" value="J. Smith (SIA 1234-5678)"></div>
+          <div class="field full" id="r-fields"></div>
+          <div class="field full"><label>Checks</label><div class="card" id="r-checks"></div></div>
+          <div class="field full"><label for="r-photos">Photos</label><input id="r-photos" type="file" accept="image/*" multiple><div class="thumbs" id="r-thumbs" style="margin-top:6px"></div></div>
+          <div class="field full"><label>Client or officer signature</label><canvas class="sig" id="r-sig" width="600" height="120"></canvas><button class="btn small" id="r-sig-clear" type="button" style="justify-self:start">Clear</button></div>
+          <div class="field full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="r-make" type="button">Create PDF report</button><span class="hint">Saved to the job and ready to email to the client.</span></div>
+        </div></div>
+        <div class="doc printable" id="r-doc"><div class="hint">The finished report appears here.</div></div>
+      </div>
+    </section>
+
+    <!-- INVOICES -->
+    <section class="view" id="v-invoices">
+      <div class="head"><div><h1>Invoices</h1><p>Won quotes turn into invoices in one tap. Export them to QuickBooks so nothing is typed twice.</p></div>
+        <button class="btn" id="qb-export" type="button">Export to QuickBooks (CSV)</button></div>
+      <div class="card"><div class="tablewrap"><table><thead><tr><th>Invoice</th><th>Client</th><th>Job</th><th class="r">Total inc VAT</th><th>Status</th><th></th></tr></thead><tbody id="inv-rows"></tbody></table></div></div>
+      <p class="hint" style="margin:0">Stage 1 exports a QuickBooks-ready file. A live link to QuickBooks can follow.</p>
+    </section>
+
+    <!-- LIVE FROM SITE -->
+    <section class="view" id="v-updates">
+      <div class="head"><div><h1>Live from site</h1><p>Clock-ins, finished jobs, photos and incidents sent by site staff from their phones. Try it: switch login to J. Smith and send a report.</p></div></div>
+      <div class="card"><ul class="todo feed" id="upd-list"></ul></div>
+    </section>
+
+    <!-- ROTA -->
+    <section class="view" id="v-rota">
+      <div class="head"><div><h1>Rotas</h1><p>Book shifts by site. The app checks SIA licences, double-bookings and rest breaks as you go, and each person confirms their shifts on their phone.</p></div>
+        <div class="tags"><select id="rota-site" class="btn"></select><button class="btn" id="rota-prev" type="button">This week</button><button class="btn" id="rota-next" type="button">Next week</button><button class="btn primary" id="rota-pub" type="button">Send rota to staff</button></div></div>
+      <div class="two"><div class="card"><div class="card-h"><h2>Needs sorting</h2></div><ul class="todo" id="rota-warn"></ul></div>
+        <div class="card"><div class="card-h"><h2>Swap and time-off requests</h2></div><ul class="todo" id="req-list"></ul></div></div>
+      <div class="card"><div class="card-h"><h2 id="rota-wk">This week</h2><span class="hint" id="rota-sum"></span></div><div class="tablewrap"><div class="grid7 rota2" id="rota"></div></div>
+        <div class="card-b hint">Sample: 12 of Castlegate's 60 staff. Tap + to add a shift, or tap a shift to change it. Green = confirmed, amber = waiting for the person to confirm, red = a problem.</div></div>
+    </section>
+    <!-- ON SITE NOW -->
+    <section class="view" id="v-onsite">
+      <div class="head"><div><h1>On site now</h1><p>Who's clocked in, where, and who hasn't turned up. Clock-in only works when the phone's GPS shows they're at the site.</p></div></div>
+      <div class="stats" id="os-stats"></div>
+      <div class="card"><ul class="todo" id="os-list"></ul></div>
+    </section>
+    <!-- TIMESHEETS -->
+    <section class="view" id="v-times">
+      <div class="head"><div><h1>Timesheets</h1><p>Hours come straight from GPS clock-ins, so there are no paper timesheets to chase. Approve, then download for payroll.</p></div>
+        <div class="tags"><button class="btn" id="ts-all" type="button">Approve all</button><button class="btn primary" id="ts-csv" type="button">Download for payroll</button></div></div>
+      <div class="card"><div class="card-h"><h2>Week commencing ${'{WK}'}</h2><span class="hint" id="ts-sum"></span></div><div class="tablewrap"><table><thead><tr><th>Name</th><th class="r">Contract</th><th class="r">Booked</th><th class="r">Worked</th><th class="r">Overtime</th><th></th></tr></thead><tbody id="ts-body"></tbody></table></div></div>
+    </section>
+    <!-- MESSAGES -->
+    <section class="view" id="v-msgs">
+      <div class="head"><div><h1>Messages</h1><p>Message everyone, one site team or one person. "Must read" messages show who has read them.</p></div></div>
+      <div class="card msgs"><div class="chans" id="msg-ch"></div>
+        <div class="thread"><div class="card-h"><h2 id="msg-title"></h2></div><div class="mlist" id="msg-list"></div>
+          <div class="mbox"><textarea id="msg-text" rows="2" placeholder="Write a message"></textarea><div class="tags" style="justify-content:space-between;align-items:center"><label class="hint"><input type="checkbox" id="msg-ann"> Must read (shows who's read it)</label><button class="btn primary" id="msg-send" type="button">Send</button></div></div></div></div>
+    </section>
+    <!-- STAFF -->
+    <section class="view" id="v-staffv">
+      <div class="head"><div><h1>Staff &amp; SIA</h1><p>Every member of staff, their licence and their hours. Expired licences are blocked from SIA sites on the rota automatically.</p></div></div>
+      <div class="card"><div class="card-h"><h2>SIA licences needing action</h2></div><ul class="todo" id="sia"></ul></div>
+      <div class="card"><div class="tablewrap"><table><thead><tr><th>Name</th><th>Role</th><th>SIA licence</th><th>Mobile</th><th class="r">Hours booked</th><th>App</th></tr></thead><tbody id="sf-body"></tbody></table></div><div class="card-b hint">Sample of 12. The full app holds all 60, with documents and training records on each person.</div></div>
+    </section>
+  </main>
+</div>
+
+<!-- JOB MODAL -->
+<div class="modal" id="m-job" role="dialog" aria-modal="true" aria-labelledby="mj-title"><div class="sheet" id="mj"></div></div>
+<div class="modal" id="m-shift" role="dialog" aria-modal="true"><div class="sheet" id="ms" style="width:min(640px,100%)"></div></div>
+<!-- NEW ENQUIRY -->
+<div class="modal" id="m-new" role="dialog" aria-modal="true" aria-labelledby="mn-title"><div class="sheet">
+  <div class="sheet-h"><h2 id="mn-title">New enquiry</h2><button class="btn small" data-close="m-new" type="button">Close</button></div>
+  <div class="sheet-b form">
+    <div class="field"><label for="n-client">Client</label><input id="n-client" placeholder="e.g. Bay View Retail Park"></div>
+    <div class="field"><label for="n-contact">Contact name and phone</label><input id="n-contact" placeholder="e.g. Sam Jones 07700 900000"></div>
+    <div class="field full"><label for="n-addr">Site address</label><input id="n-addr" placeholder="e.g. Unit 4, White Lund, Morecambe"></div>
+    <div class="field"><label for="n-type">Type of work</label><select id="n-type"><option value="cctv">CCTV / alarms</option><option value="security">Security guarding</option><option value="cleaning">Cleaning</option><option value="maintenance">Maintenance</option></select></div>
+    <div class="field"><label for="n-src">Came in by</label><select id="n-src"><option>Email</option><option>Phone</option><option>Website</option><option>Referral</option></select></div>
+    <div class="field full"><label for="n-notes">What do they want?</label><textarea id="n-notes" rows="3"></textarea></div>
+    <div class="field full"><button class="btn primary" id="n-save" type="button">Add to pipeline</button></div>
+  </div>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const DAY = 864e5, today = new Date(); today.setHours(0, 0, 0, 0);
+const addDays = (d, n) => new Date(d.getTime() + n * DAY);
+const nice = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const gbp = n => '£' + (Math.round(n * 100) / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2400); };
+const store = { get(k, d) { try { const v = localStorage.getItem('cg-' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('cg-' + k, JSON.stringify(v)); } catch {} } };
+
+const STAGES = [['enquiry', 'New enquiry'], ['visit', 'Site visit'], ['quoted', 'Quote sent'], ['won', 'Won'], ['lost', 'Lost']];
+const TYPES = { cctv: 'CCTV / alarms', security: 'Security', cleaning: 'Cleaning', maintenance: 'Maintenance' };
+
+/* ---------- sample jobs ---------- */
+const SAMPLE = [
+  { id: 'j1', client: 'Lune Valley Builders (sample)', contact: 'Site manager · 07700 900101', addr: 'New-build site, Caton Road, Lancaster', type: 'cctv', src: 'Email', stage: 'quoted', created: -96, quotedOn: -92, value: 3680,
+    notes: 'Wants 6 cameras covering the compound and cabins, plus remote monitoring nights and weekends until handover.', photos: 3, voice: 'Compound gate faces north, power from the welfare cabin. Two blind spots behind the materials store.',
+    lines: [['4MP bullet camera, installed', 6, 385], ['NVR recorder 8-channel', 1, 420], ['Remote monitoring set-up', 1, 350], ['Cabling and labour', 1, 600]] },
+  { id: 'j2', client: 'Harbour Retail Park (sample)', contact: 'Centre manager · 01524 000202', addr: 'Harbour Retail Park, Morecambe', type: 'security', src: 'Phone', stage: 'quoted', created: -12, quotedOn: -9, value: 3360,
+    notes: 'Static guard Thu to Sat evenings over Christmas, 6 weeks.', photos: 1, voice: 'Two entrances, guard hut at main gate. Wants SIA officer with retail experience.',
+    lines: [['Static SIA officer (hours)', 168, 20]] },
+  { id: 'j3', client: 'St George\'s Offices (sample)', contact: 'Facilities · 01524 000303', addr: 'St George\'s Quay, Lancaster', type: 'cleaning', src: 'Email', stage: 'visit', created: -3, visitOn: 2, value: 0,
+    notes: 'Evening office clean 5 days a week, two floors.', photos: 0, voice: '' },
+  { id: 'j4', client: 'Carnforth Storage (sample)', contact: 'Owner · 07700 900404', addr: 'Warton Road, Carnforth', type: 'cctv', src: 'Phone', stage: 'enquiry', created: -1, value: 0,
+    notes: 'Break-in last week. Wants an intruder alarm with key holding and alarm response.', photos: 0, voice: '' },
+  { id: 'j5', client: 'Morecambe Bay Hotel (sample)', contact: 'GM · 01524 000505', addr: 'Marine Road, Morecambe', type: 'maintenance', src: 'Referral', stage: 'won', created: -30, quotedOn: -25, wonOn: -6, value: 1850,
+    notes: 'Board up two ground-floor windows and weekly vacant inspections of the annexe.', photos: 4, voice: 'Annexe side door sticks. Keys with reception.',
+    lines: [['Timber boarding, 2 windows', 1, 450], ['Vacant property inspection (weekly)', 12, 95], ['Report pack per visit', 1, 260]] },
+  { id: 'j6', client: 'Lancaster Food Festival (sample)', contact: 'Organiser · 07700 900606', addr: 'Dalton Square, Lancaster', type: 'security', src: 'Website', stage: 'quoted', created: -20, quotedOn: -16, value: 2240,
+    notes: 'Event security, 2 days, 8 officers.', photos: 0, voice: '',
+    lines: [['Event SIA officer (hours)', 112, 20]] },
+];
+let JOBS = store.get('jobs', null) || SAMPLE.map(j => ({ ...j, log: [] }));
+const save = () => store.set('jobs', JOBS.map(j => ({ ...j, photoData: undefined })));
+const dOf = n => addDays(today, n);
+
+/* ---------- pipeline ---------- */
+function stats() {
+  const open = JOBS.filter(j => ['enquiry', 'visit', 'quoted'].includes(j.stage));
+  const quotedVal = JOBS.filter(j => j.stage === 'quoted').reduce((a, j) => a + j.value, 0);
+  const won = JOBS.filter(j => j.stage === 'won').reduce((a, j) => a + j.value, 0);
+  $('#stats').innerHTML = `<div class="card stat"><b class="num">${open.length}</b><span>Open enquiries</span></div>
+    <div class="card stat"><b class="num">${gbp(quotedVal)}</b><span>Quotes waiting on an answer</span></div>
+    <div class="card stat"><b class="num">${followUps().length}</b><span>Follow-ups due</span></div>
+    <div class="card stat"><b class="num">${gbp(won)}</b><span>Won this month</span></div>`;
+}
+function board() {
+  $('#board').innerHTML = STAGES.map(([k, l]) => {
+    const js = JOBS.filter(j => j.stage === k);
+    return `<div class="col"><h3>${l}<span>${js.length}</span></h3>${js.map(j => `<button class="job ${j.type}" type="button" data-j="${j.id}">
+      <b>${esc(j.client)}</b><span class="s">${esc(j.addr)}</span>
+      <span class="tags"><span class="tag plain">${TYPES[j.type]}</span>${j.value ? `<span class="tag info">${gbp(j.value)}</span>` : ''}${(j.photos || (j.photoData || []).length) ? `<span class="tag plain">📷 ${(j.photoData || []).length || j.photos}</span>` : ''}${j.voice || j.audio ? '<span class="tag plain">🎙 note</span>' : ''}</span></button>`).join('')}</div>`;
+  }).join('');
+  $('#board').querySelectorAll('[data-j]').forEach(b => b.addEventListener('click', () => openJob(b.dataset.j)));
+  stats(); buildFollow();
+}
+
+/* ---------- job modal ---------- */
+let cur = null;
+function openJob(id) {
+  cur = JOBS.find(j => j.id === id); const j = cur;
+  const si = STAGES.findIndex(s => s[0] === j.stage);
+  const lines = j.lines || [];
+  $('#mj').innerHTML = `<div class="sheet-h"><div><h2 id="mj-title">${esc(j.client)}</h2><div class="hint">${esc(j.addr)} · ${esc(j.contact)} · came in by ${esc(j.src)} on ${nice(dOf(j.created))}</div></div>
+    <button class="btn small" data-close="m-job" type="button">Close</button></div>
+    <div class="sheet-b">
+      <div class="steps">${STAGES.map(([k, l], i) => `<button type="button" data-st="${k}" class="${i < si ? 'done' : i === si ? 'now' : ''}">${l}</button>`).join('')}</div>
+      <div class="two">
+        <div style="display:grid;gap:14px">
+          <div class="card"><div class="card-h"><h2>What they want</h2><span class="tag plain">${TYPES[j.type]}</span></div><div class="card-b">${esc(j.notes)}</div></div>
+          <div class="card"><div class="card-h"><h2>Site visit: photos &amp; voice notes</h2></div><div class="card-b" style="display:grid;gap:10px">
+            <div class="thumbs" id="mj-thumbs">${(j.photoData || []).map(src => `<img src="${src}" alt="Site photo">`).join('') || Array.from({ length: j.photos || 0 }, (_, i) => `<div class="ph">Site photo ${i + 1}<br>(sample)</div>`).join('') || '<span class="hint">No photos yet.</span>'}</div>
+            <label class="btn small" style="justify-self:start">+ Add photos<input type="file" accept="image/*" capture="environment" multiple hidden id="mj-photo"></label>
+            ${j.voice ? `<div class="voice">🎙 <span><b>Voice note (typed up):</b> "${esc(j.voice)}"</span></div>` : ''}
+            ${j.audio ? `<div class="voice">🎙 <audio controls src="${j.audio}"></audio></div>` : ''}
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" type="button" id="mj-rec">● Record voice note</button><span class="hint" id="mj-rec-h">Talk through the site while you walk it.</span></div>
+          </div></div>
+          <div class="card"><div class="card-h"><h2>History</h2></div><div class="card-b"><ul class="timeline">
+            <li><span class="d">${nice(dOf(j.created))}</span><span>Enquiry received (${esc(j.src)})</span></li>
+            ${j.visitOn != null ? `<li><span class="d">${nice(dOf(j.visitOn))}</span><span>Site visit booked</span></li>` : ''}
+            ${j.quotedOn != null ? `<li><span class="d">${nice(dOf(j.quotedOn))}</span><span>Quote sent: ${gbp(j.value)}</span></li>` : ''}
+            ${j.wonOn != null ? `<li><span class="d">${nice(dOf(j.wonOn))}</span><span>Won</span></li>` : ''}
+            ${(j.log || []).map(l => `<li><span class="d">${nice(new Date(l.at))}</span><span>${esc(l.t)}</span></li>`).join('')}
+          </ul></div></div>
+        </div>
+        <div style="display:grid;gap:14px">
+          <div class="card"><div class="card-h"><h2>Quote</h2><button class="btn small" id="mj-add" type="button">+ Line</button></div><div class="tablewrap"><table>
+            <thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th></tr></thead>
+            <tbody id="mj-lines">${lines.map((l, i) => `<tr><td><input data-l="${i}" data-k="0" value="${esc(l[0])}"></td><td style="width:70px"><input class="r" data-l="${i}" data-k="1" type="number" value="${l[1]}"></td><td style="width:100px"><input class="r" data-l="${i}" data-k="2" type="number" value="${l[2]}"></td></tr>`).join('')}</tbody></table></div>
+            <div class="card-b" id="mj-tot"></div>
+            <div class="card-b" style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line)">
+              <button class="btn primary" id="mj-pdf" type="button">Create PDF quote</button>
+              <button class="btn" id="mj-send" type="button">Email to client</button>
+              ${j.stage === 'won' ? '<button class="btn" id="mj-inv" type="button">Turn into invoice</button>' : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="doc printable" id="mj-doc" hidden></div>
+    </div>`;
+  $('#m-job').classList.add('on');
+  const recalc = () => {
+    const net = (j.lines || []).reduce((a, l) => a + (+l[1] || 0) * (+l[2] || 0), 0);
+    j.value = net; $('#mj-tot').innerHTML = `<div class="totals"><div><span>Net</span><span class="num">${gbp(net)}</span></div><div><span>VAT 20%</span><span class="num">${gbp(net * .2)}</span></div><div class="big"><span>Total</span><span class="num">${gbp(net * 1.2)}</span></div></div>`;
+    save(); board();
+  };
+  if (!j.lines) j.lines = [];
+  $('#mj-lines').querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => { j.lines[+inp.dataset.l][+inp.dataset.k] = inp.dataset.k === '0' ? inp.value : +inp.value; recalc(); }));
+  $('#mj-add').addEventListener('click', () => { j.lines.push(['New item', 1, 0]); openJob(j.id); });
+  recalc();
+  $('#mj').querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => {
+    j.stage = b.dataset.st; if (j.stage === 'quoted' && j.quotedOn == null) j.quotedOn = 0; if (j.stage === 'won') j.wonOn = 0;
+    (j.log = j.log || []).push({ at: Date.now(), t: 'Moved to ' + STAGES.find(s => s[0] === j.stage)[1] }); save(); board(); openJob(j.id);
+  }));
+  $('#mj-photo').addEventListener('change', e => {
+    const files = [...e.target.files]; let n = 0; j.photoData = j.photoData || [];
+    files.forEach(f => { const r = new FileReader(); r.onload = () => { j.photoData.push(r.result); if (++n === files.length) { board(); openJob(j.id); toast('Photos saved to this job'); } }; r.readAsDataURL(f); });
+  });
+  let rec = null, chunks = [];
+  $('#mj-rec').addEventListener('click', async () => {
+    const btn = $('#mj-rec');
+    if (rec) { rec.stop(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      rec = new MediaRecorder(stream); chunks = [];
+      rec.ondataavailable = e => chunks.push(e.data);
+      rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); const fr = new FileReader(); fr.onload = () => { j.audio = fr.result; (j.log = j.log || []).push({ at: Date.now(), t: 'Voice note added' }); rec = null; board(); openJob(j.id); toast('Voice note saved to this job'); }; fr.readAsDataURL(new Blob(chunks, { type: 'audio/webm' })); };
+      rec.start(); btn.textContent = '■ Stop recording'; $('#mj-rec-h').textContent = 'Recording…';
+    } catch { $('#mj-rec-h').textContent = 'Microphone not available here. In the full app this records on the phone.'; }
+  });
+  $('#mj-pdf').addEventListener('click', () => { quoteDoc(j); $('#mj-doc').hidden = false; $('#mj-doc').scrollIntoView({ behavior: 'smooth' }); });
+  $('#mj-send').addEventListener('click', () => { quoteDoc(j); $('#mj-doc').hidden = false; if (j.stage === 'enquiry' || j.stage === 'visit') { j.stage = 'quoted'; j.quotedOn = 0; } (j.log = j.log || []).push({ at: Date.now(), t: 'Quote emailed to client (demo)' }); save(); board(); toast('In the full app the PDF quote is emailed to the client. Follow-ups are set automatically.'); });
+  const inv = $('#mj-inv'); if (inv) inv.addEventListener('click', () => { makeInvoice(j); $('#m-job').classList.remove('on'); show('invoices'); });
+}
+function quoteDoc(j) {
+  const net = j.lines.reduce((a, l) => a + l[1] * l[2], 0);
+  $('#mj-doc').innerHTML = `<div class="doc-top"><div class="lg">CASTLEGATE<small>Castlegate Security Services Ltd<br>Unit 1c Waterview, White Cross, Lancaster LA1 4XS</small></div>
+    <div class="tt"><b>QUOTATION</b><span class="hint">Q-${j.id.toUpperCase()}-${today.getFullYear()} · ${nice(today)}<br>Valid 30 days</span></div></div>
+    <div><b>${esc(j.client)}</b><br>${esc(j.addr)}</div>
+    <div class="tablewrap"><table><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Unit</th><th class="r">Total</th></tr></thead><tbody>
+    ${j.lines.map(l => `<tr><td>${esc(l[0])}</td><td class="r num">${l[1]}</td><td class="r num">${gbp(l[2])}</td><td class="r num">${gbp(l[1] * l[2])}</td></tr>`).join('')}</tbody></table></div>
+    <div class="totals"><div><span>Net</span><span class="num">${gbp(net)}</span></div><div><span>VAT 20%</span><span class="num">${gbp(net * .2)}</span></div><div class="big"><span>Total</span><span class="num">${gbp(net * 1.2)}</span></div></div>
+    <div class="hint">Site notes and photos from the survey are kept with this quote. Terms and conditions: [Castlegate to supply].</div>
+    <div class="noprint"><button class="btn" type="button" onclick="window.print()">Print / save as PDF</button></div>`;
+}
+
+/* ---------- follow-ups ---------- */
+function followUps() {
+  const out = [];
+  JOBS.filter(j => j.stage === 'quoted' && j.quotedOn != null).forEach(j => {
+    const age = -j.quotedOn;
+    if (age >= 60) out.push({ j, lvl: 'bad', t: 'Quote sent ' + Math.round(age / 30) + ' months ago. Check if they still want it', age });
+    else if (age >= 7) out.push({ j, lvl: 'warn', t: 'No answer for ' + age + ' days. Second follow-up', age });
+    else if (age >= 3) out.push({ j, lvl: 'ok', t: 'First follow-up due (sent ' + age + ' days ago)', age });
+  });
+  JOBS.filter(j => j.stage === 'enquiry').forEach(j => out.push({ j, lvl: 'warn', t: 'New enquiry. Book the site visit', age: -j.created }));
+  return out.sort((a, b) => b.age - a.age);
+}
+function buildFollow() {
+  const f = followUps(); $('#b-follow').textContent = f.length;
+  $('#follow-list').innerHTML = f.map((x, i) => `<li><span class="stripe ${x.lvl}"></span><div><div class="t">${esc(x.j.client)}</div><div class="s">${esc(x.t)} · ${x.j.value ? gbp(x.j.value) + ' · ' : ''}${esc(x.j.contact)}</div></div>
+    <div style="display:flex;gap:6px"><button class="btn small" type="button" data-fo="${x.j.id}">Open</button><button class="btn small primary" type="button" data-fe="${i}">Write email</button></div></li>`).join('') || '<li><span class="stripe ok"></span><div class="t">All caught up</div><span></span></li>';
+  $('#follow-list').querySelectorAll('[data-fo]').forEach(b => b.addEventListener('click', () => openJob(b.dataset.fo)));
+  $('#follow-list').querySelectorAll('[data-fe]').forEach(b => b.addEventListener('click', async () => {
+    const x = f[+b.dataset.fe];
+    const txt = `Subject: Your quote from Castlegate\n\nHi,\n\nI just wanted to check you received our quote for ${TYPES[x.j.type].toLowerCase()} at ${x.j.addr}${x.j.value ? ' (' + gbp(x.j.value * 1.2) + ' inc VAT)' : ''}. Happy to answer any questions or adjust anything.\n\nKind regards,\nDanny\nCastlegate Security Services`;
+    try { await navigator.clipboard.writeText(txt); toast('Follow-up email copied'); } catch { toast('Follow-up written (copy not available here)'); }
+  }));
+}
+
+/* ---------- find ---------- */
+function find() {
+  const q = $('#find-q').value.trim().toLowerCase();
+  const res = JOBS.filter(j => !q || [j.client, j.addr, j.notes, j.voice, TYPES[j.type]].join(' ').toLowerCase().includes(q));
+  $('#find-list').innerHTML = res.map(j => `<li><span class="stripe ${j.stage === 'won' ? 'ok' : j.stage === 'lost' ? 'bad' : ''}"></span><div><div class="t">${esc(j.client)}</div><div class="s">${esc(j.addr)} · ${TYPES[j.type]} · ${STAGES.find(s => s[0] === j.stage)[1]} · first enquiry ${nice(dOf(j.created))}${j.voice ? ' · 🎙 "' + esc(j.voice.slice(0, 60)) + '…"' : ''}</div></div><button class="btn small" type="button" data-j="${j.id}">Open job</button></li>`).join('') || '<li><span class="stripe"></span><div class="t">No jobs match</div><span></span></li>';
+  $('#find-list').querySelectorAll('[data-j]').forEach(b => b.addEventListener('click', () => openJob(b.dataset.j)));
+}
+$('#find-q').addEventListener('input', find);
+
+/* ---------- reports ---------- */
+const REPORTS = {
+  patrol: { name: 'Mobile patrol report', fields: [['Time on site', 'time', '02:15'], ['Time off site', 'time', '02:40'], ['Observations', 'textarea', 'All perimeter fencing intact. Lights on in unit 3 office, checked and secure.']], checks: ['Perimeter checked', 'All doors and gates locked', 'Alarm set', 'No signs of entry', 'Lighting working'] },
+  alarm: { name: 'Alarm response / callout', fields: [['Alarm activated at', 'time', '01:52'], ['Arrived on site', 'time', '02:10'], ['Cause found', 'textarea', 'False activation, PIR in warehouse triggered by loose banner. Banner secured, alarm reset.']], checks: ['Keys collected from key safe', 'Building searched', 'Police called (if needed)', 'Alarm reset', 'Keyholder informed'] },
+  vacant: { name: 'Vacant property inspection', fields: [['Inspection date', 'date', ''], ['Condition notes', 'textarea', 'No change since last visit. Water off at stopcock. Post collected.']], checks: ['Boarding intact', 'No water leaks', 'No signs of squatters', 'Post collected', 'Meters read'] },
+  cleaning: { name: 'Cleaning checklist', fields: [['Start time', 'time', '18:00'], ['Finish time', 'time', '20:30'], ['Notes', 'textarea', 'Kitchen bin liners running low.']], checks: ['Desks wiped', 'Floors hoovered and mopped', 'Toilets cleaned and restocked', 'Kitchen cleaned', 'Bins emptied'] },
+  maint: { name: 'Maintenance job sheet', fields: [['Arrived', 'time', '09:00'], ['Left', 'time', '11:30'], ['Work done', 'textarea', 'Replaced faulty door closer on fire exit. Tested and working.'], ['Materials used', 'text', '1 x door closer']], checks: ['Work tested', 'Area left clean and safe', 'Client shown the work'] },
+  survey: { name: 'CCTV / alarm site survey', fields: [['Number of cameras / zones needed', 'text', '6 cameras'], ['Power and cabling notes', 'textarea', 'Power from welfare cabin. 40m cable run to gate.'], ['Risks noted', 'textarea', 'Blind spots behind materials store.']], checks: ['Entry points photographed', 'Camera positions marked', 'Internet / signal checked', 'Client walked round'] },
+};
+$('#r-type').innerHTML = Object.entries(REPORTS).map(([k, r]) => `<option value="${k}">${r.name}</option>`).join('');
+const fillSites = () => { $('#r-site').innerHTML = JOBS.map(j => `<option value="${j.id}">${esc(j.client)}</option>`).join(''); };
+function repForm() {
+  const R = REPORTS[$('#r-type').value];
+  $('#r-fields').innerHTML = R.fields.map(([l, t, v], i) => `<div class="field" style="margin-bottom:8px"><label for="rf${i}">${l}</label>${t === 'textarea' ? `<textarea id="rf${i}" rows="3">${esc(v)}</textarea>` : `<input id="rf${i}" type="${t}" value="${esc(t === 'date' ? new Date().toISOString().slice(0, 10) : v)}">`}</div>`).join('');
+  $('#r-checks').innerHTML = R.checks.map((c, i) => `<label class="check"><input type="checkbox" id="rc${i}" ${i < R.checks.length - 1 ? 'checked' : ''}><span>${esc(c)}</span></label>`).join('');
+}
+$('#r-type').addEventListener('input', repForm);
+let repPhotos = [];
+$('#r-photos').addEventListener('change', e => { repPhotos = []; const fs = [...e.target.files]; fs.forEach(f => { const r = new FileReader(); r.onload = () => { repPhotos.push(r.result); $('#r-thumbs').innerHTML = repPhotos.map(s => `<img src="${s}" alt="Report photo">`).join(''); }; r.readAsDataURL(f); }); });
+const sig = $('#r-sig'), sx = sig.getContext('2d'); let drawing = false;
+sx.lineWidth = 2.2; sx.lineCap = 'round'; sx.strokeStyle = '#14213a';
+const pos = e => { const r = sig.getBoundingClientRect(); return [(e.clientX - r.left) * sig.width / r.width, (e.clientY - r.top) * sig.height / r.height]; };
+sig.addEventListener('pointerdown', e => { drawing = true; sx.beginPath(); sx.moveTo(...pos(e)); });
+sig.addEventListener('pointermove', e => { if (drawing) { sx.lineTo(...pos(e)); sx.stroke(); } });
+['pointerup', 'pointerleave'].forEach(ev => sig.addEventListener(ev, () => drawing = false));
+$('#r-sig-clear').addEventListener('click', () => sx.clearRect(0, 0, sig.width, sig.height));
+$('#r-make').addEventListener('click', () => {
+  const R = REPORTS[$('#r-type').value], j = JOBS.find(x => x.id === $('#r-site').value);
+  const vals = R.fields.map((f, i) => [f[0], $('#rf' + i).value]);
+  const ch = R.checks.map((c, i) => [c, $('#rc' + i).checked]);
+  $('#r-doc').innerHTML = `<div class="doc-top"><div class="lg">CASTLEGATE<small>Castlegate Security Services Ltd</small></div><div class="tt"><b>${esc(R.name.toUpperCase())}</b><span class="hint">${nice(new Date())}</span></div></div>
+    <div><b>${esc(j.client)}</b><br>${esc(j.addr)}<br><span class="hint">Completed by ${esc($('#r-by').value)}</span></div>
+    ${vals.map(([l, v]) => `<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join('')}
+    <div>${ch.map(([c, ok]) => `<div>${ok ? '✅' : '⬜'} ${esc(c)}</div>`).join('')}</div>
+    ${repPhotos.length ? `<div class="thumbs">${repPhotos.map(s => `<img src="${s}" alt="Report photo">`).join('')}</div>` : ''}
+    <div><b>Signature</b><br><img src="${sig.toDataURL()}" alt="Signature" style="max-width:300px;border-bottom:1px solid var(--line)"></div>
+    <div class="noprint" style="display:flex;gap:8px"><button class="btn" type="button" onclick="window.print()">Print / save as PDF</button><button class="btn primary" type="button" id="r-email">Email to client</button></div>`;
+  (j.log = j.log || []).push({ at: Date.now(), t: R.name + ' completed' }); save();
+  $('#r-email').addEventListener('click', () => toast('In the full app the report is emailed to the client and saved to the job.'));
+});
+
+/* ---------- invoices ---------- */
+let INV = store.get('inv', null) || [{ no: 'INV-1041', client: 'Morecambe Bay Hotel (sample)', job: 'Boarding and inspections', net: 1850, status: 'Sent', date: addDays(today, -5).toISOString() }];
+function makeInvoice(j) {
+  const no = 'INV-' + (1041 + INV.length);
+  INV.unshift({ no, client: j.client, job: TYPES[j.type], net: j.value, status: 'Draft', date: new Date().toISOString() }); store.set('inv', INV); invRows(); toast(no + ' created from the won quote');
+}
+function invRows() {
+  $('#inv-rows').innerHTML = INV.map((v, i) => `<tr><td><b>${v.no}</b><div class="hint">${nice(new Date(v.date))}</div></td><td>${esc(v.client)}</td><td>${esc(v.job)}</td><td class="r num">${gbp(v.net * 1.2)}</td><td><span class="tag ${v.status === 'Paid' ? 'ok' : v.status === 'Sent' ? 'info' : 'plain'}">${v.status}</span></td>
+    <td>${v.status === 'Draft' ? `<button class="btn small" type="button" data-send="${i}">Send</button>` : v.status === 'Sent' ? `<button class="btn small" type="button" data-paid="${i}">Mark paid</button>` : ''}</td></tr>`).join('');
+  $('#inv-rows').querySelectorAll('[data-send]').forEach(b => b.addEventListener('click', () => { INV[+b.dataset.send].status = 'Sent'; store.set('inv', INV); invRows(); toast('Invoice emailed (demo)'); }));
+  $('#inv-rows').querySelectorAll('[data-paid]').forEach(b => b.addEventListener('click', () => { INV[+b.dataset.paid].status = 'Paid'; store.set('inv', INV); invRows(); }));
+}
+$('#qb-export').addEventListener('click', () => {
+  const rows = [['InvoiceNo', 'Customer', 'InvoiceDate', 'DueDate', 'ItemDescription', 'ItemAmount', 'TaxCode']];
+  INV.forEach(v => { const d = new Date(v.date); rows.push([v.no, v.client, d.toLocaleDateString('en-GB'), addDays(d, 30).toLocaleDateString('en-GB'), v.job, v.net.toFixed(2), '20.0% S']); });
+  const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'castlegate-invoices-quickbooks.csv'; a.click(); toast('QuickBooks file downloaded'); } catch { toast('Download not available here'); }
+});
+
+/* ---------- new enquiry ---------- */
+$('#new-enq').addEventListener('click', () => $('#m-new').classList.add('on'));
+$('#n-save').addEventListener('click', () => {
+  const c = $('#n-client').value.trim(); if (!c) { $('#n-client').focus(); return; }
+  JOBS.push({ id: 'j' + Date.now(), client: c, contact: $('#n-contact').value, addr: $('#n-addr').value || '(address to add)', type: $('#n-type').value, src: $('#n-src').value, stage: 'enquiry', created: 0, value: 0, notes: $('#n-notes').value, photos: 0, voice: '', lines: [], log: [] });
+  save(); board(); fillSites(); $('#m-new').classList.remove('on'); ['#n-client', '#n-contact', '#n-addr', '#n-notes'].forEach(s => $(s).value = ''); toast('Enquiry added. It shows in follow-ups until a visit is booked.');
+});
+
+/* ---------- wiring ---------- */
+function show(v) {
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('.nav').forEach(n => n.dataset.view === v ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current'));
+  if (v === 'find') find(); if (['rota', 'onsite', 'times', 'msgs', 'staffv'].includes(v)) refresh2(); window.scrollTo(0, 0);
+}
+document.querySelectorAll('.nav').forEach(n => n.addEventListener('click', () => show(n.dataset.view)));
+document.addEventListener('click', e => { const c = e.target.closest('[data-close]'); if (c) $('#' + c.dataset.close).classList.remove('on'); });
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('on'); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal.on').forEach(m => m.classList.remove('on')); });
+
+/* ---------- live from site feed ---------- */
+let FEED = store.get('feed', null) || [
+  { at: Date.now() - 50 * 6e4, who: 'A. Khan', lvl: 'ok', t: 'Clocked in · Patrol route A', s: 'Location recorded at start point' },
+  { at: Date.now() - 35 * 6e4, who: 'A. Khan', lvl: 'ok', t: 'Patrol report sent · Carnforth Storage (sample)', s: 'All doors secure · 3 photos' },
+];
+let unseen = 0;
+function feed() {
+  $('#upd-list').innerHTML = FEED.slice().sort((a, b) => b.at - a.at).map(f => `<li><span class="stripe ${f.lvl}"></span><div><div class="t">${esc(f.t)}</div><div class="s">${esc(f.who)} · ${new Date(f.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${f.s ? ' · ' + esc(f.s) : ''}</div>${f.photos ? `<div class="thumbs" style="margin-top:6px">${f.photos.map(p => `<img src="${p}" alt="Photo from site">`).join('')}</div>` : ''}</div><span>${f.lvl === 'bad' ? '<span class="tag bad">Urgent</span>' : ''}</span></li>`).join('');
+  const b = $('#b-upd'); b.hidden = !unseen; b.textContent = unseen;
+}
+const pushFeed = f => { FEED.push({ at: Date.now(), ...f }); unseen++; store.set('feed', FEED.map(x => ({ ...x, photos: undefined }))); feed(); };
+
+/* ---------- staff app ---------- */
+const MYJOBS = [
+  { id: 's1', when: 0, start: '18:00', end: '06:00', site: 'Harbour Retail Park (sample)', addr: 'Harbour Retail Park, Morecambe', role: 'Static guard', contact: 'Centre manager · 01524 000202',
+    notes: 'Guard hut at main gate. Lock barrier at 22:00. Keys in key safe: code given by the office on arrival (never stored in the app).', checks: ['Barrier locked at 22:00', 'Hourly walk of car park', 'Shop fronts checked 02:00', 'Handover log completed'] },
+  { id: 's2', when: 1, start: '22:00', end: '06:00', site: 'Patrol route A (sample)', addr: 'Lancaster and Carnforth sites', role: 'Mobile patrol', contact: 'Office · 01524 000000',
+    notes: '4 sites on route: Carnforth Storage, Caton Road site, St George\'s Quay offices, Hotel annexe.', checks: ['Carnforth Storage checked', 'Caton Road compound checked', 'St George\'s Quay checked', 'Hotel annexe checked'] },
+  { id: 's3', when: 3, start: '10:00', end: '22:00', site: 'Lancaster Food Festival (sample)', addr: 'Dalton Square, Lancaster', role: 'Event security', contact: 'Organiser · 07700 900606',
+    notes: 'Report to event control tent at 09:45. Hi-vis provided.', checks: ['Briefing attended', 'Radio checked', 'Gate counts sent at 14:00 and 20:00'] },
+  { id: 's4', when: 4, start: '18:00', end: '06:00', site: 'Harbour Retail Park (sample)', addr: 'Harbour Retail Park, Morecambe', role: 'Static guard', contact: 'Centre manager · 01524 000202',
+    notes: 'As Monday.', checks: ['Barrier locked at 22:00', 'Hourly walk of car park', 'Handover log completed'] },
+];
+let ST = { tab: 'today', clockedIn: null, done: {} };
+function staffNav(t) { ST.tab = t; document.querySelectorAll('.ph-nav button').forEach(b => b.dataset.st === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); staffRender(); }
+function staffRender(jobId) {
+  const B = $('#st-body');
+  if (jobId) return staffJob(jobId);
+  if (ST.tab === 'today') {
+    const j = MYJOBS[0];
+    B.innerHTML = `<div class="shiftcard"><span class="tag info" style="justify-self:start">Tonight</span><h3>${esc(j.site)}</h3>
+      <div class="row"><span>Shift</span><b>${j.start} – ${j.end}</b></div><div class="row"><span>Role</span><b>${esc(j.role)}</b></div>
+      <div class="row"><span>Address</span><b style="text-align:right">${esc(j.addr)}</b></div>
+      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(j.addr)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Open in Maps</a>
+      ${openTime('sh-JS0') ? `<div class="gps">📍 Clocked in ${tm(openTime('sh-JS0').in)} · on site, ${openTime('sh-JS0').gps} m from the gate</div><button class="bigbtn out" id="st-out" type="button">Clock out</button>` : `<div id="gps-box"></div><button class="bigbtn" id="st-in" type="button">Clock in</button><button class="btn small" id="st-home" type="button" style="justify-self:center">Demo: try clocking in from home</button>`}
+      <button class="btn" type="button" data-job="${j.id}">Open job: checklist, photos, report</button></div>
+      <div class="shiftcard"><b>Coming up</b>${MYJOBS.slice(1, 3).map(x => `<button class="job security" type="button" data-job="${x.id}"><b>${esc(x.site)}</b><span class="s">${nice(dOf(x.when))} · ${x.start}–${x.end} · ${esc(x.role)}</span></button>`).join('')}</div>
+      <div class="shiftcard"><b>Notices from the office</b><div class="hint">Christmas rota is out. Check your calendar and confirm by Friday.</div></div>`;
+    const gpsTry = away => { const g = $('#gps-box'); g.className = 'gps'; g.textContent = '📍 Checking your location…'; $('#st-in').disabled = true;
+      setTimeout(() => { if (away) { g.className = 'gps no'; g.innerHTML = '📍 You are 6.2 miles from Harbour Retail Park. You can only clock in at the site.<br><span style="font-size:12px">On site and this is wrong? Ring the office.</span>'; $('#st-in').disabled = false; return; }
+        const gps = 30 + Math.round(Math.random() * 25); S2.times.push({ id: 't' + Date.now(), staff: ME, shift: 'sh-JS0', site: 'harbour', in: Date.now(), out: null, gps }); save2();
+        pushFeed({ who: ME, lvl: 'ok', t: 'Clocked in · ' + j.site, s: 'GPS checked: on site, ' + gps + ' m from the gate' }); toast("Clocked in. The office can see you're on site."); staffRender(); }, 900); };
+    const ci = $('#st-in'); if (ci) ci.addEventListener('click', () => gpsTry(false));
+    const hb = $('#st-home'); if (hb) hb.addEventListener('click', () => gpsTry(true));
+    const co = $('#st-out'); if (co) co.addEventListener('click', () => { const t = openTime('sh-JS0'); t.out = Date.now(); save2(); const h = ((t.out - t.in) / 36e5).toFixed(2); pushFeed({ who: ME, lvl: 'ok', t: 'Clocked out · ' + j.site, s: h + ' hours added to your timesheet' }); toast('Clocked out. Hours added to your timesheet.'); staffRender(); });
+  } else if (ST.tab === 'cal') {
+    const mine = S2.shifts.filter(x => x.staff === ME && sEnd(x) > Date.now()).sort((x, y) => sStart(x) - sStart(y));
+    const pend = mine.filter(x => x.status === 'pending').length;
+    B.innerHTML = `${pend ? `<div class="shiftcard" style="border-color:#e7c27a;background:#fffaf0"><b>${pend} shift${pend > 1 ? 's' : ''} to confirm</b><div class="hint">The office has booked you on. Tap Confirm so they know you've seen it.</div></div>` : ''}
+      ${mine.map(x => `<div class="shiftcard"><div class="row"><b>${pd(x.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</b>${x.status === 'pending' ? '<span class="tag warn">To confirm</span>' : '<span class="tag ok">Confirmed</span>'}</div>
+        <div class="row"><span>${esc(SITES[x.site].name)}</span><b>${x.start}–${x.end}</b></div>
+        <div style="display:flex;gap:8px">${x.status === 'pending' ? `<button class="btn small" data-conf="${x.id}">Confirm</button>` : ''}<button class="btn small" data-swap="${x.id}">Ask to swap</button></div></div>`).join('')}
+      <div class="shiftcard"><b>Request time off</b><div class="field"><input type="date" id="st-offd" value="${ymd(addDays(today, 14))}"></div><div class="field"><input id="st-offr" placeholder="Reason (optional)" style="border:1px solid var(--line);border-radius:7px;padding:8px"></div><button class="btn" type="button" id="st-off">Send request</button></div>`;
+    B.querySelectorAll('[data-conf]').forEach(b => b.addEventListener('click', () => { const x = S2.shifts.find(y => y.id === b.dataset.conf); x.status = 'confirmed'; save2(); pushFeed({ who: ME, lvl: 'ok', t: 'Shift confirmed · ' + SITES[x.site].name, s: nice(pd(x.date)) + ' ' + x.start + '–' + x.end }); toast('Confirmed. The office can see it.'); staffRender(); }));
+    B.querySelectorAll('[data-swap]').forEach(b => b.addEventListener('click', () => { const w = prompt('Who would swap with you? (e.g. L. Brown)', 'L. Brown'); if (!w) return; S2.reqs.push({ id: 'r' + Date.now(), staff: ME, type: 'swap', shift: b.dataset.swap, with: w, note: 'Requested from the app', status: 'pending' }); save2(); pushFeed({ who: ME, lvl: 'warn', t: 'Shift swap requested', s: 'With ' + w + '. Waiting for the office.' }); toast('Swap request sent to the office'); }));
+    $('#st-off').addEventListener('click', () => { S2.reqs.push({ id: 'r' + Date.now(), staff: ME, type: 'off', date: $('#st-offd').value, note: $('#st-offr').value || 'No reason given', status: 'pending' }); save2(); pushFeed({ who: ME, lvl: 'warn', t: 'Time off requested', s: nice(pd($('#st-offd').value)) + '. Waiting for the office.' }); toast('Request sent to the office'); });
+  } else if (ST.tab === 'msgs') {
+    const chs = [['all', 'All staff'], ['harbour', 'Harbour Retail team'], ['dm-' + ME, 'Office (just you)']];
+    ST.ch = ST.ch || 'all';
+    B.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap">${chs.map(([k, n]) => `<button class="btn small" data-sch="${k}" style="${k === ST.ch ? 'background:var(--navy);color:#fff;border-color:var(--navy)' : ''}">${n}</button>`).join('')}</div>
+      <div class="shiftcard" style="gap:10px">${S2.msgs.filter(m => m.ch === ST.ch).map(m => `<div class="bub${m.who === ME ? ' me' : ''}" style="max-width:100%"><div class="w">${esc(m.who)} · ${new Date(m.at).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</div>${m.ann ? '<span class="tag warn">Must read</span> ' : ''}${esc(m.text)}${m.ann && m.who !== ME ? (S2.read[m.id] ? '<div class="w">✓ You confirmed you read this</div>' : `<div><button class="btn small" data-rd="${m.id}" style="margin-top:6px">I've read this</button></div>`) : ''}</div>`).join('') || '<div class="hint">No messages yet.</div>'}</div>
+      <div class="shiftcard"><textarea id="sm-t" rows="2" placeholder="Write a message" style="border:1px solid var(--line);border-radius:7px;padding:8px"></textarea><button class="btn" id="sm-s" type="button">Send</button></div>`;
+    B.querySelectorAll('[data-sch]').forEach(b => b.addEventListener('click', () => { ST.ch = b.dataset.sch; staffRender(); }));
+    B.querySelectorAll('[data-rd]').forEach(b => b.addEventListener('click', () => { S2.read[b.dataset.rd] = Date.now(); save2(); staffRender(); }));
+    $('#sm-s').addEventListener('click', () => { const t = $('#sm-t').value.trim(); if (!t) return; S2.msgs.push({ id: 'm' + Date.now(), ch: ST.ch, who: ME, text: t, at: Date.now() }); save2(); staffRender(); });
+  } else if (ST.tab === 'incident') {
+    B.innerHTML = `<div class="shiftcard"><h3>Report an incident</h3>
+      <div class="field"><label for="in-site">Site</label><select id="in-site">${MYJOBS.map(x => `<option>${esc(x.site)}</option>`).join('')}</select></div>
+      <div class="field"><label for="in-type">What happened?</label><select id="in-type"><option>Suspicious person or vehicle</option><option>Break-in or damage</option><option>Alarm activation</option><option>Accident or injury</option><option>Fire or flood</option><option>Other</option></select></div>
+      <div class="field"><label for="in-desc">Details</label><textarea id="in-desc" rows="4">Van parked by the rear gate with lights off at 01:30. Took the registration. Left at 01:45.</textarea></div>
+      <div class="field"><label for="in-ph">Photos</label><input id="in-ph" type="file" accept="image/*" capture="environment" multiple></div>
+      <label class="check" style="padding:4px 0;border:0"><input type="checkbox" id="in-urgent"><span>Urgent: tell the office now</span></label>
+      <button class="bigbtn out" type="button" id="in-send">Send report</button>
+      <div class="hint">In an emergency, always ring 999 first.</div></div>`;
+    $('#in-send').addEventListener('click', () => readPhotos($('#in-ph'), photos => {
+      pushFeed({ who: 'J. Smith', lvl: $('#in-urgent').checked ? 'bad' : 'warn', t: 'Incident: ' + $('#in-type').value + ' · ' + $('#in-site').value, s: $('#in-desc').value, photos });
+      toast('Incident sent. The office has it now.'); staffNav('today');
+    }));
+  } else {
+    B.innerHTML = `<div class="shiftcard"><h3>John Smith</h3>
+      <div class="row"><span>SIA licence</span><b>Door supervisor</b></div><div class="row"><span>Expires</span><b>${nice(dOf(40))}</b></div><div class="hint">The office gets a reminder 60 days before it runs out.</div>
+      <span class="tag warn" style="justify-self:start">Renew within 40 days</span></div>
+      <div class="shiftcard"><b>My documents</b><div class="hint">SIA licence · Training certificates · Contract · Site instructions</div></div>
+      <div class="shiftcard"><b>Hours this week</b><div class="row"><span>Booked</span><b>${h1(sheet(ME).booked)}</b></div><div class="row"><span>Worked so far (from clock-ins)</span><b>${h1(sheet(ME).worked)}</b></div></div>
+      <div class="hint" style="text-align:center">Site staff can't see prices, quotes, clients' contracts or other people's shifts.</div>`;
+  }
+  B.querySelectorAll('[data-job]').forEach(b => b.addEventListener('click', () => staffJob(b.dataset.job)));
+}
+function readPhotos(input, cb) { const fs = [...(input.files || [])]; if (!fs.length) return cb(null); const out = []; fs.forEach(f => { const r = new FileReader(); r.onload = () => { out.push(r.result); if (out.length === fs.length) cb(out); }; r.readAsDataURL(f); }); }
+function staffJob(id) {
+  const j = MYJOBS.find(x => x.id === id), B = $('#st-body'); ST.done[id] = ST.done[id] || [];
+  B.innerHTML = `<button class="btn small" type="button" id="sj-back" style="justify-self:start">← Back</button>
+    <div class="shiftcard"><h3>${esc(j.site)}</h3><div class="row"><span>When</span><b>${nice(dOf(j.when))} · ${j.start}–${j.end}</b></div><div class="row"><span>Role</span><b>${esc(j.role)}</b></div><div class="row"><span>Site contact</span><b style="text-align:right">${esc(j.contact)}</b></div>
+      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(j.addr)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Open in Maps</a></div>
+    <div class="shiftcard"><b>Site instructions</b><div style="font-size:14px">${esc(j.notes)}</div></div>
+    <div class="shiftcard"><b>Checklist</b>${j.checks.map((c, i) => `<label class="check" style="padding:6px 0;border-bottom:1px solid var(--line)"><input type="checkbox" data-c="${i}" ${ST.done[id].includes(i) ? 'checked' : ''}><span>${esc(c)}</span></label>`).join('')}</div>
+    <div class="shiftcard"><b>Photos and notes</b><input id="sj-ph" type="file" accept="image/*" capture="environment" multiple><div class="thumbs" id="sj-th"></div>
+      <textarea id="sj-note" rows="3" placeholder="Anything the office should know" style="border:1px solid var(--line);border-radius:7px;padding:8px"></textarea>
+      <button class="btn small" type="button" id="sj-rec" style="justify-self:start">● Record voice note</button><span class="hint" id="sj-rec-h"></span></div>
+    <button class="bigbtn" type="button" id="sj-send">Finish and send report</button>`;
+  $('#sj-back').addEventListener('click', () => staffRender());
+  B.querySelectorAll('[data-c]').forEach(c => c.addEventListener('change', () => { const i = +c.dataset.c; ST.done[id] = c.checked ? [...ST.done[id], i] : ST.done[id].filter(x => x !== i); }));
+  $('#sj-ph').addEventListener('change', e => readPhotos(e.target, ps => { $('#sj-th').innerHTML = (ps || []).map(p => `<img src="${p}" alt="Site photo">`).join(''); }));
+  $('#sj-rec').addEventListener('click', async () => { try { await navigator.mediaDevices.getUserMedia({ audio: true }); $('#sj-rec-h').textContent = 'Recording works on the phone in the full app.'; } catch { $('#sj-rec-h').textContent = 'In the full app this records a voice note on the phone.'; } });
+  $('#sj-send').addEventListener('click', () => readPhotos($('#sj-ph'), photos => {
+    const n = ST.done[id].length, tot = j.checks.length;
+    pushFeed({ who: 'J. Smith', lvl: n === tot ? 'ok' : 'warn', t: j.role + ' report sent · ' + j.site, s: `${n} of ${tot} checks done${$('#sj-note').value ? ' · "' + $('#sj-note').value + '"' : ''}`, photos });
+    toast('Report sent to the office with your photos'); staffRender();
+  }));
+}
+document.querySelectorAll('.ph-nav button').forEach(b => b.addEventListener('click', () => staffNav(b.dataset.st)));
+
+/* ---------- STAGE 2: rotas, GPS clock-in, timesheets, messages, staff ---------- */
+const WK0 = addDays(today, -((today.getDay() + 6) % 7));
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const hm = s => { const [h, m] = s.split(':').map(Number); return h + m / 60; };
+const hrsOf = (a, b) => { let x = hm(b) - hm(a); if (x <= 0) x += 24; return x; };
+const sStart = s => pd(s.date).getTime() + hm(s.start) * 36e5;
+const sEnd = s => sStart(s) + hrsOf(s.start, s.end) * 36e5;
+const tm = ms => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const h1 = n => (Math.round(n * 10) / 10).toFixed(1);
+const SITES = {
+  harbour: { name: 'Harbour Retail Park', sia: true, addr: 'Harbour Retail Park, Morecambe' },
+  patrol: { name: 'Patrol route A', sia: true, addr: 'Lancaster and Carnforth sites' },
+  festival: { name: 'Lancaster Food Festival', sia: true, addr: 'Dalton Square, Lancaster' },
+  caton: { name: 'Caton Road site', sia: true, addr: 'Caton Road, Lancaster' },
+  george: { name: "St George's offices", sia: false, addr: "St George's Quay, Lancaster" },
+  hotel: { name: 'Hotel annexe', sia: false, addr: 'Marine Road, Morecambe' },
+};
+const STAFF = [
+  { n: 'J. Smith', role: 'Door supervisor', sia: 40, contract: 40, mob: '07700 900111' },
+  { n: 'A. Khan', role: 'Security guarding', sia: 18, contract: 40, mob: '07700 900112' },
+  { n: 'L. Brown', role: 'Door supervisor', sia: 310, contract: 40, mob: '07700 900113' },
+  { n: 'S. Patel', role: 'Security guarding', sia: 200, contract: 40, mob: '07700 900114' },
+  { n: 'K. Murphy', role: 'Door supervisor', sia: 95, contract: 40, mob: '07700 900115' },
+  { n: 'D. Evans', role: 'Security guarding', sia: 150, contract: 40, mob: '07700 900116' },
+  { n: 'M. Taylor', role: 'CCTV (public space)', sia: -4, contract: 40, mob: '07700 900117' },
+  { n: 'T. Green', role: 'Security guarding', sia: 500, contract: 40, mob: '07700 900118' },
+  { n: 'P. Walsh', role: 'Cleaner', sia: null, contract: 20, mob: '07700 900119' },
+  { n: 'H. Clarke', role: 'Cleaner', sia: null, contract: 20, mob: '07700 900120' },
+  { n: 'R. Lee', role: 'Maintenance', sia: null, contract: 40, mob: '07700 900121' },
+  { n: 'B. Wood', role: 'Maintenance', sia: null, contract: 40, mob: '07700 900122' },
+];
+const staffOf = n => STAFF.find(s => s.n === n);
+const ME = 'J. Smith';
+function rnd(id) { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) | 0; return ((h >>> 0) % 1000) / 1000; }
+function seed2() {
+  const PAT = [
+    ['A. Khan', 'patrol', '22:00', '06:00', [1, 2, 3, 4]], ['L. Brown', 'festival', '10:00', '22:00', [4, 5]],
+    ['S. Patel', 'harbour', '06:00', '18:00', [0, 1, 2, 3]], ['K. Murphy', 'caton', '18:00', '06:00', [0, 1, 2, 5, 6]],
+    ['D. Evans', 'caton', '06:00', '18:00', [1, 2, 4, 5]], ['T. Green', 'patrol', '22:00', '06:00', [0, 5, 6]],
+    ['P. Walsh', 'george', '18:00', '20:30', [0, 1, 2, 3, 4]], ['H. Clarke', 'george', '06:00', '08:30', [0, 1, 2, 3, 4]],
+    ['R. Lee', 'hotel', '08:00', '16:00', [0, 1, 3, 4]], ['B. Wood', 'hotel', '08:00', '16:00', [2]],
+    ['M. Taylor', 'harbour', '06:00', '18:00', [4]],
+  ];
+  const shifts = [];
+  [0, 1].forEach(w => PAT.forEach(([n, site, a, b, days]) => days.forEach(d => {
+    const date = ymd(addDays(WK0, w * 7 + d)), id = 'sh-' + n.replace(/\W/g, '') + date;
+    shifts.push({ id, staff: n, site, date, start: a, end: b, status: w === 1 && rnd(id) < .35 ? 'pending' : 'confirmed' });
+  })));
+  // J. Smith follows his phone app: tonight Harbour, then patrol, festival, Harbour
+  [[0, 'harbour', '18:00', '06:00', 'confirmed'], [1, 'patrol', '22:00', '06:00', 'pending'], [3, 'festival', '10:00', '22:00', 'pending'], [4, 'harbour', '18:00', '06:00', 'pending']]
+    .forEach(([o, site, a, b, st]) => shifts.push({ id: 'sh-JS' + o, staff: ME, site, date: ymd(addDays(today, o)), start: a, end: b, status: st }));
+  [-3, -2].forEach(o => { const d = addDays(today, o); if (d >= WK0) shifts.push({ id: 'sh-JSp' + o, staff: ME, site: 'harbour', date: ymd(d), start: '18:00', end: '06:00', status: 'confirmed' }); });
+  shifts.push({ id: 'sh-open1', staff: null, site: 'festival', date: ymd(addDays(WK0, 5)), start: '10:00', end: '22:00', status: 'open' });
+  shifts.push({ id: 'sh-open2', staff: null, site: 'harbour', date: ymd(addDays(WK0, 6)), start: '18:00', end: '06:00', status: 'open' });
+  // clock records: finished shifts this week, and shifts running now (one left late)
+  const now = Date.now(), times = []; let leftLate = false;
+  shifts.filter(s => s.staff && s.staff !== ME || (s.staff === ME && sEnd(s) < now)).forEach(s => {
+    const a = sStart(s), b = sEnd(s); if (a > now || a < WK0.getTime() - 864e5) return;
+    const j = rnd(s.id), inT = a + Math.round((j * 10 - 6) * 6e4);
+    if (b < now) times.push({ id: 't-' + s.id, staff: s.staff, shift: s.id, site: s.site, in: inT, out: b + Math.round((rnd(s.id + 'o') * 8 - 2) * 6e4) + (s.staff === ME ? 30 * 6e4 : 0), gps: Math.round(20 + j * 60) });
+    else if (!leftLate && now - a > 12 * 6e4 && SITES[s.site].sia) leftLate = true;
+    else times.push({ id: 't-' + s.id, staff: s.staff, shift: s.id, site: s.site, in: Math.min(inT, now - 6e4), out: null, gps: Math.round(20 + j * 60) });
+  });
+  const msgs = [
+    { id: 'm1', ch: 'all', who: 'Danny (Office)', text: 'Christmas rota is out. Please check your calendar and confirm your shifts by Friday.', at: now - 26 * 36e5, ann: true, read: 41 },
+    { id: 'm2', ch: 'harbour', who: 'Danny (Office)', text: 'Barrier code changes Monday. New code will be given by phone, never in the app.', at: now - 5 * 36e5, ann: true, read: 3 },
+    { id: 'm3', ch: 'harbour', who: 'S. Patel', text: 'Handover done. Fire door by Unit 3 sticking again, logged it.', at: now - 4 * 36e5 },
+    { id: 'm4', ch: 'patrol', who: 'A. Khan', text: 'All 4 sites checked last night, nothing to report.', at: now - 9 * 36e5 },
+    { id: 'm5', ch: 'dm-' + ME, who: 'Danny (Office)', text: 'John, can you cover an extra Harbour shift on Sunday? Let me know.', at: now - 2 * 36e5 },
+  ];
+  const reqs = [
+    { id: 'r1', staff: 'A. Khan', type: 'swap', shift: shifts.find(s => s.staff === 'A. Khan' && pd(s.date) > today)?.id, with: 'T. Green', note: 'Family wedding. T. Green happy to swap.', status: 'pending' },
+    { id: 'r2', staff: 'P. Walsh', type: 'off', date: ymd(addDays(today, 9)), note: 'Hospital appointment', status: 'pending' },
+  ];
+  return { wk: ymd(WK0), shifts, times, msgs, reqs, approved: {}, read: {} };
+}
+let S2 = store.get('s2', null); if (!S2 || S2.wk !== ymd(WK0)) S2 = seed2();
+const save2 = () => store.set('s2', S2);
+let ROTA_WK = 0, ROTA_SITE = 'all', MSG_CH = 'all';
+
+function weekShifts(w) { const a = ymd(addDays(WK0, w * 7)), b = ymd(addDays(WK0, w * 7 + 6)); return S2.shifts.filter(s => s.date >= a && s.date <= b); }
+function problems(s) {
+  const out = []; if (!s.staff) return ['Unfilled'];
+  const st = staffOf(s.staff);
+  if (SITES[s.site].sia && st.sia === null) out.push(s.staff + ' has no SIA licence for ' + SITES[s.site].name);
+  else if (SITES[s.site].sia && st.sia < 0) out.push(s.staff + "'s SIA licence has expired");
+  const clash = S2.shifts.find(x => x.id !== s.id && x.staff === s.staff && sStart(x) < sEnd(s) && sStart(s) < sEnd(x));
+  if (clash) out.push(s.staff + ' is double-booked (' + SITES[clash.site].name + ')');
+  const prev = S2.shifts.filter(x => x.id !== s.id && x.staff === s.staff && sEnd(x) <= sStart(s)).sort((a, b) => sEnd(b) - sEnd(a))[0];
+  if (prev && (sStart(s) - sEnd(prev)) / 36e5 < 11) out.push(s.staff + ' gets under 11 hours rest before this shift');
+  return out;
+}
+function weekHours(n, w) { return weekShifts(w).filter(s => s.staff === n).reduce((a, s) => a + hrsOf(s.start, s.end), 0); }
+
+/* rota view */
+function rota() {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(WK0, ROTA_WK * 7 + i));
+  const sh = weekShifts(ROTA_WK).filter(s => ROTA_SITE === 'all' || s.site === ROTA_SITE);
+  const cell = (n, d) => sh.filter(s => s.staff === n && s.date === ymd(d)).map(s => {
+    const p = problems(s), cls = s.status === 'open' ? 'open' : p.length ? 'bad' : s.status;
+    return `<button class="chip ${cls}" data-shift="${s.id}" title="${esc(p.join('. '))}">${s.start}–${s.end}<br><span>${esc(SITES[s.site].name)}</span>${s.status === 'pending' ? '<i>awaiting OK</i>' : ''}</button>`;
+  }).join('') + `<button class="addc" data-add="${n || ''}|${ymd(d)}" aria-label="Add shift">+</button>`;
+  let h = '<div class="hd">Staff</div>' + days.map(d => `<div class="hd${ymd(d) === ymd(today) ? ' now' : ''}">${d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</div>`).join('');
+  h += `<div class="un"><b>Unfilled</b><br><span class="hint">Needs cover</span></div>` + days.map(d => `<div class="un">${cell(null, d)}</div>`).join('');
+  STAFF.forEach(st => { const wh = weekHours(st.n, ROTA_WK);
+    h += `<div><b>${st.n}</b><br><span class="hint">${st.role} · ${h1(wh)}h${wh > 48 ? ' <span class="tag bad">over 48h</span>' : ''}</span></div>` + days.map(d => `<div>${cell(st.n, d)}</div>`).join(''); });
+  $('#rota').innerHTML = h;
+  const all = weekShifts(ROTA_WK), warns = [];
+  all.forEach(s => problems(s).forEach(p => warns.push([s, p])));
+  STAFF.forEach(st => { const wh = weekHours(st.n, ROTA_WK); if (wh > 48) warns.push([null, st.n + ' is booked ' + h1(wh) + ' hours this week (over 48)']); });
+  $('#rota-warn').innerHTML = warns.length ? warns.map(([s, p]) => `<li><span class="stripe ${p === 'Unfilled' ? 'warn' : 'bad'}"></span><div><div class="t">${esc(p === 'Unfilled' ? 'Unfilled shift: ' + SITES[s.site].name : p)}</div><div class="s">${s ? nice(pd(s.date)) + ' · ' + s.start + '–' + s.end : 'Working Time Regulations'}</div></div>${s ? `<button class="btn small" data-shift="${s.id}">Fix</button>` : '<span></span>'}</li>`).join('') : '<li><span class="stripe ok"></span><div><div class="t">No problems this week</div></div><span></span></li>';
+  const pend = all.filter(s => s.status === 'pending').length, conf = all.filter(s => s.status === 'confirmed').length;
+  $('#rota-sum').textContent = `${conf} confirmed · ${pend} awaiting staff OK · ${all.filter(s => s.status === 'open').length} unfilled`;
+  $('#rota-wk').textContent = ROTA_WK ? 'Next week' : 'This week';
+  reqs(); badges();
+}
+function reqs() {
+  const p = S2.reqs.filter(r => r.status === 'pending');
+  $('#req-list').innerHTML = p.length ? p.map(r => { const s = S2.shifts.find(x => x.id === r.shift);
+    return `<li><span class="stripe warn"></span><div><div class="t">${r.type === 'swap' ? `Shift swap: ${esc(r.staff)} → ${esc(r.with)}` : `Time off: ${esc(r.staff)}`}</div><div class="s">${r.type === 'swap' && s ? nice(pd(s.date)) + ' · ' + s.start + '–' + s.end + ' · ' + SITES[s.site].name : nice(pd(r.date))} · ${esc(r.note)}</div></div><div class="tags"><button class="btn small" data-req="${r.id}|ok">Approve</button><button class="btn small" data-req="${r.id}|no">Decline</button></div></li>`; }).join('') : '<li><span class="stripe ok"></span><div><div class="t">No requests waiting</div></div><span></span></li>';
+}
+function shiftModal(id, add) {
+  let s = id ? S2.shifts.find(x => x.id === id) : null;
+  if (!s) { const [n, date] = add.split('|'); s = { id: null, staff: n || null, site: ROTA_SITE === 'all' ? 'harbour' : ROTA_SITE, date, start: '18:00', end: '06:00', status: n ? 'pending' : 'open' }; }
+  const opt = (v, t, sel) => `<option value="${v}"${v === sel ? ' selected' : ''}>${t}</option>`;
+  $('#ms').innerHTML = `<div class="sheet-h"><h2>${s.id ? 'Shift' : 'New shift'}</h2><button class="btn small" data-close="m-shift" type="button">Close</button></div>
+  <div class="sheet-b form">
+    <div class="field"><label for="f-staff">Who</label><select id="f-staff">${opt('', 'Unfilled (needs cover)', s.staff || '')}${STAFF.map(x => opt(x.n, x.n + ' · ' + x.role, s.staff)).join('')}</select></div>
+    <div class="field"><label for="f-site">Site</label><select id="f-site">${Object.entries(SITES).map(([k, v]) => opt(k, v.name + (v.sia ? ' (SIA needed)' : ''), s.site)).join('')}</select></div>
+    <div class="field"><label for="f-date">Date</label><input id="f-date" type="date" value="${s.date}"></div>
+    <div class="field"><label>Times</label><div style="display:flex;gap:8px"><input id="f-a" type="time" value="${s.start}"><input id="f-b" type="time" value="${s.end}"></div></div>
+    <div class="field full"><ul class="todo" id="f-warn"></ul></div>
+    <div class="field full" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" id="f-save" type="button">Save shift</button>
+      <button class="btn" id="f-offer" type="button">Offer to available staff</button>
+      ${s.id ? '<button class="btn" id="f-del" type="button">Delete</button>' : ''}</div>
+    <div class="field full hint">Saved shifts go to the person's phone straight away, and they're asked to confirm.</div></div>`;
+  const read = () => ({ ...s, staff: $('#f-staff').value || null, site: $('#f-site').value, date: $('#f-date').value, start: $('#f-a').value, end: $('#f-b').value });
+  const chk = () => { const p = problems(read()); $('#f-warn').innerHTML = p.map(x => `<li><span class="stripe ${x === 'Unfilled' ? 'warn' : 'bad'}"></span><div><div class="t">${esc(x === 'Unfilled' ? 'No one booked yet' : x)}</div></div><span></span></li>`).join('') || '<li><span class="stripe ok"></span><div><div class="t">No clashes, licence OK, enough rest</div></div><span></span></li>'; };
+  ['#f-staff', '#f-site', '#f-date', '#f-a', '#f-b'].forEach(q => $(q).addEventListener('input', chk)); chk();
+  $('#f-save').addEventListener('click', () => { const n = read(); const p = problems(n).filter(x => x !== 'Unfilled');
+    if (p.some(x => /expired|no SIA|double-booked/.test(x)) && !confirm(p.join('\n') + '\n\nSave anyway?')) return;
+    n.status = n.staff ? (s.staff === n.staff && s.status === 'confirmed' && s.date === n.date && s.start === n.start ? 'confirmed' : 'pending') : 'open';
+    if (!n.id) { n.id = 'sh-' + Date.now(); S2.shifts.push(n); } else Object.assign(S2.shifts.find(x => x.id === n.id), n);
+    if (n.staff) S2.msgs.push({ id: 'm' + Date.now(), ch: 'dm-' + n.staff, who: 'Danny (Office)', text: `Shift ${s.id ? 'changed' : 'added'}: ${nice(pd(n.date))}, ${n.start}–${n.end} at ${SITES[n.site].name}. Please confirm in your calendar.`, at: Date.now() });
+    save2(); $('#m-shift').classList.remove('on'); rota(); toast(n.staff ? `Saved. ${n.staff} has been asked to confirm.` : 'Saved as unfilled'); });
+  $('#f-offer').addEventListener('click', () => { const n = read(); const free = STAFF.filter(x => (!SITES[n.site].sia || (x.sia !== null && x.sia >= 0)) && !problems({ ...n, id: 'x', staff: x.n }).length);
+    S2.msgs.push({ id: 'm' + Date.now(), ch: 'all', who: 'Danny (Office)', text: `Extra shift available: ${nice(pd(n.date))}, ${n.start}–${n.end} at ${SITES[n.site].name}. Reply here if you want it.`, at: Date.now(), ann: false });
+    save2(); toast(`Offered to ${free.length} staff who are free and licensed for this site`); });
+  const del = $('#f-del'); if (del) del.addEventListener('click', () => { if (!confirm('Delete this shift?')) return; S2.shifts = S2.shifts.filter(x => x.id !== s.id); save2(); $('#m-shift').classList.remove('on'); rota(); });
+  $('#m-shift').classList.add('on');
+}
+document.addEventListener('click', e => {
+  const sh = e.target.closest('[data-shift]'); if (sh && sh.closest('#v-rota')) return shiftModal(sh.dataset.shift);
+  const ad = e.target.closest('[data-add]'); if (ad) return shiftModal(null, ad.dataset.add);
+  const rq = e.target.closest('[data-req]'); if (rq) { const [id, a] = rq.dataset.req.split('|'), r = S2.reqs.find(x => x.id === id); r.status = a === 'ok' ? 'approved' : 'declined';
+    if (a === 'ok' && r.type === 'swap') { const s = S2.shifts.find(x => x.id === r.shift); if (s) { s.staff = r.with; s.status = 'confirmed'; } }
+    if (a === 'ok' && r.type === 'off') S2.shifts.filter(s => s.staff === r.staff && s.date === r.date).forEach(s => { s.staff = null; s.status = 'open'; });
+    S2.msgs.push({ id: 'm' + Date.now(), ch: 'dm-' + r.staff, who: 'Danny (Office)', text: `Your ${r.type === 'swap' ? 'shift swap' : 'time off'} request has been ${r.status}.`, at: Date.now() });
+    save2(); rota(); toast(`${r.type === 'swap' ? 'Swap' : 'Time off'} ${r.status}. ${r.staff} has been told.`); }
+});
+$('#rota-prev').addEventListener('click', () => { ROTA_WK = 0; rota(); });
+$('#rota-next').addEventListener('click', () => { ROTA_WK = 1; rota(); });
+$('#rota-site').innerHTML = '<option value="all">All sites</option>' + Object.entries(SITES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+$('#rota-site').addEventListener('change', e => { ROTA_SITE = e.target.value; rota(); });
+$('#rota-pub').addEventListener('click', () => { const w = weekShifts(ROTA_WK).filter(s => s.status === 'pending').map(s => s.staff); const n = new Set(w).size;
+  S2.msgs.push({ id: 'm' + Date.now(), ch: 'all', who: 'Danny (Office)', text: `Rota for week commencing ${nice(addDays(WK0, ROTA_WK * 7))} is out. Please confirm your shifts in your calendar.`, at: Date.now(), ann: true, read: 0 });
+  save2(); toast(`Rota sent. ${n} people asked to confirm their shifts.`); });
+
+/* on site now */
+function running() { const now = Date.now(); return S2.shifts.filter(s => s.staff && ((sStart(s) <= now + 2 * 36e5 && sEnd(s) > now) || S2.times.some(t => t.shift === s.id && !t.out))); }
+function openTime(shiftId) { return S2.times.find(t => t.shift === shiftId && !t.out); }
+function onsite() {
+  const now = Date.now(), rs = running();
+  const rows = rs.map(s => { const t = openTime(s.id), started = sStart(s) <= now, late = started && !t && now - sStart(s) > 10 * 6e4;
+    return { s, t, started, late }; }).sort((a, b) => (b.late - a.late) || (sStart(a.s) - sStart(b.s)));
+  const on = rows.filter(r => r.t).length, late = rows.filter(r => r.late).length, soon = rows.filter(r => !r.started).length;
+  $('#os-stats').innerHTML = `<div class="card stat"><b class="num">${on}</b><span>On site now</span></div><div class="card stat"><b class="num" style="color:${late ? 'var(--accent)' : 'inherit'}">${late}</b><span>Late, not clocked in</span></div><div class="card stat"><b class="num">${soon}</b><span>Starting in the next 2 hours</span></div><div class="card stat"><b class="num">${Object.keys(SITES).filter(k => rows.some(r => r.t && r.s.site === k)).length}</b><span>Sites covered</span></div>`;
+  $('#os-list').innerHTML = rows.length ? rows.map(({ s, t, started, late }) => { const st = staffOf(s.staff);
+    return `<li><span class="stripe ${late ? 'bad' : t ? 'ok' : 'info'}"></span><div><div class="t">${esc(s.staff)} · ${esc(SITES[s.site].name)}</div><div class="s">${s.start}–${s.end} · ${t ? `Clocked in ${tm(t.in)} · 📍 GPS checked on site (${t.gps} m from the gate)` : late ? `<b style="color:var(--accent)">Shift started ${tm(sStart(s))}. Not clocked in.</b>` : 'Starts ' + tm(sStart(s))}</div></div>${late ? `<div class="tags"><a class="btn small" style="text-decoration:none" href="tel:${st.mob.replace(/\s/g, '')}">Ring</a><button class="btn small" data-cover="${s.id}">Find cover</button></div>` : '<span></span>'}</li>`; }).join('') : '<li><span class="stripe"></span><div><div class="t">Nobody is on shift right now</div></div><span></span></li>';
+  badges();
+}
+document.addEventListener('click', e => { const c = e.target.closest('[data-cover]'); if (!c) return; const s = S2.shifts.find(x => x.id === c.dataset.cover);
+  const free = STAFF.filter(x => x.n !== s.staff && (!SITES[s.site].sia || (x.sia !== null && x.sia >= 0)) && !problems({ ...s, id: 'x', staff: x.n }).length).map(x => x.n);
+  S2.msgs.push({ id: 'm' + Date.now(), ch: 'all', who: 'Danny (Office)', text: `URGENT cover needed now: ${SITES[s.site].name}, until ${s.end}. Reply if you can go.`, at: Date.now(), ann: true, read: 0 });
+  save2(); toast(`Cover request sent. Free and licensed: ${free.slice(0, 4).join(', ') || 'nobody'}`); });
+
+/* timesheets */
+function sheet(n) { const st = staffOf(n), a = WK0.getTime(), b = a + 7 * 864e5, now = Date.now();
+  const worked = S2.times.filter(t => t.staff === n && t.in >= a - 864e5 && t.in < b).reduce((x, t) => x + ((t.out || now) - t.in) / 36e5, 0);
+  const booked = weekHours(n, 0), sofar = weekShifts(0).filter(s => s.staff === n && sEnd(s) < now).reduce((x, s) => x + hrsOf(s.start, s.end), 0);
+  return { booked, sofar, worked, ot: Math.max(0, worked - st.contract), on: S2.times.some(t => t.staff === n && !t.out) }; }
+function timesheets() {
+  const rows = STAFF.map(st => ({ st, ...sheet(st.n) }));
+  $('#ts-body').innerHTML = rows.map(({ st, booked, sofar, worked, ot, on }) => { const diff = worked - sofar, ap = S2.approved[st.n];
+    return `<tr><td><b>${st.n}</b><br><span class="hint">${st.role}</span></td><td class="r num">${st.contract}</td><td class="r num">${h1(booked)}</td><td class="r num">${h1(worked)}${on ? ' <span class="tag ok">on now</span>' : ''}${Math.abs(diff) >= .5 && !on ? ` <span class="tag ${diff > 0 ? 'warn' : 'bad'}">${diff > 0 ? '+' : ''}${h1(diff)}</span>` : ''}</td><td class="r num">${ot ? h1(ot) : '–'}</td><td>${ap ? '<span class="tag ok">Approved</span>' : `<button class="btn small" data-appr="${st.n}">Approve</button>`}</td></tr>`; }).join('');
+  const tot = rows.reduce((a, r) => a + r.worked, 0), ot = rows.reduce((a, r) => a + r.ot, 0);
+  $('#ts-sum').textContent = `${h1(tot)} hours worked · ${h1(ot)} overtime · ${Object.keys(S2.approved).length} of ${rows.length} approved`;
+}
+document.addEventListener('click', e => { const a = e.target.closest('[data-appr]'); if (!a) return; S2.approved[a.dataset.appr] = Date.now(); save2(); timesheets(); });
+$('#ts-all').addEventListener('click', () => { STAFF.forEach(s => S2.approved[s.n] = Date.now()); save2(); timesheets(); toast('All timesheets approved'); });
+$('#ts-csv').addEventListener('click', () => {
+  const rows = [['Name', 'Week commencing', 'Contract hours', 'Booked hours', 'Worked hours', 'Overtime hours', 'Approved']].concat(STAFF.map(st => { const x = sheet(st.n); return [st.n, nice(WK0), st.contract, h1(x.booked), h1(x.worked), h1(x.ot), S2.approved[st.n] ? 'Yes' : 'No']; }));
+  const csv = rows.map(r => r.map(c => /[",]/.test(c) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\r\n');
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'castlegate-timesheets-' + ymd(WK0) + '.csv'; a.click(); toast('Payroll file downloaded'); } catch { toast('Download not available here'); }
+});
+
+/* messages */
+const CHANNELS = [['all', 'All staff', 60], ['harbour', 'Harbour Retail team', 6], ['patrol', 'Patrol team', 4], ['festival', 'Food Festival team', 8], ['dm-' + ME, 'J. Smith', 1], ['dm-A. Khan', 'A. Khan', 1]];
+function msgsView() {
+  $('#msg-ch').innerHTML = CHANNELS.map(([k, n, c]) => { const last = S2.msgs.filter(m => m.ch === k).slice(-1)[0];
+    return `<button class="chan${k === MSG_CH ? ' on' : ''}" data-ch="${k}"><b>${k.startsWith('dm-') ? '👤 ' : '# '}${esc(n)}</b><span>${last ? esc(last.who.split(' (')[0] + ': ' + last.text).slice(0, 48) : 'No messages yet'}</span></button>`; }).join('');
+  const ch = CHANNELS.find(c => c[0] === MSG_CH);
+  $('#msg-title').textContent = (MSG_CH.startsWith('dm-') ? '' : '# ') + ch[1] + (ch[2] > 1 ? ` · ${ch[2]} people` : '');
+  $('#msg-list').innerHTML = S2.msgs.filter(m => m.ch === MSG_CH).map(m => `<div class="bub${m.who.startsWith('Danny') ? ' me' : ''}"><div class="w">${esc(m.who)} · ${new Date(m.at).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</div>${m.ann ? '<span class="tag warn">Must read</span> ' : ''}${esc(m.text)}${m.ann ? `<div class="w">✓ Read by ${(m.read || 0) + (S2.read[m.id] ? 1 : 0)} of ${ch[2]}</div>` : ''}</div>`).join('') || '<div class="hint">No messages yet.</div>';
+  const L = $('#msg-list'); L.scrollTop = L.scrollHeight;
+}
+document.addEventListener('click', e => { const c = e.target.closest('[data-ch]'); if (c && c.closest('#v-msgs')) { MSG_CH = c.dataset.ch; msgsView(); } });
+$('#msg-send').addEventListener('click', () => { const t = $('#msg-text').value.trim(); if (!t) return;
+  S2.msgs.push({ id: 'm' + Date.now(), ch: MSG_CH, who: 'Danny (Office)', text: t, at: Date.now(), ann: $('#msg-ann').checked, read: 0 });
+  $('#msg-text').value = ''; $('#msg-ann').checked = false; save2(); msgsView(); });
+
+/* staff & SIA */
+function staffList() {
+  $('#sf-body').innerHTML = STAFF.map(st => { const lv = st.sia === null ? '' : st.sia < 0 ? 'bad' : st.sia <= 60 ? 'warn' : 'ok';
+    return `<tr><td><b>${st.n}</b></td><td>${st.role}</td><td>${st.sia === null ? '<span class="hint">Not needed</span>' : `<span class="tag ${lv}">${st.sia < 0 ? 'EXPIRED' : 'Expires ' + nice(addDays(today, st.sia))}</span>`}</td><td class="num">${st.mob}</td><td class="r num">${h1(weekHours(st.n, 0))}</td><td><span class="tag ok">App set up</span></td></tr>`; }).join('');
+  const sia = STAFF.filter(s => s.sia !== null && s.sia <= 60).sort((a, b) => a.sia - b.sia);
+  $('#sia').innerHTML = sia.map(s => `<li><span class="stripe ${s.sia < 0 ? 'bad' : 'warn'}"></span><div><div class="t">${s.n} · ${s.role}</div><div class="s">${s.sia < 0 ? 'Expired ' + nice(addDays(today, s.sia)) + '. Cannot be booked on SIA sites until renewed.' : 'Expires ' + nice(addDays(today, s.sia)) + ' · ' + s.sia + ' days left'}</div></div><button class="btn small" data-remind="${s.n}">Remind</button></li>`).join('');
+}
+document.addEventListener('click', e => { const r = e.target.closest('[data-remind]'); if (!r) return; S2.msgs.push({ id: 'm' + Date.now(), ch: 'dm-' + r.dataset.remind, who: 'Danny (Office)', text: 'Reminder: your SIA licence needs renewing. Please send proof once done.', at: Date.now() }); save2(); toast('Reminder sent to ' + r.dataset.remind); });
+
+function badges() {
+  const p = S2.reqs.filter(r => r.status === 'pending').length, b = $('#b-req'); b.hidden = !p; b.textContent = p;
+  const now = Date.now(), l = running().filter(s => sStart(s) <= now - 10 * 6e4 && !openTime(s.id)).length, c = $('#b-late'); c.hidden = !l; c.textContent = l;
+}
+function refresh2() { rota(); onsite(); timesheets(); msgsView(); staffList(); }
+setInterval(() => { if (document.querySelector('#v-onsite.on')) onsite(); badges(); }, 30000);
+
+/* ---------- login ---------- */
+function login(who) {
+  $('#login').classList.add('off');
+  const staff = who === 'staff';
+  $('.app').style.display = staff ? 'none' : '';
+  $('#staff').classList.toggle('on', staff);
+  if (staff) staffNav('today'); else { unseen = unseen; feed(); }
+}
+document.querySelectorAll('[data-login]').forEach(b => b.addEventListener('click', () => login(b.dataset.login)));
+$('#switch').addEventListener('click', () => $('#login').classList.remove('off'));
+document.querySelector('.nav[data-view="updates"]').addEventListener('click', () => { unseen = 0; feed(); });
+
+board(); fillSites(); repForm(); invRows(); find(); feed(); refresh2(); $('#v-times h2').textContent = 'Week commencing ' + nice(WK0);
+})();
+</script>
+</body>
+</html>

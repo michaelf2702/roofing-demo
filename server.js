@@ -28,6 +28,7 @@ const app = express();
 /* Landlord App demo: one public page, made-up data. landlord.zelosluxai.com shows it at /, and /landlord works on any host. */
 app.use((req, res, next) => {
   const ll = /^landlord\./i.test(req.hostname || "");
+  if (req.path === "/castlegate") { res.setHeader("Cache-Control", "no-cache"); return res.sendFile(path.join(__dirname, "castlegate.html")); }
   if (req.path === "/landlord" || (ll && req.method === "GET" && (req.path === "/" || req.path === "/index.html"))) {
     res.setHeader("Cache-Control", "no-cache");
     return res.sendFile(path.join(__dirname, "landlord.html"));
