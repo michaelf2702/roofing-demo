@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HGV Driver Group – new app demo</title>
+<style>
+:root{--navy:#14243b;--navy2:#22395a;--amber:#f2a516;--bg:#eef1f5;--ink:#17202c;--muted:#66707e;--line:#dde3ea;--ok:#1f8a54;--warn:#c77700;--bad:#c23b32}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:18px 12px;display:flex;flex-direction:column;align-items:center}
+.top{text-align:center;max-width:900px}
+.top h1{margin:0;font-size:22px;color:var(--navy)}
+.top p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.switch{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.switch button{border:1px solid var(--navy);background:#fff;color:var(--navy);padding:8px 16px;border-radius:20px;font-weight:700;cursor:pointer}
+.switch button.on{background:var(--navy);color:#fff}
+/* phone */
+.phone{width:380px;max-width:100%;height:770px;border:10px solid #0b0b0b;border-radius:34px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.ph{background:var(--navy);color:#fff;padding:16px 16px 14px}
+.ph .hi{font-size:13px;opacity:.75}.ph .nm{font-size:19px;font-weight:800}
+.ph .co{font-size:12px;margin-top:3px;color:var(--amber);font-weight:600}
+.pb{flex:1;overflow-y:auto;padding:12px}
+.nav{display:flex;background:#fff;border-top:1px solid var(--line)}
+.nav button{flex:1;border:0;background:none;padding:9px 0 11px;font-size:10.5px;color:var(--muted);cursor:pointer}
+.nav button b{display:block;font-size:18px}
+.nav button.on{color:var(--navy);font-weight:800}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.big{font-size:26px;font-weight:800;color:var(--navy)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.t{font-weight:700;font-size:14px}.s{font-size:12px;color:var(--muted)}
+h3{margin:14px 0 6px;font-size:15px;color:var(--navy)}
+.btn{display:block;width:100%;border:0;background:var(--navy);color:#fff;padding:11px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;margin-top:8px}
+.btn.am{background:var(--amber);color:#1b1b1b}.btn.alt{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.sm{border:0;background:var(--navy);color:#fff;padding:6px 10px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer}
+.sm.ok{background:var(--ok)}.sm.alt{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+label{display:block;font-size:12px;color:var(--muted);margin:9px 0 3px}
+input,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
+.pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.g{background:#dcf2e5;color:#18683f}.a{background:#fdecc8;color:#8a5600}.r{background:#f8d9d6;color:#9a2a22}.b{background:#dde8f7;color:#1f4b85}
+.toast{position:absolute;left:50%;top:110px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:9px 15px;border-radius:10px;font-size:13px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;z-index:5}
+.toast.show{opacity:1}
+.receipt{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);cursor:pointer;background:#fafbfc}
+.scan{background:#f4f8f5;border:1px solid #cfe6d7;border-radius:10px;padding:10px;font-size:13px;margin-top:8px}
+/* web views */
+.web{width:1000px;max-width:100%;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.12);overflow:hidden}
+.wh{background:var(--navy);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+.wh b{font-size:16px}.wh span{font-size:12px;opacity:.8}
+.wb{padding:18px 20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--bg);border-radius:10px;padding:12px}
+.kpi .v{font-size:22px;font-weight:800;color:var(--navy)}.kpi .l{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11.5px;color:var(--muted);font-weight:700}
+.cols{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-top:16px}
+.flow{display:flex;gap:6px;margin-top:6px}
+.flow div{flex:1;background:var(--bg);border-radius:8px;padding:8px;text-align:center}
+.flow b{display:block;font-size:20px;color:var(--navy)}.flow span{font-size:11px;color:var(--muted)}
+.hmrc{border:1px dashed var(--amber);background:#fff8e8;border-radius:10px;padding:12px;margin-top:14px;font-size:13px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}}
+.demo{font-size:11px;color:var(--muted);text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>HGV Driver Group – new app demo</h1>
+  <p>One system for drivers, hirers and the office. All names and figures are example data.</p>
+  <div class="switch"><button data-v="driver" class="on">Driver app</button><button data-v="hirer">Hirer portal</button><button data-v="office">Office dashboard</button></div>
+</div>
+
+<!-- DRIVER -->
+<div class="phone" id="v-driver">
+  <div class="ph"><div class="hi">Good morning</div><div class="nm">Dave Example</div><div class="co">D. Example Haulage Ltd · Class 1</div></div>
+  <div class="pb" id="pb"></div>
+  <div class="nav" id="nav">
+    <button data-t="home" class="on"><b>🏠</b>Home</button>
+    <button data-t="jobs"><b>🚛</b>Jobs</button>
+    <button data-t="time"><b>⏱</b>Timesheet</button>
+    <button data-t="exp"><b>🧾</b>Expenses</button>
+    <button data-t="money"><b>£</b>Money</button>
+    <button data-t="chat"><b>💬</b>Chat</button>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- HIRER -->
+<div class="web" id="v-hirer" hidden>
+  <div class="wh"><b>Hirer portal · Example Logistics Ltd</b><span>Bolton depot</span></div>
+  <div class="wb">
+    <div class="kpis">
+      <div class="kpi"><div class="v">14</div><div class="l">Drivers booked this week</div></div>
+      <div class="kpi"><div class="v" id="hPend">3</div><div class="l">Timesheets to approve</div></div>
+      <div class="kpi"><div class="v">2</div><div class="l">Shifts still unfilled</div></div>
+      <div class="kpi"><div class="v">£11,420</div><div class="l">Invoiced this month</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <h3>Timesheets waiting for approval</h3>
+        <table><tr><th>Driver</th><th>Shift</th><th>Hours</th><th></th></tr><tbody id="hts"></tbody></table>
+        <h3 style="margin-top:20px">Driver documents</h3>
+        <table><tr><th>Driver</th><th>Licence</th><th>CPC</th><th>Tacho card</th></tr>
+          <tr><td>Dave Example</td><td><span class="pill g">Valid</span></td><td><span class="pill g">Valid</span></td><td><span class="pill a">Expires 14 Jan</span></td></tr>
+          <tr><td>Sam Sample</td><td><span class="pill g">Valid</span></td><td><span class="pill r">Expired</span></td><td><span class="pill g">Valid</span></td></tr>
+          <tr><td>Lee Demo</td><td><span class="pill g">Valid</span></td><td><span class="pill g">Valid</span></td><td><span class="pill g">Valid</span></td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>Post a shift</h3>
+        <label>Date and start</label><input value="Thu 10 Dec · 05:00">
+        <label>Vehicle</label><select><option>Class 1 artic</option><option>Class 2 rigid</option><option>7.5t</option></select>
+        <label>Route</label><input value="Bolton → Daventry (trunk)">
+        <label>Rate</label><input value="£22.50 / hour">
+        <button class="btn am" id="post">Send to available drivers</button>
+        <div class="s" style="margin-top:8px">Only drivers with valid licence, CPC and tacho card are offered the shift.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OFFICE -->
+<div class="web" id="v-office" hidden>
+  <div class="wh"><b>Office dashboard · HGV Driver Group</b><span>Owner view</span></div>
+  <div class="wb">
+    <div class="kpis">
+      <div class="kpi"><div class="v">400</div><div class="l">Active driver companies</div></div>
+      <div class="kpi"><div class="v">1,126</div><div class="l">Timesheets this month</div></div>
+      <div class="kpi"><div class="v">£612k</div><div class="l">Invoiced to hirers this month</div></div>
+      <div class="kpi"><div class="v">23</div><div class="l">Clients needing action</div></div>
+    </div>
+    <h3>This week's money flow</h3>
+    <div class="flow">
+      <div><b>286</b><span>Timesheets submitted</span></div>
+      <div><b>241</b><span>Approved by hirers</span></div>
+      <div><b>238</b><span>Invoices sent</span></div>
+      <div><b>201</b><span>Paid by hirers</span></div>
+      <div><b>201</b><span>Remittances to drivers</span></div>
+    </div>
+    <div class="cols">
+      <div>
+        <h3>Clients needing action</h3>
+        <table><tr><th>Driver company</th><th>Issue</th><th>Accountant</th><th></th></tr><tbody id="act"></tbody></table>
+      </div>
+      <div>
+        <h3>Accountant workload</h3>
+        <table><tr><th>Accountant</th><th>Clients</th><th>Overdue</th></tr>
+          <tr><td>Accountant A</td><td>92</td><td><span class="pill g">0</span></td></tr>
+          <tr><td>Accountant B</td><td>88</td><td><span class="pill a">3</span></td></tr>
+          <tr><td>Accountant C</td><td>110</td><td><span class="pill r">7</span></td></tr>
+          <tr><td>Accountant D</td><td>110</td><td><span class="pill g">1</span></td></tr>
+        </table>
+        <h3 style="margin-top:18px">Deadlines – next 60 days</h3>
+        <table>
+          <tr><td>Self assessment returns</td><td>31 Jan</td><td><span class="pill a">64 left</span></td></tr>
+          <tr><td>VAT returns (quarter end)</td><td>7 Feb</td><td><span class="pill b">38 left</span></td></tr>
+          <tr><td>Confirmation statements</td><td>Various</td><td><span class="pill g">12 left</span></td></tr>
+        </table>
+        <div class="hmrc"><b>Phase 2 – HMRC filing:</b> submit VAT and self assessment straight from this screen (Making Tax Digital). Shown here as a preview.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="demo">Demo by Zeloslux · example data only</div>
+
+<script>
+const $=id=>document.getElementById(id),pb=$("pb");
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1600)}
+let accepted=false,submitted=false,receipts=[["Fuel – Daventry services","£68.40"],["Parking – overnight","£25.00"]],nights=3;
+const JOBS=[["Thu 10 Dec · 05:00","Bolton → Daventry trunk","Example Logistics Ltd","Class 1 · £22.50/hr"],["Fri 11 Dec · 22:00","Trafford Park nights","Sample Foods Ltd","Class 1 · £24.00/hr"],["Sat 12 Dec · 06:00","Multi-drop, Wigan area","Demo Retail Ltd","Class 2 · £19.50/hr"]];
+const T={
+home(){pb.innerHTML=`<div class="card"><div class="k">Earned this week</div><div class="big">£1,048.50</div><div class="s">46.6 hours · 4 shifts · paid Friday</div></div>
+<div class="card"><div class="k">Next shift</div><div class="t">${accepted?"Thu 10 Dec · 05:00 · Bolton → Daventry":"Wed 9 Dec · 06:00 · Trafford Park"}</div><div class="s">${accepted?"Example Logistics Ltd":"Sample Foods Ltd"}</div></div>
+<div class="card"><div class="row"><div><div class="t">Things to do</div><div class="s">Keep your company up to date</div></div></div>
+<div class="row" style="margin-top:8px"><span class="s">Submit Tuesday's timesheet</span><span class="pill ${submitted?"g":"a"}">${submitted?"Done":"To do"}</span></div>
+<div class="row" style="margin-top:6px"><span class="s">Tacho card expires 14 Jan</span><span class="pill a">Renew</span></div>
+<div class="row" style="margin-top:6px"><span class="s">Approve your VAT return</span><span class="pill b">Ready</span></div></div>
+<div class="card"><div class="k">Message from your accountant</div><div class="s" style="margin-top:4px">Hi Dave, your VAT return is ready to check. Tap Money to approve it.</div></div>
+<div class="card"><div class="k">News from the office</div><div class="t" style="margin-top:4px">Christmas cut-off: timesheets by Mon 21 Dec</div><div class="s">So everyone is paid before the break.</div></div>
+<h3>Latest activity</h3><div class="card"><table><tr><th>Type</th><th>Date</th><th>Amount</th></tr><tr><td>Remittance</td><td>4 Dec</td><td>£1,212.00</td></tr><tr><td>Timesheet</td><td>3 Dec</td><td>£247.50</td></tr><tr><td>Expense</td><td>2 Dec</td><td>£68.40</td></tr></table></div>`},
+jobs(){pb.innerHTML=`<h3>Shifts near you</h3>`+JOBS.map((j,i)=>`<div class="card"><div class="k">${j[0]}</div><div class="t">${j[1]}</div><div class="s">${j[2]} · ${j[3]}</div>${i===0&&accepted?`<span class="pill g" style="display:inline-block;margin-top:8px">Accepted ✓</span>`:`<button class="btn" data-j="${i}">Accept shift</button>`}</div>`).join("");
+pb.insertAdjacentHTML("beforeend",`<div class="card"><div class="k">Job details · Bolton → Daventry</div><div style="height:110px;border-radius:10px;margin:8px 0;background:linear-gradient(135deg,#dfe7ef,#eef3f7);position:relative;overflow:hidden"><svg viewBox="0 0 300 110" style="position:absolute;inset:0;width:100%;height:100%"><path d="M30 20 C 90 40, 120 60, 160 70 S 240 90, 270 95" stroke="#f2a516" stroke-width="4" fill="none" stroke-dasharray="6 5"/><circle cx="30" cy="20" r="7" fill="#14243b"/><circle cx="270" cy="95" r="7" fill="#1f8a54"/></svg></div><div class="row"><span class="pill b">172 km</span><span class="pill b">2 hrs 10 mins</span><span class="pill g">≈ 0.15 t CO₂</span></div><div class="s" style="margin-top:8px">Pick-up: Bolton depot · 05:00<br>Drop-off: Daventry DC · one way<br>Hirer contact and site notes shown once accepted.</div></div>`);
+pb.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{if(b.dataset.j==="0")accepted=true;b.outerHTML=`<span class="pill g" style="display:inline-block;margin-top:8px">Accepted ✓</span>`;toast("Shift accepted")})},
+time(){pb.innerHTML=submitted?`<h3>Timesheet sent ✓</h3><div class="card"><div class="t">Tue 8 Dec · Sample Foods Ltd</div><div class="s">10.5 hours · £236.25 · waiting for hirer approval</div><div class="s" style="margin-top:6px">Once approved, the invoice goes out from your company automatically.</div></div><button class="btn alt" id="again">Log another shift</button>`:
+`<h3>Log a shift</h3><div class="card"><label>Date</label><select><option>Tue 8 Dec</option><option>Mon 7 Dec</option></select>
+<label>Hirer</label><select><option>Sample Foods Ltd</option><option>Example Logistics Ltd</option></select>
+<div class="row"><div style="flex:1"><label>Start</label><input value="06:00"></div><div style="flex:1"><label>Finish</label><input value="17:00"></div></div>
+<label>Breaks (mins)</label><input value="30"><label>Vehicle reg</label><input value="EX21 MPL">
+<div class="row" style="margin-top:10px"><span class="s">10.5 hours × £22.50</span><b>£236.25</b></div>
+<button class="btn am" id="sub">Submit timesheet</button></div>`;
+if($("sub"))$("sub").onclick=()=>{submitted=true;toast("Timesheet sent to hirer");T.time()};if($("again"))$("again").onclick=()=>{submitted=false;T.time()}},
+exp(){pb.innerHTML=`<h3>Expenses</h3><div class="receipt" id="snap">📷<br><b>Snap a receipt</b><br><span class="s">We read it for you</span></div><div id="scan"></div>
+<div class="card"><div class="row"><div><div class="t">Nights out this month</div><div class="s">Logged for your accountant</div></div><div class="big" id="nn">${nights}</div></div><button class="btn alt" id="night">+ Log a night out</button></div>
+<h3>This month</h3>`+receipts.map(r=>`<div class="card row"><span class="t" style="font-weight:600">${r[0]}</span><b>${r[1]}</b></div>`).join("");
+$("snap").onclick=()=>{$("scan").innerHTML=`<div class="scan">✓ Read from receipt: <b>Diesel – Lymm services · £72.10</b> · 8 Dec<br><span class="s">Category: fuel · VAT £12.02</span><button class="btn" id="save">Save expense</button></div>`;$("save").onclick=()=>{receipts.unshift(["Diesel – Lymm services","£72.10"]);toast("Expense saved");T.exp()}};
+$("night").onclick=()=>{nights++;toast("Night out logged");T.exp()}},
+chat(){pb.innerHTML=`<h3>Messages</h3>`+[["Your accountant","VAT return ready to check","2m"],["Agency desk","Shift Thu 10 Dec confirmed","1h"],["Office","Christmas cut-off reminder","1d"],["Help & support","Ask us anything","" ]].map(c=>`<div class="card row" data-c><div><div class="t">${c[0]}</div><div class="s">${c[1]}</div></div><span class="s">${c[2]}</span></div>`).join("")+`<div class="card"><div class="k">Your accountant</div><div class="s" style="margin:6px 0">Hi Dave, your VAT return is ready. Any questions, just ask.</div><input id="msg" placeholder="Type a message"><button class="btn" id="send">Send</button></div>`;
+$("send").onclick=()=>{const v=$("msg").value||"Thanks, will check tonight";$("msg").insertAdjacentHTML("beforebegin",`<div class="s" style="text-align:right;margin:6px 0;color:var(--navy)"><b>You:</b> ${v.replace(/</g,"&lt;")}</div>`);$("msg").value="";toast("Message sent")}},
+money(){pb.innerHTML=`<div class="card"><div class="k">Remittance · Fri 4 Dec</div><div class="big">£1,212.00</div><div class="s">From Example Logistics Ltd · 5 invoices paid</div></div>
+<div class="card"><div class="k">Your company this year</div><div class="row" style="margin-top:6px"><span class="s">Income</span><b>£38,420</b></div><div class="row"><span class="s">Expenses</span><b>£4,960</b></div><div class="row"><span class="s">Estimated tax to put aside</span><b style="color:var(--warn)">£6,110</b></div></div>
+<div class="card"><div class="row"><div><div class="t">VAT return · Oct–Dec</div><div class="s">Prepared by your accountant</div></div><span class="pill b" id="vs">Ready</span></div><button class="btn am" id="vat">Check and approve</button></div>
+<h3>Remittances</h3>${["4 Dec","27 Nov","20 Nov"].map((d,i)=>`<div class="card row"><span class="t" style="font-weight:600">📄 Remittance ${d}</span><span class="s">${["£1,212.00","£986.50","£1,104.25"][i]}</span></div>`).join("")}
+<div class="card row"><span class="s">Accountancy fee (this month)</span><b>£80.00</b></div>
+<button class="btn alt" id="rep">Download income report (PDF)</button>`;
+$("vat").onclick=()=>{$("vs").className="pill g";$("vs").textContent="Approved";$("vat").remove();toast("Approved – your accountant will file it")};$("rep").onclick=()=>toast("Report downloaded")}
+};
+function tab(t){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));T[t]()}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+// hirer
+let TS=[["Dave Example","Tue 8 Dec · 06:00–17:00","10.5"],["Sam Sample","Tue 8 Dec · 22:00–08:00","9.5"],["Lee Demo","Mon 7 Dec · 05:00–15:30","10.0"]];
+function hts(){$("hts").innerHTML=TS.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]?`<span class="pill g">Approved</span>`:`<button class="sm ok" data-a="${i}">Approve</button>`}</td></tr>`).join("");$("hPend").textContent=TS.filter(r=>!r[3]).length;
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{TS[b.dataset.a][3]=1;hts()})}
+hts();$("post").onclick=()=>{$("post").textContent="✓ Sent to 9 matching drivers";$("post").style.background="#1f8a54";$("post").style.color="#fff"};
+// office
+const ACT=[["S. Sample Transport Ltd","CPC expired – can't be offered work","A"],["L. Demo Haulage Ltd","3 receipts missing for VAT","B"],["K. Test Logistics Ltd","Confirmation statement due 18 Dec","C"],["P. Example Freight Ltd","Hirer payment 14 days late","C"],["R. Sample HGV Ltd","Self assessment info not sent","D"]];
+$("act").innerHTML=ACT.map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td><button class="sm alt" onclick="this.textContent='✓ Chased';this.disabled=true">Chase</button></td></tr>`).join("");
+// views
+document.querySelectorAll(".switch button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".switch button").forEach(x=>x.classList.toggle("on",x===b));["driver","hirer","office"].forEach(v=>$("v-"+v).hidden=v!==b.dataset.v)});
+tab("home");
+</script>
+</body>
+</html>

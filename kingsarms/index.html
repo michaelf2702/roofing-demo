@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f3a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kings Arms">
+<link rel="manifest" href="/kingsarms/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/kingsarms/apple-touch-icon.png">
+<link rel="icon" href="/kingsarms/icon-192.png">
+<title>Kings Arms Cartmel – app demo</title>
+<style>
+:root{--green:#1f3a2e;--green2:#2c5242;--cream:#f6f0e3;--brass:#b8893a;--ink:#1d1d1b;--muted:#6b6558;--line:#e2d9c6;--ok:#2f7d4f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#d9d3c4;color:var(--ink);display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:20px 12px}
+.top{max-width:760px;text-align:center;margin-bottom:14px}
+.top h1{font-family:Georgia,serif;margin:0 0 4px;font-size:22px;color:var(--green)}
+.top p{margin:0;color:var(--muted);font-size:13px}
+.switch{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.switch button{border:1px solid var(--green);background:#fff;color:var(--green);padding:7px 14px;border-radius:20px;font-weight:600;cursor:pointer}
+.switch button.on{background:var(--green);color:#fff}
+.phone{width:380px;max-width:100%;height:760px;background:var(--cream);border-radius:34px;border:10px solid #111;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25);position:relative}
+.hdr{background:var(--green);color:var(--cream);padding:18px 18px 14px}
+.hdr .nm{font-family:Georgia,serif;font-size:22px;letter-spacing:.5px}
+.hdr .sub{font-size:12px;opacity:.8;margin-top:2px}
+.hdr .tbl{display:inline-block;margin-top:10px;background:var(--brass);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px}
+.body{flex:1;overflow-y:auto;padding:14px}
+.nav{display:flex;border-top:1px solid var(--line);background:#fff}
+.nav button{flex:1;border:0;background:none;padding:10px 0 12px;font-size:11px;color:var(--muted);cursor:pointer}
+.nav button b{display:block;font-size:18px;margin-bottom:2px}
+.nav button.on{color:var(--green);font-weight:700}
+h3{font-family:Georgia,serif;color:var(--green);margin:14px 0 8px;font-size:17px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.cats button{flex:none;border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 12px;font-size:13px;cursor:pointer}
+.cats button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item .t{font-weight:600;font-size:14px}
+.item .d{font-size:12px;color:var(--muted);margin-top:2px}
+.item .tags span{font-size:10px;background:#efe7d4;color:#6b5420;border-radius:6px;padding:1px 6px;margin-right:4px}
+.add{flex:none;border:0;background:var(--green);color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer}
+.price{font-size:13px;font-weight:700;color:var(--green);margin-top:4px}
+.cartbar{position:absolute;left:24px;right:24px;bottom:78px;background:var(--brass);color:#fff;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.card .when{font-size:12px;color:var(--brass);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.card .t{font-weight:700;margin:3px 0}
+.btn{display:block;width:100%;border:0;background:var(--green);color:#fff;padding:12px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px}
+.btn.alt{background:#fff;color:var(--green);border:1px solid var(--green)}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+select,input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.stamps div{aspect-ratio:1;border-radius:50%;border:2px dashed var(--brass);display:flex;align-items:center;justify-content:center;font-size:18px}
+.stamps div.f{background:var(--brass);border-style:solid;color:#fff}
+.note{font-size:11px;color:var(--muted);text-align:center;margin:14px 0 4px}
+.toast{position:absolute;left:50%;top:120px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+/* owner */
+.owner{width:760px;max-width:100%;background:#fff;border-radius:14px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--cream);border-radius:10px;padding:12px}
+.kpi .v{font-size:22px;font-weight:800;color:var(--green)}
+.kpi .l{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
+.p-new{background:#fde8c8;color:#8a5a00}.p-prep{background:#dbe9f7;color:#1d4f80}.p-done{background:#d8efe0;color:#226b3f}
+.bars{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:8px}
+.bars div{flex:1;background:var(--green2);border-radius:4px 4px 0 0;position:relative}
+.bars span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}}
+.demo{font-size:11px;color:var(--muted);margin-top:14px;text-align:center}
+
+.ownbtn{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));background:rgba(255,255,255,.14);color:var(--cream);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer}
+.hdr{position:relative}
+.back{display:none;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:16px;padding:6px 12px;font-weight:700;margin-bottom:10px;cursor:pointer}
+@media (max-width:520px){
+ body{padding:0;background:var(--cream)}
+ .top{display:none}
+ .phone{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}
+ .hdr{padding-top:calc(18px + env(safe-area-inset-top))}
+ .nav{padding-bottom:env(safe-area-inset-bottom)}
+ .cartbar{bottom:calc(78px + env(safe-area-inset-bottom))}
+ .owner{border-radius:0;box-shadow:none;min-height:100vh;padding-top:calc(20px + env(safe-area-inset-top))}
+ .back{display:inline-block}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>The Kings Arms, Cartmel – app demo</h1>
+  <p>A preview of what a Kings Arms app could look like. The menu, prices and figures are examples only.</p>
+  <div class="switch"><button id="vGuest" class="on">Guest app</button><button id="vOwner">Owner view</button></div>
+</div>
+
+<div class="phone" id="phone">
+  <div class="hdr">
+    <div class="nm">The Kings Arms</div>
+    <div class="sub">The Square, Cartmel · Freehouse</div>
+    <div class="tbl" id="tblTag">Table 7 · scanned</div>
+    <button class="ownbtn" id="ownBtn">Owner view</button>
+  </div>
+  <div class="body" id="body"></div>
+  <div class="cartbar" id="cartbar" hidden></div>
+  <div class="nav" id="nav">
+    <button data-t="order" class="on"><b>🍽</b>Order</button>
+    <button data-t="events"><b>🎸</b>What's on</button>
+    <button data-t="book"><b>📅</b>Book</button>
+    <button data-t="loyalty"><b>⭐</b>Rewards</button>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<div class="owner" id="owner" hidden>
+  <button class="back" id="backBtn">← Guest app</button>
+  <h3 style="margin-top:0">Tonight at a glance</h3>
+  <div class="kpis">
+    <div class="kpi"><div class="v">£1,284</div><div class="l">App orders today</div></div>
+    <div class="kpi"><div class="v">46</div><div class="l">Covers booked tonight</div></div>
+    <div class="kpi"><div class="v">7 min</div><div class="l">Avg time to table</div></div>
+    <div class="kpi"><div class="v">212</div><div class="l">Rewards members</div></div>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>Live orders</h3>
+      <table><tr><th>Table</th><th>Order</th><th>Status</th></tr><tbody id="live"></tbody></table>
+    </div>
+    <div>
+      <h3>Takings this week</h3>
+      <div class="bars" id="bars"></div>
+      <h3 style="margin-top:30px">Best sellers</h3>
+      <table><tr><th>Item</th><th>Sold</th></tr>
+        <tr><td>Wainwright Amber (pint)</td><td>184</td></tr>
+        <tr><td>Slow-cooked lamb</td><td>61</td></tr>
+        <tr><td>Fish &amp; chips</td><td>57</td></tr></table>
+    </div>
+  </div>
+  <div class="demo">Example figures for the demo only.</div>
+</div>
+
+<script>
+const MENU={
+ "Ales":[["Wainwright Amber","Session bitter · 4%",4.9,["Handpump"]],["Wainwright Golden","Golden ale · 4.1%",4.9,["Handpump"]],["Unsworth's Yard guest","From the brewery across the yard",5.2,["Local"]],["Guest cask","Ask what's on today",5.2,["Changing"]]],
+ "Mains":[["Slow-cooked lamb","Local lamb, mash, greens, gravy",22.5,["GF"]],["Fish & chips","Beer-battered haddock, peas, tartare",17.5,[]],["Mushroom gnocchi","Wild mushrooms, parmesan, herbs",16.0,["V"]],["Cumberland sausage","Mash, onion gravy",15.5,[]]],
+ "Pudding":[["Sticky toffee pudding","Toffee sauce, vanilla ice cream",8.0,["V"]],["Cheese board","Local cheeses, chutney, crackers",11.0,["V"]]],
+ "Soft":[["Coke / Diet Coke","",3.2,[]],["Fentimans lemonade","",3.6,["VG"]]]
+};
+const EVENTS=[["Fri 11 Dec · 9pm","Live music: acoustic night","Local acts by the fire. Free entry."],["Sat 12 Dec · 9pm","Live music: band night","Full band in the bar. Booking advised for food."],["Thu 17 Dec · 8pm","Christmas pub quiz","Teams of up to 6. £2 a head, winners take the pot."],["Thu 31 Dec · 8pm","New Year's Eve","Live music till late. Tickets in the app."]];
+let cat="Ales",cart=[],stamps=6;
+const $=id=>document.getElementById(id), body=$("body");
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1600)}
+function cartBar(){const b=$("cartbar");if(!cart.length){b.hidden=true;return}const tot=cart.reduce((s,i)=>s+i[1],0);b.hidden=false;b.innerHTML=`<span>View order · ${cart.length} item${cart.length>1?"s":""}</span><span>£${tot.toFixed(2)}</span>`}
+function order(){
+ body.innerHTML=`<div class="cats">${Object.keys(MENU).map(c=>`<button class="${c===cat?"on":""}" data-c="${c}">${c}</button>`).join("")}</div>`+
+ MENU[cat].map((m,i)=>`<div class="item"><div><div class="t">${m[0]}</div>${m[1]?`<div class="d">${m[1]}</div>`:""}<div class="tags">${m[3].map(x=>`<span>${x}</span>`).join("")}</div><div class="price">£${m[2].toFixed(2)}</div></div><button class="add" data-i="${i}">+</button></div>`).join("")+
+ `<div class="note">Allergen info on every dish · Example menu for the demo</div><div style="height:60px"></div>`;
+ body.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cat=b.dataset.c;order()});
+ body.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const m=MENU[cat][b.dataset.i];cart.push([m[0],m[2]]);cartBar();toast(m[0]+" added")});
+ cartBar();
+}
+function checkout(){
+ const tot=cart.reduce((s,i)=>s+i[1],0);
+ $("cartbar").hidden=true;
+ body.innerHTML=`<h3>Your order · Table 7</h3>`+cart.map(c=>`<div class="item"><div class="t">${c[0]}</div><div class="price">£${c[1].toFixed(2)}</div></div>`).join("")+
+ `<div class="item"><div class="t">Total</div><div class="price">£${tot.toFixed(2)}</div></div>
+ <button class="btn" id="pay"> Pay £${tot.toFixed(2)}</button><button class="btn alt" id="back">Add more</button>`;
+ $("back").onclick=()=>{setTab("order")};
+ $("pay").onclick=()=>{cart=[];stamps=Math.min(10,stamps+1);body.innerHTML=`<h3>Order sent ✓</h3><div class="card"><div class="t">Your order is with the bar and kitchen</div><div class="d" style="font-size:13px;color:var(--muted)">Drinks in about 3 minutes, food in about 15. We'll bring it to Table 7.</div></div><div class="card"><div class="when">Reward earned</div><div class="t">+1 stamp · ${stamps}/10</div></div><button class="btn alt" id="again">Order something else</button>`;$("again").onclick=()=>setTab("order")};
+}
+function events(){
+ body.innerHTML=`<h3>What's on</h3>`+EVENTS.map(e=>`<div class="card"><div class="when">${e[0]}</div><div class="t">${e[1]}</div><div style="font-size:13px;color:var(--muted)">${e[2]}</div><button class="btn alt" data-r>Remind me</button></div>`).join("")+`<div class="note">Example events for the demo</div>`;
+ body.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{b.textContent="✓ We'll remind you";toast("Reminder set")});
+}
+function book(){
+ body.innerHTML=`<h3>Book a table</h3>
+ <label>Date</label><select><option>Fri 11 Dec</option><option>Sat 12 Dec</option><option>Sun 13 Dec</option></select>
+ <label>Time</label><select><option>12:30</option><option>18:00</option><option>19:00</option><option>20:00</option></select>
+ <label>People</label><select><option>2</option><option>4</option><option>6</option><option>8+</option></select>
+ <label>Dogs coming?</label><select><option>No</option><option>Yes 🐕</option></select>
+ <label>Name</label><input placeholder="Your name">
+ <button class="btn" id="bk">Book table</button><div class="note">Deposits can be taken for big groups and event nights</div>`;
+ $("bk").onclick=()=>{body.innerHTML=`<h3>Booked ✓</h3><div class="card"><div class="t">See you soon</div><div style="font-size:13px;color:var(--muted)">Confirmation sent by text and email. You can change or cancel in the app.</div></div><button class="btn alt" id="bb">Back</button>`;$("bb").onclick=()=>setTab("book")};
+}
+function loyalty(){
+ body.innerHTML=`<h3>Kings Arms Rewards</h3><div class="card"><div class="t">${stamps} of 10 stamps</div><div style="font-size:13px;color:var(--muted)">Every order through the app earns a stamp. 10 stamps = a free pint or pudding.</div>
+ <div class="stamps">${Array.from({length:10},(_,i)=>`<div class="${i<stamps?"f":""}">${i<stamps?"🍺":""}</div>`).join("")}</div></div>
+ <div class="card"><div class="when">Members' offer</div><div class="t">Sunday lunch: free pudding for members</div></div>
+ <div class="note">Example rewards for the demo</div>`;
+}
+function setTab(t){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t!=="order")$("cartbar").hidden=true;({order,events,book,loyalty})[t]()}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+$("cartbar").onclick=checkout;
+// owner
+const LIVE=[["7","2× Wainwright Amber, Slow-cooked lamb","new"],["3","Fish & chips, Coke","prep"],["12","Sticky toffee pudding ×2","prep"],["Bar","Guest cask ×4","done"],["5","Mushroom gnocchi, Fentimans","done"]];
+$("live").innerHTML=LIVE.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td><span class="pill p-${l[2]}">${{new:"New",prep:"Preparing",done:"Served"}[l[2]]}</span></td></tr>`).join("");
+$("bars").innerHTML=[["Tue",38],["Wed",45],["Thu",52],["Fri",88],["Sat",100],["Sun",74]].map(d=>`<div style="height:${d[1]}%"><span>${d[0]}</span></div>`).join("");
+function view(o){$("phone").hidden=o;$("owner").hidden=!o;$("vGuest").classList.toggle("on",!o);$("vOwner").classList.toggle("on",o)}
+$("vGuest").onclick=()=>view(false);$("ownBtn").onclick=()=>view(true);$("backBtn").onclick=()=>view(false);$("vOwner").onclick=()=>view(true);
+order();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/kingsarms/sw.js",{scope:"/kingsarms/"}).catch(()=>{});
+</script>
+</body>
+</html>
