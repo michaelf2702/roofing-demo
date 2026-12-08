@@ -88,6 +88,14 @@ th{color:var(--muted);font-weight:600;font-size:12px}
  .owner{border-radius:0;box-shadow:none;min-height:100vh;padding-top:calc(20px + env(safe-area-inset-top))}
  .back{display:inline-block}
 }
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:6}
+.sheet .in{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h4{margin:0 0 2px;font-family:Georgia,serif;color:var(--green);font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 10px;font-size:13px;cursor:pointer}
+.chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
+textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:14px;resize:none}
+.inote{font-size:12px;color:var(--brass);font-style:italic;margin-top:2px}
 </style>
 </head>
 <body>
@@ -159,26 +167,42 @@ function order(){
  MENU[cat].map((m,i)=>`<div class="item"><div><div class="t">${m[0]}</div>${m[1]?`<div class="d">${m[1]}</div>`:""}<div class="tags">${m[3].map(x=>`<span>${x}</span>`).join("")}</div><div class="price">£${m[2].toFixed(2)}</div></div><button class="add" data-i="${i}">+</button></div>`).join("")+
  `<div class="note">Allergen info on every dish · Example menu for the demo</div><div style="height:60px"></div>`;
  body.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cat=b.dataset.c;order()});
- body.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const m=MENU[cat][b.dataset.i];cart.push([m[0],m[2]]);cartBar();toast(m[0]+" added")});
+ body.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>noteSheet(MENU[cat][b.dataset.i]));
  cartBar();
+}
+const QUICK={Ales:["In a jug","Half pint","Top up please"],Soft:["No ice","Ice and lemon","No straw"],Mains:["Peppercorn sauce on the side","Gravy on the side","No peas","Gluten free please","Well done","Allergy: please speak to me"],Pudding:["Custard instead","Cream instead","Two spoons"]};
+function noteSheet(m){
+ const el=document.createElement("div");el.className="sheet";const picked=new Set();
+ el.innerHTML=`<div class="in"><h4>${m[0]}</h4><div style="font-size:13px;color:var(--muted)">£${m[2].toFixed(2)} · Any requests for the bar or kitchen?</div>
+ <div class="chips">${(QUICK[cat]||[]).map(q=>`<button type="button">${q}</button>`).join("")}</div>
+ <textarea id="nt" rows="2" placeholder="Add a note (optional), e.g. no ice"></textarea>
+ <button class="btn" id="ntAdd">Add to order · £${m[2].toFixed(2)}</button><button class="btn alt" id="ntX">Cancel</button></div>`;
+ $("phone").appendChild(el);
+ el.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{b.classList.toggle("on");b.classList.contains("on")?picked.add(b.textContent):picked.delete(b.textContent)});
+ el.onclick=e=>{if(e.target===el)el.remove()};
+ el.querySelector("#ntX").onclick=()=>el.remove();
+ el.querySelector("#ntAdd").onclick=()=>{const note=[...picked,el.querySelector("#nt").value.trim()].filter(Boolean).join(", ");cart.push([m[0],m[2],note]);el.remove();cartBar();toast(m[0]+" added")};
 }
 function checkout(){
  const tot=cart.reduce((s,i)=>s+i[1],0);
  $("cartbar").hidden=true;
- body.innerHTML=`<h3>Your order · Table 7</h3>`+cart.map(c=>`<div class="item"><div class="t">${c[0]}</div><div class="price">£${c[1].toFixed(2)}</div></div>`).join("")+
+ body.innerHTML=`<h3>Your order · Table 7</h3>`+cart.map(c=>`<div class="item"><div><div class="t">${c[0]}</div>${c[2]?`<div class="inote">Note: ${c[2].replace(/</g,"&lt;")}</div>`:""}</div><div class="price">£${c[1].toFixed(2)}</div></div>`).join("")+
  `<div class="item"><div class="t">Total</div><div class="price">£${tot.toFixed(2)}</div></div>
  <button class="btn" id="pay"> Pay £${tot.toFixed(2)}</button><button class="btn alt" id="back">Add more</button>`;
  $("back").onclick=()=>{setTab("order")};
- $("pay").onclick=()=>{cart=[];stamps=Math.min(10,stamps+1);body.innerHTML=`<h3>Order sent ✓</h3><div class="card"><div class="t">Your order is with the bar and kitchen</div><div class="d" style="font-size:13px;color:var(--muted)">Drinks in about 3 minutes, food in about 15. We'll bring it to Table 7.</div></div><div class="card"><div class="when">Reward earned</div><div class="t">+1 stamp · ${stamps}/10</div></div><button class="btn alt" id="again">Order something else</button>`;$("again").onclick=()=>setTab("order")};
+ $("pay").onclick=()=>{LIVE.unshift(["7",cart.map(c=>c[0]+(c[2]?` (${c[2]})`:"")).join(", "),"new"]);paintLive();cart=[];stamps=Math.min(10,stamps+1);body.innerHTML=`<h3>Order sent ✓</h3><div class="card"><div class="t">Your order is with the bar and kitchen</div><div class="d" style="font-size:13px;color:var(--muted)">Drinks in about 3 minutes, food in about 15. We'll bring it to Table 7.</div></div><div class="card"><div class="when">Reward earned</div><div class="t">+1 stamp · ${stamps}/10</div></div><button class="btn alt" id="again">Order something else</button>`;$("again").onclick=()=>setTab("order")};
 }
 function events(){
- body.innerHTML=`<h3>What's on</h3>`+EVENTS.map(e=>`<div class="card"><div class="when">${e[0]}</div><div class="t">${e[1]}</div><div style="font-size:13px;color:var(--muted)">${e[2]}</div><button class="btn alt" data-r>Remind me</button></div>`).join("")+`<div class="note">Example events for the demo</div>`;
- body.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{b.textContent="✓ We'll remind you";toast("Reminder set")});
+ body.innerHTML=`<h3>What's on</h3>`+EVENTS.map(e=>`<div class="card"><div class="when">${e[0]}</div><div class="t">${e[1]}</div><div style="font-size:13px;color:var(--muted)">${e[2]}</div><button class="btn alt" data-r="${e[0].split(" · ")[0]}">Book a table</button></div>`).join("")+`<div class="note">Example events for the demo</div>`;
+ body.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{setTab("book",b.dataset.r)});
 }
-function book(){
+function book(pre){
+ const days=["Fri 11 Dec","Sat 12 Dec","Sun 13 Dec","Mon 14 Dec","Tue 15 Dec","Wed 16 Dec","Thu 17 Dec","Fri 18 Dec","Sat 19 Dec","Thu 31 Dec"];
+ const times=[];for(let h=12;h<=21;h++)for(const mm of ["00","30"])times.push(`${h}:${mm}`);
  body.innerHTML=`<h3>Book a table</h3>
- <label>Date</label><select><option>Fri 11 Dec</option><option>Sat 12 Dec</option><option>Sun 13 Dec</option></select>
- <label>Time</label><select><option>12:30</option><option>18:00</option><option>19:00</option><option>20:00</option></select>
+ ${pre?`<div class="card" style="margin-top:0"><div class="when">For the event</div><div class="t">${EVENTS.find(e=>e[0].startsWith(pre))[1]}</div></div>`:""}
+ <label>Date</label><select>${days.map(d=>`<option ${d===pre?"selected":""}>${d}</option>`).join("")}</select>
+ <label>Time</label><select>${times.map(t=>`<option ${t===(pre?"19:00":"12:30")?"selected":""}>${t}</option>`).join("")}</select>
  <label>People</label><select><option>2</option><option>4</option><option>6</option><option>8+</option></select>
  <label>Dogs coming?</label><select><option>No</option><option>Yes 🐕</option></select>
  <label>Name</label><input placeholder="Your name">
@@ -191,12 +215,13 @@ function loyalty(){
  <div class="card"><div class="when">Members' offer</div><div class="t">Sunday lunch: free pudding for members</div></div>
  <div class="note">Example rewards for the demo</div>`;
 }
-function setTab(t){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t!=="order")$("cartbar").hidden=true;({order,events,book,loyalty})[t]()}
+function setTab(t,arg){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t!=="order")$("cartbar").hidden=true;({order,events,book,loyalty})[t](arg)}
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 $("cartbar").onclick=checkout;
 // owner
-const LIVE=[["7","2× Wainwright Amber, Slow-cooked lamb","new"],["3","Fish & chips, Coke","prep"],["12","Sticky toffee pudding ×2","prep"],["Bar","Guest cask ×4","done"],["5","Mushroom gnocchi, Fentimans","done"]];
-$("live").innerHTML=LIVE.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td><span class="pill p-${l[2]}">${{new:"New",prep:"Preparing",done:"Served"}[l[2]]}</span></td></tr>`).join("");
+const LIVE=[["4","2× Wainwright Amber, Slow-cooked lamb (peppercorn sauce on the side)","new"],["3","Fish & chips, Coke (no ice)","prep"],["12","Sticky toffee pudding ×2","prep"],["Bar","Guest cask ×4","done"],["5","Mushroom gnocchi, Fentimans","done"]];
+function paintLive(){$("live").innerHTML=LIVE.slice(0,6).map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td><span class="pill p-${l[2]}">${{new:"New",prep:"Preparing",done:"Served"}[l[2]]}</span></td></tr>`).join("");}
+paintLive();
 $("bars").innerHTML=[["Tue",38],["Wed",45],["Thu",52],["Fri",88],["Sat",100],["Sun",74]].map(d=>`<div style="height:${d[1]}%"><span>${d[0]}</span></div>`).join("");
 function view(o){$("phone").hidden=o;$("owner").hidden=!o;$("vGuest").classList.toggle("on",!o);$("vOwner").classList.toggle("on",o)}
 $("vGuest").onclick=()=>view(false);$("ownBtn").onclick=()=>view(true);$("backBtn").onclick=()=>view(false);$("vOwner").onclick=()=>view(true);
