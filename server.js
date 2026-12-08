@@ -29,7 +29,6 @@ const app = express();
 app.use((req, res, next) => {
   const ll = /^landlord\./i.test(req.hostname || "");
   if (req.path === "/castlegate") { res.setHeader("Cache-Control", "no-cache"); return res.sendFile(path.join(__dirname, "castlegate.html")); }
-  if (req.path === "/hgv") { res.setHeader("Cache-Control", "no-cache"); return res.sendFile(path.join(__dirname, "hgv.html")); }
   if (req.path === "/landlord" || (ll && req.method === "GET" && (req.path === "/" || req.path === "/index.html"))) {
     res.setHeader("Cache-Control", "no-cache");
     return res.sendFile(path.join(__dirname, "landlord.html"));
@@ -37,6 +36,8 @@ app.use((req, res, next) => {
   if (ll && req.path !== "/health") return res.redirect(302, "/");
   next();
 });
+/* HGV demo: installable on a phone at /hgv/ (/hgv redirects there) */
+app.use("/hgv", express.static(path.join(__dirname, "hgv"), { setHeaders: (r) => r.setHeader("Cache-Control", "no-cache") }));
 /* Kings Arms pub app demo: installable on a phone (Add to Home Screen) at /kingsarms/ */
 app.use("/kingsarms", express.static(path.join(__dirname, "kingsarms"), { setHeaders: (r) => r.setHeader("Cache-Control", "no-cache") }));
 const PORT = process.env.PORT || 3000;

@@ -1,0 +1,2 @@
+{"name":"HGV Driver Group – demo","short_name":"HGV Demo","start_url":"/hgv/","scope":"/hgv/","display":"standalone","orientation":"portrait","background_color":"#eef1f5","theme_color":"#14243b",
+"icons":[{"src":"/hgv/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"/hgv/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
