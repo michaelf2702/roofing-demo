@@ -96,6 +96,14 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
 textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:14px;resize:none}
 .inote{font-size:12px;color:var(--brass);font-style:italic;margin-top:2px}
+.item.out{opacity:.45}.item.out .add{background:#999;cursor:not-allowed}
+.sold{font-size:11px;font-weight:700;color:#a33;text-transform:uppercase;letter-spacing:.4px}
+.qty{display:flex;align-items:center;gap:10px}.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--green);background:#fff;color:var(--green);font-size:17px;cursor:pointer}.qty b{min-width:16px;text-align:center}
+.ticket{border:2px dashed var(--brass);border-radius:14px;padding:14px;text-align:center;background:#fff}
+.qr{width:120px;height:120px;margin:10px auto;background:repeating-conic-gradient(#1d1d1b 0 25%,#fff 0 50%) 0 0/20px 20px;border:6px solid #fff;outline:2px solid #1d1d1b}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.slots button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer}.slots button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px}
+.tg{border:0;border-radius:12px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;background:#d8efe0;color:#226b3f}.tg.off{background:#f6d6d2;color:#9a2a22}
 </style>
 </head>
 <body>
@@ -118,6 +126,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;
     <button data-t="order" class="on"><b>🍽</b>Order</button>
     <button data-t="events"><b>🎸</b>What's on</button>
     <button data-t="book"><b>📅</b>Book</button>
+    <button data-t="takeaway"><b>🍕</b>Takeaway</button>
     <button data-t="loyalty"><b>⭐</b>Rewards</button>
   </div>
   <div class="toast" id="toast"></div>
@@ -147,6 +156,17 @@ textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;
         <tr><td>Fish &amp; chips</td><td>57</td></tr></table>
     </div>
   </div>
+  <div class="cols">
+    <div>
+      <h3>Menu · tap to mark sold out</h3><div id="soldList"></div>
+    </div>
+    <div>
+      <h3>Sunday roast pre-orders · Sun 13 Dec</h3><table id="roastTbl"></table>
+      <h3 style="margin-top:20px">Event tickets</h3><table id="tixTbl"></table>
+      <h3 style="margin-top:20px">Takeaway collections</h3><table id="takeTbl"></table>
+      <h3 style="margin-top:20px">Google reviews this month</h3><div style="font-size:13px" id="revBox">⭐ 4.7 average · <b id="revN">18</b> new reviews from the app</div>
+    </div>
+  </div>
   <div class="demo">Example figures for the demo only.</div>
 </div>
 
@@ -159,15 +179,16 @@ const MENU={
 };
 const EVENTS=[["Fri 11 Dec · 9pm","Live music: acoustic night","Local acts by the fire. Free entry."],["Sat 12 Dec · 9pm","Live music: band night","Full band in the bar. Booking advised for food."],["Thu 17 Dec · 8pm","Christmas pub quiz","Teams of up to 6. £2 a head, winners take the pot."],["Thu 31 Dec · 8pm","New Year's Eve","Live music till late. Tickets in the app."]];
 let cat="Ales",cart=[],stamps=6;
+const TIXN={"Christmas pub quiz":"Christmas pub quiz","New Year's Eve":"New Year's Eve"};
 const $=id=>document.getElementById(id), body=$("body");
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1600)}
 function cartBar(){const b=$("cartbar");if(!cart.length){b.hidden=true;return}const tot=cart.reduce((s,i)=>s+i[1],0);b.hidden=false;b.innerHTML=`<span>View order · ${cart.length} item${cart.length>1?"s":""}</span><span>£${tot.toFixed(2)}</span>`}
 function order(){
  body.innerHTML=`<div class="cats">${Object.keys(MENU).map(c=>`<button class="${c===cat?"on":""}" data-c="${c}">${c}</button>`).join("")}</div>`+
- MENU[cat].map((m,i)=>`<div class="item"><div><div class="t">${m[0]}</div>${m[1]?`<div class="d">${m[1]}</div>`:""}<div class="tags">${m[3].map(x=>`<span>${x}</span>`).join("")}</div><div class="price">£${m[2].toFixed(2)}</div></div><button class="add" data-i="${i}">+</button></div>`).join("")+
+ MENU[cat].map((m,i)=>`<div class="item ${SOLD.has(m[0])?"out":""}"><div><div class="t">${m[0]} ${SOLD.has(m[0])?'<span class="sold">Sold out</span>':""}</div>${m[1]?`<div class="d">${m[1]}</div>`:""}<div class="tags">${m[3].map(x=>`<span>${x}</span>`).join("")}</div><div class="price">£${m[2].toFixed(2)}</div></div><button class="add" data-i="${i}">+</button></div>`).join("")+
  `<div class="note">Allergen info on every dish · Example menu for the demo</div><div style="height:60px"></div>`;
  body.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cat=b.dataset.c;order()});
- body.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>noteSheet(MENU[cat][b.dataset.i]));
+ body.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const m=MENU[cat][b.dataset.i];if(SOLD.has(m[0]))return toast("Sorry, "+m[0]+" has sold out");noteSheet(m)});
  cartBar();
 }
 const QUICK={Ales:["In a jug","Half pint","Top up please"],Soft:["No ice","Ice and lemon","No straw"],Mains:["Peppercorn sauce on the side","Gravy on the side","No peas","Gluten free please","Well done","Allergy: please speak to me"],Pudding:["Custard instead","Cream instead","Two spoons"]};
@@ -190,11 +211,12 @@ function checkout(){
  `<div class="item"><div class="t">Total</div><div class="price">£${tot.toFixed(2)}</div></div>
  <button class="btn" id="pay"> Pay £${tot.toFixed(2)}</button><button class="btn alt" id="back">Add more</button>`;
  $("back").onclick=()=>{setTab("order")};
- $("pay").onclick=()=>{LIVE.unshift(["7",cart.map(c=>c[0]+(c[2]?` (${c[2]})`:"")).join(", "),"new"]);paintLive();cart=[];stamps=Math.min(10,stamps+1);body.innerHTML=`<h3>Order sent ✓</h3><div class="card"><div class="t">Your order is with the bar and kitchen</div><div class="d" style="font-size:13px;color:var(--muted)">Drinks in about 3 minutes, food in about 15. We'll bring it to Table 7.</div></div><div class="card"><div class="when">Reward earned</div><div class="t">+1 stamp · ${stamps}/10</div></div><button class="btn alt" id="again">Order something else</button>`;$("again").onclick=()=>setTab("order")};
+ $("pay").onclick=()=>{LIVE.unshift(["7",cart.map(c=>c[0]+(c[2]?` (${c[2]})`:"")).join(", "),"new"]);paintLive();cart=[];stamps=Math.min(10,stamps+1);body.innerHTML=`<h3>Order sent ✓</h3><div class="card"><div class="t">Your order is with the bar and kitchen</div><div class="d" style="font-size:13px;color:var(--muted)">Drinks in about 3 minutes, food in about 15. We'll bring it to Table 7.</div></div><div class="card"><div class="when">Reward earned</div><div class="t">+1 stamp · ${stamps}/10</div></div>${reviewCard()}<button class="btn alt" id="again">Order something else</button>`;$("again").onclick=()=>setTab("order");wireReview()};
 }
 function events(){
- body.innerHTML=`<h3>What's on</h3>`+EVENTS.map(e=>`<div class="card"><div class="when">${e[0]}</div><div class="t">${e[1]}</div><div style="font-size:13px;color:var(--muted)">${e[2]}</div><button class="btn alt" data-r="${e[0].split(" · ")[0]}">Book a table</button></div>`).join("")+`<div class="note">Example events for the demo</div>`;
+ body.innerHTML=`<h3>What's on</h3>`+EVENTS.map(e=>`<div class="card"><div class="when">${e[0]}</div><div class="t">${e[1]}</div><div style="font-size:13px;color:var(--muted)">${e[2]}</div>${TIXN[e[1]]?`<button class="btn" data-tk="${TIXN[e[1]]}">Buy tickets · £${TIX[TIXN[e[1]]][2]}</button>`:""}<button class="btn alt" data-r="${e[0].split(" · ")[0]}">Book a table</button></div>`).join("")+`<div class="note">Example events for the demo</div>`;
  body.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{setTab("book",b.dataset.r)});
+ body.querySelectorAll("[data-tk]").forEach(b=>b.onclick=()=>tickets(b.dataset.tk));
 }
 function book(pre){
  const days=["Fri 11 Dec","Sat 12 Dec","Sun 13 Dec","Mon 14 Dec","Tue 15 Dec","Wed 16 Dec","Thu 17 Dec","Fri 18 Dec","Sat 19 Dec","Thu 31 Dec"];
@@ -204,10 +226,17 @@ function book(pre){
  <label>Date</label><select>${days.map(d=>`<option ${d===pre?"selected":""}>${d}</option>`).join("")}</select>
  <label>Time</label><select>${times.map(t=>`<option ${t===(pre?"19:00":"12:30")?"selected":""}>${t}</option>`).join("")}</select>
  <label>People</label><select><option>2</option><option>4</option><option>6</option><option>8+</option></select>
+ <div id="roastBox"></div>
  <label>Dogs coming?</label><select><option>No</option><option>Yes 🐕</option></select>
  <label>Name</label><input placeholder="Your name">
  <button class="btn" id="bk">Book table</button><div class="note">Deposits can be taken for big groups and event nights</div>`;
- $("bk").onclick=()=>{body.innerHTML=`<h3>Booked ✓</h3><div class="card"><div class="t">See you soon</div><div style="font-size:13px;color:var(--muted)">Confirmation sent by text and email. You can change or cancel in the app.</div></div><button class="btn alt" id="bb">Back</button>`;$("bb").onclick=()=>setTab("book")};
+ const ro={};const dateSel=body.querySelector("select");
+ const paintRoast=()=>{const box=$("roastBox");if(!dateSel.value.startsWith("Sun")){box.innerHTML="";return}
+  box.innerHTML=`<div class="card"><div class="when">Sunday lunch</div><div class="t">Pre-order your roasts</div><div style="font-size:12px;color:var(--muted);margin-bottom:6px">Saves you waiting, and we'll never run out of yours.</div>${ROAST.map(r=>`<div class="sw" style="padding:8px 0"><div><b>${r[0]}</b><div style="font-size:12px;color:var(--muted)">${r[1]} · £${r[2].toFixed(2)}</div></div>${stepper(r[0].replace(/ /g,"_"),ro[r[0].replace(/ /g,"_")]||0)}</div>`).join("")}</div>`;
+  wireSteppers(box,ro)};
+ dateSel.onchange=paintRoast;paintRoast();
+ $("bk").onclick=()=>{const pre=Object.entries(ro).filter(([,v])=>v>0);pre.forEach(([k,v])=>{const n=k.replace(/_/g," ");ROASTS[n]=(ROASTS[n]||0)+v});if(pre.length)paintOwnerExtras();
+ body.innerHTML=`<h3>Booked ✓</h3><div class="card"><div class="t">See you soon</div><div style="font-size:13px;color:var(--muted)">Confirmation sent by text and email. You can change or cancel in the app.</div>${pre.length?`<div class="inote" style="margin-top:6px">Roasts pre-ordered: ${pre.map(([k,v])=>v+"× "+k.replace(/_/g," ")).join(", ")}</div>`:""}</div><button class="btn alt" id="bb">Back</button>`;$("bb").onclick=()=>setTab("book")};
 }
 function loyalty(){
  body.innerHTML=`<h3>Kings Arms Rewards</h3><div class="card"><div class="t">${stamps} of 10 stamps</div><div style="font-size:13px;color:var(--muted)">Every order through the app earns a stamp. 10 stamps = a free pint or pudding.</div>
@@ -215,13 +244,57 @@ function loyalty(){
  <div class="card"><div class="when">Members' offer</div><div class="t">Sunday lunch: free pudding for members</div></div>
  <div class="note">Example rewards for the demo</div>`;
 }
-function setTab(t,arg){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t!=="order")$("cartbar").hidden=true;({order,events,book,loyalty})[t](arg)}
+function setTab(t,arg){$("tblTag").textContent=t==="takeaway"?"Takeaway · collect from the bar":t==="order"?"Table 7 · scanned":"Welcome back";document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t!=="order")$("cartbar").hidden=true;({order,events,book,loyalty,takeaway})[t](arg)}
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 $("cartbar").onclick=checkout;
+
+// ===== extras: sold out, roast pre-order, reviews, tickets, takeaway =====
+const SOLD=new Set(["Cheese board"]);
+const ROAST=[["Roast beef","Yorkshire pudding, roasties, gravy",17.5],["Roast lamb","Mint sauce, roasties, gravy",18.5],["Roast pork","Crackling, apple sauce",16.5],["Nut roast","Vegetarian, with all the trimmings",15]];
+const ROASTS={"Roast beef":18,"Roast lamb":11,"Roast pork":9,"Nut roast":4};
+const TIX={"New Year's Eve":[64,120,15],"Christmas pub quiz":[9,20,2]};
+const PIZZA=[["Margherita","Tomato, fior di latte, basil",11],["Pepperoni","Tomato, mozzarella, pepperoni",13],["Nduja & hot honey","Spicy nduja, mozzarella, chilli honey",14],["Roast veg & goat's cheese","Peppers, red onion, goat's cheese",13],["BBQ chicken","BBQ base, chicken, red onion, peppers",14]];
+const TAKE=[["18:00","Sarah M.","2× Margherita, Pepperoni"],["18:30","James T.","Nduja & hot honey"]];
+let tCart=[],slot="";
+function paintOwnerExtras(){
+ const items=Object.values(MENU).flat().map(m=>m[0]);
+ $("soldList").innerHTML=items.map(n=>`<div class="sw"><span>${n}</span><button class="tg ${SOLD.has(n)?"off":""}" data-sold="${n}">${SOLD.has(n)?"Sold out":"Available"}</button></div>`).join("");
+ $("soldList").querySelectorAll("[data-sold]").forEach(b=>b.onclick=()=>{const n=b.dataset.sold;SOLD.has(n)?SOLD.delete(n):SOLD.add(n);paintOwnerExtras();toast(SOLD.has(n)?n+" hidden from the menu":n+" back on the menu")});
+ $("roastTbl").innerHTML=`<tr><th>Roast</th><th>Pre-ordered</th></tr>`+Object.entries(ROASTS).map(([k,v])=>`<tr><td>${k}</td><td><b>${v}</b></td></tr>`).join("")+`<tr><td><b>Total</b></td><td><b>${Object.values(ROASTS).reduce((a,b)=>a+b,0)}</b></td></tr>`;
+ $("tixTbl").innerHTML=`<tr><th>Event</th><th>Sold</th><th>Taken</th></tr>`+Object.entries(TIX).map(([k,[n,cap,p]])=>`<tr><td>${k}</td><td>${n} / ${cap}</td><td>£${(n*p).toLocaleString()}</td></tr>`).join("");
+ $("takeTbl").innerHTML=`<tr><th>Collect</th><th>Name</th><th>Order</th></tr>`+TAKE.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td></tr>`).join("");
+}
+function stepper(id,v){return `<div class="qty"><button type="button" data-dn="${id}">−</button><b id="q-${id}">${v}</b><button type="button" data-up="${id}">+</button></div>`}
+function wireSteppers(root,obj,cb){root.querySelectorAll("[data-up],[data-dn]").forEach(b=>b.onclick=()=>{const k=b.dataset.up||b.dataset.dn;obj[k]=Math.max(0,(obj[k]||0)+(b.dataset.up?1:-1));root.querySelector("#q-"+CSS.escape(k)).textContent=obj[k];cb&&cb()})}
+function reviewCard(){return `<div class="card"><div class="when">Enjoyed your visit?</div><div class="t">Leave us a Google review</div><div style="font-size:22px;letter-spacing:4px;color:var(--brass);margin:4px 0">★★★★★</div><button class="btn alt" id="rev">Review us on Google</button></div>`}
+function wireReview(){const r=$("rev");if(r)r.onclick=()=>{r.textContent="✓ Thanks! Opening Google reviews…";const n=$("revN");n.textContent=+n.textContent+1}}
+function tickets(name){
+ const [sold,cap,price]=TIX[name];const q={t:2};
+ body.innerHTML=`<h3>${name}</h3><div class="card"><div class="t">£${price} per ${name.includes("quiz")?"person":"ticket"}</div><div style="font-size:13px;color:var(--muted)">${cap-sold} left · ${name.includes("quiz")?"Teams of up to 6":"Live music till late, fizz at midnight"}</div><div style="margin-top:10px">${stepper("t",2)}</div></div><button class="btn" id="buy">Pay £${2*price}</button><button class="btn alt" id="tb">Back</button>`;
+ wireSteppers(body,q,()=>{$("buy").textContent=`Pay £${q.t*price}`});
+ $("tb").onclick=()=>setTab("events");
+ $("buy").onclick=()=>{if(!q.t)return toast("Choose how many");TIX[name][0]+=q.t;paintOwnerExtras();body.innerHTML=`<h3>You're in ✓</h3><div class="ticket"><div class="when">${name}</div><div class="t">${q.t} ${q.t>1?"tickets":"ticket"}</div><div class="qr"></div><div style="font-size:12px;color:var(--muted)">Show this at the bar. Also sent by email.</div></div><button class="btn alt" id="tb2">Back to What's on</button>`;$("tb2").onclick=()=>setTab("events")};
+}
+function takeaway(){
+ const total=()=>tCart.reduce((s,i)=>s+i[1],0);
+ const slots=["17:30","17:45","18:00","18:15","18:30","18:45","19:00","19:15","19:30"];
+ body.innerHTML=`<h3>Takeaway pizza</h3><div style="font-size:13px;color:var(--muted);margin-top:-4px">Order now, collect from the bar. Example menu for the demo.</div>`+
+ PIZZA.map((m,i)=>`<div class="item"><div><div class="t">${m[0]}</div><div class="d">${m[1]}</div><div class="price">£${m[2].toFixed(2)}</div></div><button class="add" data-pz="${i}">+</button></div>`).join("")+
+ `<div class="card"><div class="t">Collection time</div><div class="slots">${slots.map(t=>`<button type="button" data-sl="${t}" class="${t===slot?"on":""}">${t}</button>`).join("")}</div>
+ <label>Name</label><input id="tn" placeholder="Your name"></div>
+ <button class="btn" id="tpay">${tCart.length?`Pay £${total().toFixed(2)} · ${tCart.length} pizza${tCart.length>1?"s":""}`:"Add a pizza to order"}</button><div style="height:20px"></div>`;
+ body.querySelectorAll("[data-pz]").forEach(b=>b.onclick=()=>{const m=PIZZA[b.dataset.pz];tCart.push([m[0],m[2]]);toast(m[0]+" added");const y=body.scrollTop;takeaway();body.scrollTop=y});
+ body.querySelectorAll("[data-sl]").forEach(b=>b.onclick=()=>{slot=b.dataset.sl;const y=body.scrollTop;takeaway();body.scrollTop=y});
+ $("tpay").onclick=()=>{if(!tCart.length)return toast("Add a pizza first");if(!slot)return toast("Pick a collection time");
+  const nm=$("tn").value.trim()||"Guest";TAKE.push([slot,nm,tCart.map(c=>c[0]).join(", ")]);TAKE.sort((a,b)=>a[0]<b[0]?-1:1);paintOwnerExtras();
+  body.innerHTML=`<h3>Order placed ✓</h3><div class="card"><div class="t">Collect at ${slot} from the bar</div><div style="font-size:13px;color:var(--muted)">${tCart.map(c=>c[0]).join(", ")} · £${total().toFixed(2)} paid. We'll text you when it's ready.</div></div>${reviewCard()}<button class="btn alt" id="ta">Back to takeaway</button>`;
+  tCart=[];slot="";$("ta").onclick=()=>setTab("takeaway");wireReview()};
+}
 // owner
 const LIVE=[["4","2× Wainwright Amber, Slow-cooked lamb (peppercorn sauce on the side)","new"],["3","Fish & chips, Coke (no ice)","prep"],["12","Sticky toffee pudding ×2","prep"],["Bar","Guest cask ×4","done"],["5","Mushroom gnocchi, Fentimans","done"]];
 function paintLive(){$("live").innerHTML=LIVE.slice(0,6).map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td><span class="pill p-${l[2]}">${{new:"New",prep:"Preparing",done:"Served"}[l[2]]}</span></td></tr>`).join("");}
 paintLive();
+paintOwnerExtras();
 $("bars").innerHTML=[["Tue",38],["Wed",45],["Thu",52],["Fri",88],["Sat",100],["Sun",74]].map(d=>`<div style="height:${d[1]}%"><span>${d[0]}</span></div>`).join("");
 function view(o){$("phone").hidden=o;$("owner").hidden=!o;$("vGuest").classList.toggle("on",!o);$("vOwner").classList.toggle("on",o)}
 $("vGuest").onclick=()=>view(false);$("ownBtn").onclick=()=>view(true);$("backBtn").onclick=()=>view(false);$("vOwner").onclick=()=>view(true);
