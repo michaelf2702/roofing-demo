@@ -79,6 +79,12 @@ th{font-size:11.5px;color:var(--muted);font-weight:700}
 .demo{font-size:11px;color:var(--muted);text-align:center;margin-top:14px}
 .nw{display:none;background:#d4a845;color:#1a1406;font:800 10px/1 Inter,sans-serif;letter-spacing:.06em;padding:3px 6px;border-radius:5px;margin-left:6px;vertical-align:middle;box-shadow:0 0 0 2px rgba(212,168,69,.25)}
 body.shownew .nw{display:inline-block}
+body:not(.premium) .prem{display:none!important}body.premium .core{display:none!important}
+.prb{display:inline-block;background:linear-gradient(135deg,#6b3fd4,#9b5cf6);color:#fff;font:800 10px/1 Inter,sans-serif;letter-spacing:.06em;padding:3px 7px;border-radius:5px;margin-left:6px;vertical-align:middle}
+body.premium .premwrap{outline:2px solid #9b5cf6;outline-offset:3px;border-radius:12px}
+.plan{display:inline-flex;border:1px solid #3a4f6e;border-radius:20px;overflow:hidden;margin-left:4px}.plan button{border:0!important;border-radius:0!important;margin:0!important}
+@media (max-width:640px){.switch .pr{display:none}.switch button{padding:6px 9px!important}}
+.plan button.on{background:#9b5cf6!important;color:#fff!important}
 body.shownew .nwbox{outline:2px dashed #d4a845;outline-offset:3px;border-radius:12px}
 .switch .nwb{border-color:#b8893a;color:#7a5a17}.switch .nwb.on{background:#d4a845;color:#1a1406;border-color:#d4a845}
 .legend{display:none;max-width:900px;margin:-4px auto 10px;font-size:12.5px;color:#66707e;text-align:center}body.shownew .legend{display:block}
@@ -101,7 +107,7 @@ body.shownew .nwbox{outline:2px dashed #d4a845;outline-offset:3px;border-radius:
 <div class="top">
   <h1>HGV Driver Group – new app demo</h1>
   <p>One system for drivers, hirers and the office. All names and figures are example data.</p>
-  <div class="switch"><button data-v="driver" class="on">Driver</button><button data-v="hirer">Hirer</button><button data-v="office">Office</button><button class="nwb" id="nwT" type="button">✨ Show what's new</button></div>
+  <div class="switch"><button data-v="driver" class="on">Driver</button><button data-v="hirer">Hirer</button><button data-v="office">Office</button><button class="nwb" id="nwT" type="button">✨ <span class="pr">Show what's </span>new</button><span class="plan"><button type="button" id="plC" class="on">Core<span class="pr"> £3,150</span></button><button type="button" id="plP">Premium<span class="pr"> £3,950</span></button></span></div>
 </div>
 <div class="legend"><b style="color:#7a5a17">NEW</b> = not in HGV Driver Hub's App Store listing or screenshots. Everything else matches what his app does today.</div>
 
@@ -183,23 +189,24 @@ body.shownew .nwbox{outline:2px dashed #d4a845;outline-offset:3px;border-radius:
       <div>
         <h3>Clients needing action<span class="nw">NEW</span></h3>
         <table><tr><th>Driver company</th><th>Issue</th><th>Acc.</th><th></th></tr><tbody id="act"></tbody></table>
-        <h3 style="margin-top:18px">On hold<span class="nw">NEW</span> <span class="s" id="holdN"></span></h3>
-        <table><tr><th>Driver company</th><th>Why it's on hold</th><th></th></tr><tbody id="hold"></tbody></table>
-        <h3 style="margin-top:18px">Monthly fees · December<span class="nw">NEW</span></h3>
+        <div class="prem premwrap"><h3 style="margin-top:18px">On hold<span class="prb">PREMIUM</span> <span class="s" id="holdN"></span></h3>
+        <table><tr><th>Driver company</th><th>Why it's on hold</th><th></th></tr><tbody id="hold"></tbody></table></div>
+        <div class="prem premwrap"><h3 style="margin-top:18px">Monthly fees · December<span class="prb">PREMIUM</span></h3>
         <div class="flow"><div><b id="fSent">0</b><span>Fee invoices sent</span></div><div><b id="fPaid">0</b><span>Paid</span></div><div><b id="fUn">0</b><span>Unpaid</span></div><div><b id="fOv">0</b><span>Overdue</span></div></div>
         <button class="btn am" id="feeRun">Send December fee invoices to all 400 drivers</button>
-        <table style="margin-top:8px"><tr><th>Driver company</th><th>Fee</th><th>Status</th><th></th></tr><tbody id="fees"></tbody></table>
+        <table style="margin-top:8px"><tr><th>Driver company</th><th>Fee</th><th>Status</th><th></th></tr><tbody id="fees"></tbody></table></div>
       </div>
       <div>
         <h3>Accountant workload<span class="nw">NEW</span></h3>
         <table><tr><th>Accountant</th><th>Clients</th><th>Overdue</th></tr>
           <tbody id="wl"></tbody>
         </table>
-        <div class="s">Tap an overdue number to see what needs doing.<span class="nw">NEW</span></div>
+        <div class="s prem">Tap an overdue number to see what needs doing.<span class="prb">PREMIUM</span></div>
         <div id="ovBox"></div>
-        <h3 style="margin-top:18px">Deadlines – done for you<span class="nw">NEW</span></h3>
+        <div class="core"><h3 style="margin-top:18px">Deadlines – next 60 days</h3><table><tr><td>Self assessment returns</td><td>31 Jan</td><td><span class="pill a">64 left</span></td></tr><tr><td>VAT returns (quarter end)</td><td>7 Feb</td><td><span class="pill b">38 left</span></td></tr><tr><td>Confirmation statements</td><td>Various</td><td><span class="pill g">12 left</span></td></tr></table></div>
+        <div class="prem premwrap"><h3 style="margin-top:18px">Deadlines – done for you<span class="prb">PREMIUM</span></h3>
         <div class="tabs" id="dlTabs"><button data-d="cs" class="on">Confirmation statements</button><button data-d="vat">VAT</button><button data-d="sa">Self assessment</button></div>
-        <div id="dlBox"></div>
+        <div id="dlBox"></div></div>
         <div class="hmrc"><b>Phase 2 – HMRC filing:</b><span class="nw">NEW</span> submit VAT and self assessment straight from this screen (Making Tax Digital). Shown here as a preview.</div>
       </div>
     </div>
@@ -257,8 +264,8 @@ home(){pb.innerHTML=`<div class="card"><div class="k">Earned this week<span clas
 <div class="row" style="margin-top:8px"><span class="s">Submit Tuesday's timesheet</span><span class="pill ${submitted?"g":"a"}">${submitted?"Done":"To do"}</span></div>
 <div class="row" style="margin-top:6px"><span class="s">Tacho card expires 14 Jan</span><span class="pill a">Renew</span></div>
 <div class="row" style="margin-top:6px"><span class="s">Approve your VAT return</span><span class="pill b">Ready</span></div></div>
-<div class="card"><div class="k">Confirmation statement<span class="nw">NEW</span></div><div class="t" style="margin-top:4px">Due 18 Jan 2027</div><div class="s">Date from Companies House. Has anything changed at your company (address, shares, directors)?</div>${csDone?`<span class="pill g" style="display:inline-block;margin-top:8px">✓ Sent to your accountant</span>`:`<div class="row" style="margin-top:8px"><button class="sm ok" id="csNo">Nothing's changed ✓</button><button class="sm alt" id="csYes">Something's changed</button></div>`}</div>
-<div class="card"><div class="k">Self assessment · due 31 Jan<span class="nw">NEW</span></div>${saSent?`<span class="pill g" style="display:inline-block;margin-top:6px">✓ Info sent to your accountant</span>`:`<div class="s" style="margin:4px 0">Tick what applies and we'll do the rest:</div><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto"> Other job or income</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto"> Private pension payments</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto"> Student loan</label><button class="btn" id="saGo">Send my info</button>`}</div>
+<div class="card prem premwrap"><div class="k">Confirmation statement<span class="prb">PREMIUM</span></div><div class="t" style="margin-top:4px">Due 18 Jan 2027</div><div class="s">Date from Companies House. Has anything changed at your company (address, shares, directors)?</div>${csDone?`<span class="pill g" style="display:inline-block;margin-top:8px">✓ Sent to your accountant</span>`:`<div class="row" style="margin-top:8px"><button class="sm ok" id="csNo">Nothing's changed ✓</button><button class="sm alt" id="csYes">Something's changed</button></div>`}</div>
+<div class="card prem premwrap"><div class="k">Self assessment · due 31 Jan<span class="prb">PREMIUM</span></div>${saSent?`<span class="pill g" style="display:inline-block;margin-top:6px">✓ Info sent to your accountant</span>`:`<div class="s" style="margin:4px 0">Tick what applies and we'll do the rest:</div><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto"> Other job or income</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto"> Private pension payments</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto"> Student loan</label><button class="btn" id="saGo">Send my info</button>`}</div>
 <div class="card"><div class="k">Message from your accountant</div><div class="s" style="margin-top:4px">Hi Dave, your VAT return is ready to check. Tap Money to approve it.</div></div>
 <div class="card"><div class="k">News from the office</div><div class="t" style="margin-top:4px">Christmas cut-off: timesheets by Mon 21 Dec</div><div class="s">So everyone is paid before the break.</div></div>
 <h3>Latest activity</h3><div class="card"><table><tr><th>Type</th><th>Date</th><th>Amount</th></tr><tr><td>Remittance</td><td>4 Dec</td><td>£1,212.00</td></tr><tr><td>Timesheet</td><td>3 Dec</td><td>£247.50</td></tr><tr><td>Expense</td><td>2 Dec</td><td>£68.40</td></tr></table></div>`;
@@ -301,7 +308,7 @@ money(){pb.innerHTML=`<div class="card"><div class="k">Remittance · Fri 4 Dec</
 <div class="card"><div class="row"><div><div class="t">VAT return · Oct–Dec<span class="nw">NEW</span></div><div class="s">Prepared by your accountant</div></div><span class="pill b" id="vs">Ready</span></div><button class="btn am" id="vat">Check and approve</button></div>
 <h3>Remittances</h3>${["4 Dec","27 Nov","20 Nov"].map((d,i)=>`<div class="card row" data-rm="${i}" style="cursor:pointer"><span class="t" style="font-weight:600">📄 Remittance ${d}</span><span class="s">${["£1,212.00","£986.50","£1,104.25"][i]} · PDF</span></div>`).join("")}
 <h3>Invoices to hirers<span class="nw">NEW</span></h3><div class="card row"><div><span class="t" style="font-weight:600">INV-0142 · Sample Foods Ltd</span><div class="s">£283.50 inc VAT · made automatically</div></div><button class="lk" id="inv1">PDF</button></div>
-<h3>Your accountancy fee<span class="nw">NEW</span></h3><div class="card"><div class="row"><div><div class="t">December 2026</div><div class="s">£80.00 + VAT = £96.00 · due 15 Dec</div></div><span class="pill ${feePaid?"g":"a"}">${feePaid?"Paid":"Unpaid"}</span></div><div class="row" style="margin-top:8px"><button class="sm alt" id="feeP">View invoice (PDF)</button>${feePaid?"":`<button class="sm ok" id="payNow">Pay now</button>`}</div></div>
+<div class="card row core"><span class="s">Accountancy fee (this month)</span><b>£80.00</b></div><div class="prem premwrap"><h3>Your accountancy fee<span class="prb">PREMIUM</span></h3><div class="card"><div class="row"><div><div class="t">December 2026</div><div class="s">£80.00 + VAT = £96.00 · due 15 Dec</div></div><span class="pill ${feePaid?"g":"a"}">${feePaid?"Paid":"Unpaid"}</span></div><div class="row" style="margin-top:8px"><button class="sm alt" id="feeP">View invoice (PDF)</button>${feePaid?"":`<button class="sm ok" id="payNow">Pay now</button>`}</div></div></div>
 <button class="btn alt" id="rep">Download income report (PDF)</button><button class="btn alt" id="rep2">Download expense report (PDF)</button>`;
 $("inv1").onclick=hirerInvoicePDF;pb.querySelectorAll("[data-rm]").forEach(e=>e.onclick=()=>remitPDF(["4 Dec","27 Nov","20 Nov"][e.dataset.rm],[1212,986.5,1104.25][e.dataset.rm]));$("feeP").onclick=()=>feeInvoicePDF();$("rep2").onclick=expensePDF;
 if($("payNow"))$("payNow").onclick=()=>sheet(`<h3 style="margin-top:0">Pay £96.00</h3><div class="s">Accountancy fee · December 2026</div><div class="card row"><b> Apple Pay</b><span class="s">or card</span></div><button class="btn am" id="payGo">Pay £96.00</button><button class="btn alt" onclick="closeSheet()">Cancel</button>`)||($("payGo").onclick=()=>{feePaid=true;FEES[0][2]="Paid";paintFees();closeSheet();toast("Paid – thank you");T.money()});
@@ -319,7 +326,7 @@ const ACT=[["S. Sample Transport Ltd","CPC expired – can't be offered work","A
 ACT.forEach(a=>{a.chased="";a.note="";a.hold=false});
 function noteEditor(cb){return v=>{}}
 function paintAct(){
- $("act").innerHTML=ACT.filter(a=>!a.hold).map(a=>{const i=ACT.indexOf(a);return `<tr><td>${a[0]}${a.chased?`<div class="notes">✓ Chased ${a.chased}</div>`:""}${a.note?`<div class="notes">📝 ${a.note}</div>`:""}<div id="ne${i}"></div></td><td>${a[1]}</td><td>${a[2]}</td><td style="white-space:nowrap">${a.chased?"":`<button class="sm alt" data-ch="${i}">Chased</button> `}<button class="sm alt" data-nt="${i}">Add note</button>${a.note?` <button class="sm" data-oh="${i}">Move to On hold</button>`:""}</td></tr>`}).join("")||`<tr><td colspan="4" class="s">Nothing needs action 🎉</td></tr>`;
+ $("act").innerHTML=ACT.filter(a=>!a.hold).map(a=>{const i=ACT.indexOf(a);return `<tr><td>${a[0]}${a.chased?`<div class="notes">✓ Chased ${a.chased}</div>`:""}${a.note?`<div class="notes">📝 ${a.note}</div>`:""}<div id="ne${i}"></div></td><td>${a[1]}</td><td>${a[2]}</td><td style="white-space:nowrap">${a.chased?"":`<button class="sm alt" data-ch="${i}">Chased</button> `}<button class="sm alt prem" data-nt="${i}">Add note</button>${a.note?` <button class="sm prem" data-oh="${i}">Move to On hold</button>`:""}</td></tr>`}).join("")||`<tr><td colspan="4" class="s">Nothing needs action 🎉</td></tr>`;
  const H=ACT.filter(a=>a.hold);$("holdN").textContent=H.length?"· "+H.length:"";
  $("hold").innerHTML=H.map(a=>`<tr><td>${a[0]}<div class="notes">${a[1]}</div></td><td>📝 ${a.note}<div class="notes">On hold since ${a.holdOn}</div></td><td><button class="sm alt" data-back="${ACT.indexOf(a)}">Back to needs action</button></td></tr>`).join("")||`<tr><td colspan="3" class="s">Nothing on hold.</td></tr>`;
  document.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{ACT[b.dataset.ch].chased="10 Dec by Office";paintAct();toast("Marked as chased")});
@@ -331,7 +338,7 @@ paintAct();
 // accountant workload
 const WL=[["Accountant A",92,[]],["Accountant B",88,[["L. Demo Haulage Ltd","VAT return Sep–Nov","7 Dec",3],["J. Test Transport Ltd","Payroll RTI","5 Dec",5],["M. Example Ltd","Year-end accounts","30 Nov",10]]],["Accountant C",110,[["K. Test Logistics Ltd","Confirmation statement","2 Dec",8],["P. Example Freight Ltd","VAT return Sep–Nov","7 Dec",3],["T. Sample Ltd","Self assessment info","1 Dec",9],["W. Demo HGV Ltd","Year-end accounts","25 Nov",15],["A. Trial Haulage Ltd","VAT return Sep–Nov","7 Dec",3],["N. Example Ltd","Corporation tax payment","1 Dec",9],["G. Sample Freight Ltd","Payroll RTI","5 Dec",5]]],["Accountant D",110,[["R. Sample HGV Ltd","Self assessment info","4 Dec",6]]]];
 function paintWL(open){$("wl").innerHTML=WL.map((w,i)=>`<tr><td>${w[0]}</td><td>${w[1]}</td><td><span class="pill ${w[2].length?(w[2].length>4?"r":"a"):"g"} ${w[2].length?"ov":""}" ${w[2].length?`data-ov="${i}"`:""}>${w[2].length}</span></td></tr>`).join("");
- document.querySelectorAll("[data-ov]").forEach(e=>e.onclick=()=>paintWL(+e.dataset.ov));
+ document.querySelectorAll("[data-ov]").forEach(e=>e.onclick=()=>{if(document.body.classList.contains("premium"))paintWL(+e.dataset.ov);else toast("Overdue drill-down is in Premium")});
  if(open==null){$("ovBox").innerHTML="";return}const w=WL[open];
  $("ovBox").innerHTML=`<div class="card" style="margin-top:10px"><div class="row"><b>${w[0]} · overdue</b><button class="lk" id="ovX">Close</button></div><table style="margin-top:6px"><tr><th>Client</th><th>What's due</th><th>Late</th><th></th></tr>${w[2].map((o,j)=>`<tr><td>${o[0]}${o[4]?`<div class="notes">${o[4]}</div>`:""}<div id="on${j}"></div></td><td>${o[1]}<div class="notes">Due ${o[2]}</div></td><td><span class="pill r">${o[3]} days</span></td><td style="white-space:nowrap"><button class="sm alt" data-oc="${j}">Chased</button> <button class="sm alt" data-on="${j}">Add note</button></td></tr>`).join("")}</table></div>`;
  $("ovX").onclick=()=>paintWL(null);
@@ -377,10 +384,12 @@ function paintDL(k){document.querySelectorAll("#dlTabs button").forEach(b=>b.cla
  if($("saCh"))$("saCh").onclick=()=>{$("saCh").textContent="✓ Reminder sent to 64 drivers";$("saCh").disabled=true}}
 document.querySelectorAll("#dlTabs button").forEach(b=>b.onclick=()=>paintDL(b.dataset.d));paintDL("cs");
 // views
-document.querySelectorAll(".switch button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".switch button").forEach(x=>x.classList.toggle("on",x===b));["driver","hirer","office"].forEach(v=>$("v-"+v).hidden=v!==b.dataset.v)});
+document.querySelectorAll(".switch button[data-v]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".switch button[data-v]").forEach(x=>x.classList.toggle("on",x===b));["driver","hirer","office"].forEach(v=>$("v-"+v).hidden=v!==b.dataset.v)});
 tab("home");
+function plan(p){document.body.classList.toggle("premium",p);$("plC").classList.toggle("on",!p);$("plP").classList.toggle("on",p);if(!p)paintWL(null);toast(p?"Premium: the purple tags show what's extra":"Core version")}
+$("plC").onclick=e=>{e.stopPropagation();plan(false)};$("plP").onclick=e=>{e.stopPropagation();plan(true)};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/hgv/sw.js",{scope:"/hgv/"}).catch(()=>{});
-document.getElementById("nwT").onclick=e=>{document.body.classList.toggle("shownew");e.currentTarget.classList.toggle("on");e.currentTarget.textContent=document.body.classList.contains("shownew")?"✨ Hide what's new":"✨ Show what's new"};
+document.getElementById("nwT").onclick=e=>{document.body.classList.toggle("shownew");e.currentTarget.classList.toggle("on");e.currentTarget.innerHTML=document.body.classList.contains("shownew")?"✨ <span class=\"pr\">Hide what's </span>new ✓":"✨ <span class=\"pr\">Show what's </span>new"};
 </script>
 </body>
 </html>
