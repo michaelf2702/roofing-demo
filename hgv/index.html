@@ -38,6 +38,7 @@ h3{margin:14px 0 6px;font-size:15px;color:var(--navy)}
 .btn.am{background:var(--amber);color:#1b1b1b}.btn.alt{background:#fff;color:var(--navy);border:1px solid var(--navy)}
 .sm{border:0;background:var(--navy);color:#fff;padding:6px 10px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer}
 .sm.ok{background:var(--ok)}.sm.alt{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.sm.am{background:#f2a516;color:#1b1b1b}a.sm{display:inline-block}
 label{display:block;font-size:12px;color:var(--muted);margin:9px 0 3px}
 input,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
 .pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
@@ -221,7 +222,7 @@ body.desk .kpis{grid-template-columns:repeat(4,1fr)}
         <table><tr><th>Driver company</th><th>Why it's on hold</th><th></th></tr><tbody id="hold"></tbody></table></div>
         <div class="prem premwrap" data-sec="fees"><h3 style="margin-top:18px">Monthly fees · December<span class="prb">PREMIUM</span></h3>
         <div class="flow"><div><b id="fSent">0</b><span>Fee invoices sent</span></div><div><b id="fPaid">0</b><span>Paid</span></div><div><b id="fUn">0</b><span>Unpaid</span></div><div><b id="fOv">0</b><span>Overdue</span></div></div>
-        <button class="btn am" id="feeRun">Send December fee invoices to all 400 drivers</button>
+        <div id="feeBtns" class="row" style="gap:8px;margin-top:8px"><button class="btn am" id="feeRun" style="margin:0;flex:1">Invoice all 400</button><button class="btn alt" id="feeSel" style="margin:0;flex:1">Invoice selected…</button></div><div id="feePick"></div>
         <table style="margin-top:8px"><tr><th>Driver company</th><th>Fee</th><th>Status</th><th></th></tr><tbody id="fees"></tbody></table></div>
       </div>
       <div>
@@ -376,13 +377,24 @@ function paintWL(open){$("wl").innerHTML=WL.map((w,i)=>`<tr><td>${w[0]}</td><td>
 }
 paintWL(null);
 // monthly fees
-let feesSent=false;const FEES=[["D. Example Haulage Ltd","£96.00","Unpaid"],["S. Sample Transport Ltd","£96.00","Paid"],["L. Demo Haulage Ltd","£96.00","Overdue"],["K. Test Logistics Ltd","£96.00","Paid"],["P. Example Freight Ltd","£96.00","Unpaid"],["R. Sample HGV Ltd","£96.00","Paid"]];
-function paintFees(){$("fSent").textContent=feesSent?400:0;$("fPaid").textContent=feesSent?352+FEES.filter(f=>f[2]==="Paid").length-3:0;$("fUn").textContent=feesSent?41-(FEES[0][2]==="Paid"?1:0):0;$("fOv").textContent=feesSent?7:0;
- if(feesSent&&$("feeRun")){$("feeRun").textContent="✓ December fee invoices sent to 400 drivers";$("feeRun").style.background="#1f8a54";$("feeRun").style.color="#fff"}
- $("fees").innerHTML=feesSent?FEES.map((f,i)=>`<tr><td>${f[0]}</td><td>${f[1]}</td><td><span class="pill ${f[2]==="Paid"?"g":f[2]==="Overdue"?"r":"a"}">${f[2]}</span></td><td style="white-space:nowrap"><button class="lk" data-fp="${i}">PDF</button> ${f[2]!=="Paid"?`<button class="sm alt" data-fc="${i}">Chase</button>`:""}</td></tr>`).join(""):`<tr><td colspan="4" class="s">Not sent yet. One tap sends every driver their invoice as a PDF.</td></tr>`;
- document.querySelectorAll("[data-fp]").forEach(b=>b.onclick=()=>feeInvoicePDF(String(418+(+b.dataset.fp))));
- document.querySelectorAll("[data-fc]").forEach(b=>b.onclick=()=>{b.textContent="✓ Chased";b.disabled=true;toast("Reminder sent to "+FEES[b.dataset.fc][0])})}
-$("feeRun").onclick=()=>{feesSent=true;paintFees();toast("400 fee invoices sent")};paintFees();
+const FEES=[["D. Example Haulage Ltd","£96.00","Unpaid"],["S. Sample Transport Ltd","£96.00","Paid"],["L. Demo Haulage Ltd","£96.00","Overdue"],["K. Test Logistics Ltd","£96.00","Paid"],["P. Example Freight Ltd","£96.00","Unpaid"],["R. Sample HGV Ltd","£96.00","Paid"]];
+let sentAll=false,sentSel=[],pickSel=new Set();
+function paintFees(){const n=sentAll?400:sentSel.length;
+ $("fSent").textContent=n;$("fPaid").textContent=sentAll?352+FEES.filter(f=>f[2]==="Paid").length-3:sentSel.filter(x=>x.st==="Paid").length;$("fUn").textContent=sentAll?41-(FEES[0][2]==="Paid"?1:0):sentSel.filter(x=>x.st!=="Paid").length;$("fOv").textContent=sentAll?7:0;
+ if(sentAll){$("feeBtns").innerHTML=`<div class="btn" style="background:#1f8a54;color:#fff;margin:0;flex:1;text-align:center">✓ December fee invoices sent to all 400 drivers</div>`;$("feePick").innerHTML=""}
+ const rows=sentAll?FEES.map((f,i)=>({name:f[0],st:f[2],i})):sentSel.map((x,k)=>({name:CL[x.i].name,st:x.st,i:x.i,k}));
+ $("fees").innerHTML=rows.length?rows.map((r,k)=>`<tr><td>${r.name}</td><td>£96.00</td><td><span class="pill ${r.st==="Paid"?"g":r.st==="Overdue"?"r":"a"}">${r.st}</span></td><td style="white-space:nowrap"><button class="lk" data-fp="${k}">PDF</button> ${r.st!=="Paid"?`<button class="sm alt" data-fc="${k}">Chase</button>`:""}</td></tr>`).join(""):`<tr><td colspan="4" class="s">Not sent yet. Invoice everyone in one tap, or pick who to invoice.</td></tr>`;
+ document.querySelectorAll("[data-fp]").forEach(b=>b.onclick=()=>{const r=rows[b.dataset.fp];const c=CL.find(x=>x.name===r.name)||ME;asCo(c,()=>feeInvoicePDF(String(418+(sentAll?+b.dataset.fp:r.i))))});
+ document.querySelectorAll("[data-fc]").forEach(b=>b.onclick=()=>{b.textContent="✓ Chased";b.disabled=true;toast("Reminder sent to "+rows[b.dataset.fc].name)})}
+function paintPick(){const q=($("fpQ")?$("fpQ").value:"").trim().toLowerCase();const done=new Set(sentSel.map(x=>x.i));
+ const list=CL.map((c,i)=>({c,i})).filter(x=>!done.has(x.i)&&(!q||(x.c.name+" "+x.c.dir).toLowerCase().includes(q))).slice(0,12);
+ $("fpList").innerHTML=list.map(x=>`<label style="display:flex;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);color:var(--ink);margin:0;cursor:pointer"><input type="checkbox" data-pk="${x.i}" ${pickSel.has(x.i)?"checked":""} style="width:auto"> <span style="flex:1">${x.c.name}<span class="s"> · ${x.c.dir}</span></span></label>`).join("")||`<div class="s" style="padding:8px">No matches</div>`;
+ $("fpList").querySelectorAll("[data-pk]").forEach(cb=>cb.onchange=()=>{cb.checked?pickSel.add(+cb.dataset.pk):pickSel.delete(+cb.dataset.pk);$("fpGo").textContent=`Send ${pickSel.size} invoice${pickSel.size===1?"":"s"}`;$("fpGo").disabled=!pickSel.size});
+ $("fpAll").onclick=()=>{list.forEach(x=>pickSel.add(x.i));paintPick()};$("fpGo").textContent=`Send ${pickSel.size} invoice${pickSel.size===1?"":"s"}`;$("fpGo").disabled=!pickSel.size}
+$("feeSel").onclick=()=>{if($("feePick").innerHTML){$("feePick").innerHTML="";return}
+ $("feePick").innerHTML=`<div class="card" style="margin-top:8px"><div class="row"><b>Pick who to invoice</b><button class="lk" id="fpAll">Select all shown</button></div><input id="fpQ" placeholder="Search by company or director" style="margin-top:8px"><div id="fpList" style="max-height:300px;overflow:auto;margin-top:6px"></div><button class="btn am" id="fpGo" disabled>Send 0 invoices</button></div>`;
+ $("fpQ").oninput=paintPick;$("fpGo").onclick=()=>{const n=pickSel.size;pickSel.forEach(i=>sentSel.push({i,st:"Unpaid"}));pickSel=new Set();$("feePick").innerHTML="";paintFees();toast(n+" fee invoice"+(n===1?"":"s")+" sent")};paintPick();$("fpQ").focus()};
+$("feeRun").onclick=()=>{sentAll=true;paintFees();toast("400 fee invoices sent")};paintFees();
 // hirer invoices
 const HINV=[["INV-0142","D. Example Haulage Ltd","Tue 8 Dec",283.50,"Overdue"],["INV-0151","S. Sample Transport Ltd","Wed 9 Dec",302.40,"Due 23 Dec"],["INV-0153","L. Demo Haulage Ltd","Wed 9 Dec",297.00,"Due 23 Dec"],["INV-0155","K. Test Logistics Ltd","Thu 10 Dec",301.50,"Due 24 Dec"],["INV-0128","P. Example Freight Ltd","Tue 1 Dec",292.50,"Paid"]];
 function paintHinv(){$("hinv").innerHTML=HINV.map((v,i)=>`<tr><td>${v[0]}</td><td>${v[1]}<div class="notes">${v[2]}</div></td><td>${gbp(v[3])}</td><td><span class="pill ${v[4]==="Paid"?"g":v[4]==="Overdue"?"r":"a"}">${v[4]}</span></td><td style="white-space:nowrap"><button class="lk" data-hp="${i}">PDF</button> ${v[4]!=="Paid"?`<button class="sm alt" data-hpay="${i}">Mark paid</button>`:""}</td></tr>`).join("");
@@ -393,21 +405,40 @@ $("hStmt").onclick=()=>pdf({title:"Statement · December 2026",sub:"Example Logi
 // all clients
 const WORDS=["Example","Sample","Demo","Test","Trial","Model"],KINDS=["Haulage","Transport","Logistics","Freight","HGV","Carriers","Driving Services"],FN=["Andy","Ben","Chris","Dave","Ed","Frank","Gary","Harry","Ian","Jack","Kev","Lee","Mark","Neil","Owen","Paul","Rob","Steve","Tom","Wayne"];
 const CL=[];(function(){let k=0;for(let i=0;CL.length<401;i++){const L="ABCDEFGHIJKLMNOPRSTW"[i%20],w=WORDS[Math.floor(i/20)%6],t=KINDS[Math.floor(i/120)%7];const name=`${L}. ${w} ${t} Ltd`;if(CL.some(c=>c.name===name))continue;const f=FN.find(n=>n[0]===L)||FN[i%20];const r=(i*7919)%1000;
- CL.push({name,dir:f+" "+w,no:"Co. no. "+(10000000+r*8731%9000000)+(r%3?" · VAT GB "+(100+r%900)+" "+(1000+r*7%9000)+" "+(10+r%90):""),addr:(1+r%98)+" "+w+" Road, "+["Bolton","Wigan","Bury","Leigh","Preston","Warrington"][r%6],bank:"Sort code 00-00-00 · Account 1234"+String(1000+r).slice(-4),acc:"ABCD"[r%4],vat:r%3!==0,cs:["18 Dec","18 Jan","22 Jan","3 Feb","14 Mar","9 Apr"][r%6],tacho:r%9===0?"r":r%5===0?"a":"g",joined:["Mar 2021","Jul 2022","Jan 2023","Sep 2024","May 2025"][r%5],fee:r%11===0?"Overdue":r%4===0?"Unpaid":"Paid",inc:24000+(r*37)%22000})}})();
+ CL.push({name,dir:f+" "+w,no:"Co. no. "+(10000000+r*8731%9000000)+(r%3?" · VAT GB "+(100+r%900)+" "+(1000+r*7%9000)+" "+(10+r%90):""),addr:(1+r%98)+" "+w+" Road, "+["Bolton","Wigan","Bury","Leigh","Preston","Warrington"][r%6],bank:"Sort code 00-00-00 · Account 1234"+String(1000+r).slice(-4),acc:"ABCD"[r%4],vat:r%3!==0,cs:["18 Dec","18 Jan","22 Jan","3 Feb","14 Mar","9 Apr"][r%6],tacho:r%9===0?"r":r%5===0?"a":"g",joined:["Mar 2021","Jul 2022","Jan 2023","Sep 2024","May 2025"][r%5],fee:r%11===0?"Overdue":r%4===0?"Unpaid":"Paid",inc:24000+(r*37)%22000,tel:"07700 900"+String(100+r%900).padStart(3,"0"),email:f.toLowerCase()+"@"+(w+"-"+t).toLowerCase().replace(/ /g,"")+".example"})}})();
 {const k=CL.findIndex(c=>c.name===ME.name);if(k>=0)CL.splice(k,1)}
-CL.unshift(Object.assign({acc:"A",vat:true,cs:"18 Jan",tacho:"a",joined:"Jan 2023",fee:"Unpaid",inc:38420},ME));CL.length=Math.min(CL.length,400);
+CL.unshift(Object.assign({acc:"A",vat:true,cs:"18 Jan",tacho:"a",joined:"Jan 2023",fee:"Unpaid",inc:38420,tel:"07700 900123",email:"dave@example-haulage.example"},ME));CL.length=Math.min(CL.length,400);
 function findCl(){const q=$("cq").value.trim().toLowerCase();if(!q){if(document.body.classList.contains("desk")&&typeof dSec!=="undefined"&&dSec==="clients"){const L=[...CL].sort((a,b)=>a.name.localeCompare(b.name)).slice(0,25);$("cr").innerHTML=`<table class="ctab"><tr><th>Driver company</th><th>Director</th><th>Accountant</th><th>VAT</th><th>Confirmation statement</th><th>Fee</th></tr>${L.map(c=>`<tr data-cl="${CL.indexOf(c)}"><td><b>${c.name}</b></td><td>${c.dir}</td><td>${c.acc}</td><td>${c.vat?"Quarterly":"—"}</td><td>${c.cs}</td><td><span class="pill ${c.fee==="Paid"?"g":c.fee==="Overdue"?"r":"a"}">${c.fee}</span></td></tr>`).join("")}</table><div class="s" style="margin-top:6px">Showing 25 of 400 A–Z. Search to find any client.</div>`;document.querySelectorAll("[data-cl]").forEach(e=>e.onclick=()=>openCl(+e.dataset.cl));return}$("cr").innerHTML=`<div class="s" style="margin-top:6px">Start typing to find a client. All 400 are stored here with every PDF.</div>`;return}
  const r=CL.filter(c=>(c.name+" "+c.dir+" "+c.no).toLowerCase().includes(q));
  $("cr").innerHTML=`<div class="s" style="margin:6px 0">${r.length} found</div>`+r.slice(0,8).map(c=>`<div class="card row" data-cl="${CL.indexOf(c)}" style="cursor:pointer;margin:4px 0"><div><div class="t">${c.name}</div><div class="s">${c.dir} · Accountant ${c.acc}</div></div><span class="pill ${c.fee==="Paid"?"g":c.fee==="Overdue"?"r":"a"}">Fee ${c.fee.toLowerCase()}</span></div>`).join("")+(r.length>8?`<div class="s">…and ${r.length-8} more – keep typing</div>`:"");
  document.querySelectorAll("[data-cl]").forEach(e=>e.onclick=()=>openCl(+e.dataset.cl))}
+function owedCard(c,i){const inv="FEE-12-"+String(418+i);
+ if(c.fee==="Paid")return `<div class="card" style="margin-top:10px;border-left:5px solid #1f8a54"><div class="row"><div><b>Money owed</b><div class="s">Nothing owed. December fee ${inv} paid ✓</div></div><span class="pill g">Paid</span></div></div>`;
+ const od=c.fee==="Overdue";const inv2=od?inv.replace("FEE-12","FEE-11"):inv;
+ return `<div class="card" style="margin-top:10px;border-left:5px solid ${od?"#c0392b":"#e0a83a"}"><div class="row"><div><b>Money owed: £96.00</b><div class="s">Accountancy fee · ${od?"November":"December"} 2026 · invoice ${inv2} · sent 1 ${od?"Nov":"Dec"} · due 15 ${od?"Nov":"Dec"}${od?" · <b style='color:#c0392b'>25 days late</b>":" · not due yet"}</div>${c.chased?`<div class="notes">✓ ${c.chased}</div>`:""}</div><span class="pill ${od?"r":"a"}">${od?"Overdue":"Unpaid"}</span></div>
+ <div class="row" style="margin-top:10px;justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="sm am" id="owEm">📧 Email reminder</button><a class="sm alt" id="owCall" href="tel:${c.tel.replace(/ /g,"")}" style="text-decoration:none">📞 Call ${c.dir.split(" ")[0]}</a><button class="sm alt" id="owLog">📝 Log a call</button><button class="sm alt" id="owPdf">📄 Invoice PDF</button><button class="sm ok" id="owPaid">✓ Mark paid</button></div>
+ <div class="s" style="margin-top:6px">📞 ${c.tel} · 📧 ${c.email}</div><div id="owBox"></div></div>`}
+function wireOwed(c,i){if(c.fee==="Paid")return;const od=c.fee==="Overdue",inv=(od?"FEE-11-":"FEE-12-")+String(418+i),mon=od?"November":"December",dd=od?"15 November":"15 December";
+ $("owEm").onclick=()=>{$("owBox").innerHTML=`<div style="margin-top:10px"><label>To</label><input value="${c.email}"><label>Subject</label><input value="Reminder: invoice ${inv} for £96.00"><label>Message</label><textarea id="owT" rows="6" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit">Hi ${c.dir.split(" ")[0]},
+
+${od?"Just a reminder that your "+mon+" accountancy fee of £96.00 (invoice "+inv+") was due on "+dd+" and is still unpaid.":"A quick note that your "+mon+" accountancy fee of £96.00 (invoice "+inv+") is due on "+dd+"."} You can pay it in one tap in the app under Money → Pay now.
+
+Thanks,
+HGV Driver Group</textarea><button class="btn am" id="owSend">Send email with invoice attached</button></div>`;
+  $("owSend").onclick=()=>{c.chased="Email reminder sent 10 Dec";(c.log=c.log||[]).unshift("10 Dec · Reminder emailed for "+inv);toast("Reminder emailed to "+c.dir.split(" ")[0]);openCl(i)}};
+ $("owCall").addEventListener("click",()=>{(c.log=c.log||[]).unshift("10 Dec · Called about "+inv)});
+ $("owLog").onclick=()=>{$("owBox").innerHTML=`<div style="display:flex;gap:6px;margin-top:10px"><input id="owN" placeholder="e.g. Spoke to Andy, paying Friday"><button class="sm ok" id="owNs">Save</button></div>`;$("owN").focus();$("owNs").onclick=()=>{const t=($("owN").value.trim()||"Called").replace(/</g,"&lt;");c.chased="Call logged: "+t;(c.log=c.log||[]).unshift("10 Dec · Call: "+t);toast("Call logged");openCl(i)}};
+ $("owPdf").onclick=()=>asCo(c,()=>feeInvoicePDF(String(418+i)));
+ $("owPaid").onclick=()=>{c.fee="Paid";(c.log=c.log||[]).unshift("10 Dec · "+inv+" paid");toast("Marked as paid");openCl(i);findCl()}}
 function openCl(i){const c=CL[i];const doc=(label,fn)=>`<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>📄 ${label}</span><button class="lk" data-pf="${fn}">Open PDF</button></div>`;
  $("cp").innerHTML=`<div class="card" style="margin-top:10px;border:2px solid var(--navy)"><div class="row"><div><div class="t" style="font-size:17px">${c.name}</div><div class="s">${c.dir} · ${c.no} · Client since ${c.joined}</div><div class="s">${c.addr}</div></div><button class="lk" id="cpX">Close</button></div>
  <div class="kpis" style="margin-top:10px"><div class="kpi"><div class="v">${gbp(c.inc).replace(".00","")}</div><div class="l">Income this tax year</div></div><div class="kpi"><div class="v">${c.acc}</div><div class="l">Accountant</div></div><div class="kpi"><div class="v" style="font-size:16px">${c.cs}</div><div class="l">Confirmation statement due</div></div><div class="kpi"><div class="v" style="font-size:16px">${c.vat?"Quarterly":"Not registered"}</div><div class="l">VAT</div></div></div>
+ ${owedCard(c,i)}
  <div class="cols" style="margin-top:10px"><div><h3 style="margin-top:0">Documents &amp; PDFs</h3>
  ${doc("Income report · tax year to date","inc")}${doc("Expense report · December 2026","exp")}${doc("Invoice INV-0142 · Sample Foods Ltd","inv")}${doc("Remittance · 4 Dec","r1")}${doc("Remittance · 27 Nov","r2")}${doc("Accountancy fee invoice · December","fee")}${c.vat?doc("VAT return · Jul–Sep 2026","vat"):""}</div>
  <div><h3 style="margin-top:0">Driver documents</h3><div class="row" style="padding:5px 0"><span class="s">Driving licence</span><span class="pill g">Valid</span></div><div class="row" style="padding:5px 0"><span class="s">CPC</span><span class="pill g">Valid</span></div><div class="row" style="padding:5px 0"><span class="s">Tacho card</span><span class="pill ${c.tacho}">${c.tacho==="g"?"Valid":c.tacho==="a"?"Expires soon":"Expired"}</span></div>
- <h3>History</h3><div class="s">10 Dec · Fee invoice sent<br>8 Dec · Timesheet approved by Sample Foods Ltd<br>4 Dec · Remittance paid<br>14 Oct · VAT return approved in the app</div></div></div></div>`;
- $("cpX").onclick=()=>$("cp").innerHTML="";
+ <h3>History</h3><div class="s">${(c.log||[]).map(l=>l+"<br>").join("")}10 Dec · Fee invoice sent<br>8 Dec · Timesheet approved by Sample Foods Ltd<br>4 Dec · Remittance paid<br>14 Oct · VAT return approved in the app</div></div></div></div>`;
+ $("cpX").onclick=()=>$("cp").innerHTML="";wireOwed(c,i);
  const F={inc:incomePDF,exp:expensePDF,inv:hirerInvoicePDF,r1:()=>remitPDF("4 Dec",1212),r2:()=>remitPDF("27 Nov",986.5),fee:()=>feeInvoicePDF(String(418+i)),vat:vatPDF};
  document.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>asCo(c,F[b.dataset.pf]));$("cp").scrollIntoView({behavior:"smooth",block:"start"})}
 $("cq").oninput=findCl;findCl();paintHinv();
