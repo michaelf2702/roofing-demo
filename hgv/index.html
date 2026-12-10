@@ -38,6 +38,7 @@ h3{margin:14px 0 6px;font-size:15px;color:var(--navy)}
 .btn.am{background:var(--amber);color:#1b1b1b}.btn.alt{background:#fff;color:var(--navy);border:1px solid var(--navy)}
 .sm{border:0;background:var(--navy);color:#fff;padding:6px 10px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer}
 .sm.ok{background:var(--ok)}.sm.alt{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+tr.drag{cursor:grab}tr.dragging{opacity:.4}.grip{color:#9aa4b2;margin-right:4px;cursor:grab}#holdZone.over{background:#f3edff;outline:3px dashed #9b5cf6!important}.dropHint{margin:2px 0 4px}
 .sm.am{background:#f2a516;color:#1b1b1b}a.sm{display:inline-block}
 label{display:block;font-size:12px;color:var(--muted);margin:9px 0 3px}
 input,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
@@ -218,7 +219,7 @@ body.desk .kpis{grid-template-columns:repeat(4,1fr)}
       <div>
         <div data-sec="dash action"><h3>Clients needing action<span class="nw">NEW</span></h3>
         <table><tr><th>Driver company</th><th>Issue</th><th>Acc.</th><th></th></tr><tbody id="act"></tbody></table></div>
-        <div class="prem premwrap" data-sec="action"><h3 style="margin-top:18px">On hold<span class="prb">PREMIUM</span> <span class="s" id="holdN"></span></h3>
+        <div class="prem premwrap" data-sec="action" id="holdZone"><h3 style="margin-top:18px">On hold<span class="prb">PREMIUM</span> <span class="s" id="holdN"></span></h3><div class="s dropHint">Drag a client here from the list above, or press On hold.</div><div id="holdAsk"></div>
         <table><tr><th>Driver company</th><th>Why it's on hold</th><th></th></tr><tbody id="hold"></tbody></table></div>
         <div class="prem premwrap" data-sec="fees"><h3 style="margin-top:18px">Monthly fees · December<span class="prb">PREMIUM</span></h3>
         <div class="flow"><div><b id="fSent">0</b><span>Fee invoices sent</span></div><div><b id="fPaid">0</b><span>Paid</span></div><div><b id="fUn">0</b><span>Unpaid</span></div><div><b id="fOv">0</b><span>Overdue</span></div></div>
@@ -356,14 +357,20 @@ const ACT=[["S. Sample Transport Ltd","CPC expired – can't be offered work","A
 ACT.forEach(a=>{a.chased="";a.note="";a.hold=false});
 function noteEditor(cb){return v=>{}}
 function paintAct(){
- $("act").innerHTML=ACT.filter(a=>!a.hold).map(a=>{const i=ACT.indexOf(a);return `<tr><td>${a[0]}${a.chased?`<div class="notes">✓ Chased ${a.chased}</div>`:""}${a.note?`<div class="notes">📝 ${a.note}</div>`:""}<div id="ne${i}"></div></td><td>${a[1]}</td><td>${a[2]}</td><td style="white-space:nowrap">${a.chased?"":`<button class="sm alt" data-ch="${i}">Chased</button> `}<button class="sm alt prem" data-nt="${i}">Add note</button>${a.note?` <button class="sm prem" data-oh="${i}">Move to On hold</button>`:""}</td></tr>`}).join("")||`<tr><td colspan="4" class="s">Nothing needs action 🎉</td></tr>`;
+ $("act").innerHTML=ACT.filter(a=>!a.hold).map(a=>{const i=ACT.indexOf(a);return `<tr draggable="true" data-dr="${i}" class="drag"><td><span class="grip prem" title="Drag to On hold">⠿</span> ${a[0]}${a.chased?`<div class="notes">✓ Chased ${a.chased}</div>`:""}${a.note?`<div class="notes">📝 ${a.note}</div>`:""}<div id="ne${i}"></div></td><td>${a[1]}</td><td>${a[2]}</td><td style="white-space:nowrap">${a.chased?"":`<button class="sm alt" data-ch="${i}">Chased</button> `}<button class="sm alt prem" data-nt="${i}">Add note</button> <button class="sm prem" data-oh="${i}">On hold</button></td></tr>`}).join("")||`<tr><td colspan="4" class="s">Nothing needs action 🎉</td></tr>`;
  const H=ACT.filter(a=>a.hold);$("holdN").textContent=H.length?"· "+H.length:"";
  $("hold").innerHTML=H.map(a=>`<tr><td>${a[0]}<div class="notes">${a[1]}</div></td><td>📝 ${a.note}<div class="notes">On hold since ${a.holdOn}</div></td><td><button class="sm alt" data-back="${ACT.indexOf(a)}">Back to needs action</button></td></tr>`).join("")||`<tr><td colspan="3" class="s">Nothing on hold.</td></tr>`;
  document.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{ACT[b.dataset.ch].chased="10 Dec by Office";paintAct();toast("Marked as chased")});
  document.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{const i=b.dataset.nt;$("ne"+i).innerHTML=`<div style="display:flex;gap:4px;margin-top:6px"><input id="nt${i}" placeholder="e.g. Waiting on hirer to pay" value="${ACT[i].note||""}" style="padding:6px;font-size:12px"><button class="sm ok" id="ns${i}">Save</button></div>`;$("nt"+i).focus();$("ns"+i).onclick=()=>{ACT[i].note=($("nt"+i).value.trim()||"").replace(/</g,"&lt;")+" · 10 Dec";paintAct();toast("Note saved")}});
- document.querySelectorAll("[data-oh]").forEach(b=>b.onclick=()=>{const a=ACT[b.dataset.oh];a.hold=true;a.holdOn="10 Dec";paintAct();toast("Moved to On hold")});
+ document.querySelectorAll("[data-oh]").forEach(b=>b.onclick=()=>holdAsk(+b.dataset.oh));
+ document.querySelectorAll("[data-dr]").forEach(r=>r.ondragstart=e=>{e.dataTransfer.setData("text/plain",r.dataset.dr);e.dataTransfer.effectAllowed="move";r.classList.add("dragging")});
+ document.querySelectorAll("[data-dr]").forEach(r=>r.ondragend=()=>r.classList.remove("dragging"));
  document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{ACT[b.dataset.back].hold=false;paintAct();toast("Back in needs action")});
 }
+function holdAsk(i){const a=ACT[i];$("holdAsk").innerHTML=`<div class="card" style="margin:8px 0;border:2px solid #9b5cf6"><b>Why is ${a[0]} on hold?</b><div class="s">${a[1]}</div><div style="display:flex;gap:6px;margin-top:8px"><input id="haN" placeholder="e.g. Waiting on hirer to pay" value="${(a.note||"").replace(/ · 10 Dec$/,"")}"><button class="sm ok" id="haS">Put on hold</button><button class="sm alt" id="haC">Cancel</button></div></div>`;$("haN").focus();
+ $("haS").onclick=()=>{const t=$("haN").value.trim();if(!t){toast("Add a note first");return}a.note=t.replace(/</g,"&lt;")+" · 10 Dec";a.hold=true;a.holdOn="10 Dec";$("holdAsk").innerHTML="";paintAct();toast("Moved to On hold")};
+ $("haC").onclick=()=>$("holdAsk").innerHTML="";$("haN").onkeydown=e=>{if(e.key==="Enter")$("haS").click()};$("holdZone").scrollIntoView({behavior:"smooth",block:"nearest"})}
+(function(){const z=$("holdZone");z.ondragover=e=>{e.preventDefault();z.classList.add("over")};z.ondragleave=()=>z.classList.remove("over");z.ondrop=e=>{e.preventDefault();z.classList.remove("over");const i=+e.dataTransfer.getData("text/plain");if(!isNaN(i))holdAsk(i)}})();
 paintAct();
 // accountant workload
 const WL=[["Accountant A",92,[]],["Accountant B",88,[["L. Demo Haulage Ltd","VAT return Sep–Nov","7 Dec",3],["J. Test Transport Ltd","Payroll RTI","5 Dec",5],["M. Example Ltd","Year-end accounts","30 Nov",10]]],["Accountant C",110,[["K. Test Logistics Ltd","Confirmation statement","2 Dec",8],["P. Example Freight Ltd","VAT return Sep–Nov","7 Dec",3],["T. Sample Ltd","Self assessment info","1 Dec",9],["W. Demo HGV Ltd","Year-end accounts","25 Nov",15],["A. Trial Haulage Ltd","VAT return Sep–Nov","7 Dec",3],["N. Example Ltd","Corporation tax payment","1 Dec",9],["G. Sample Freight Ltd","Payroll RTI","5 Dec",5]]],["Accountant D",110,[["R. Sample HGV Ltd","Self assessment info","4 Dec",6]]]];
