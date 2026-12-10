@@ -101,6 +101,29 @@ body.shownew .nwbox{outline:2px dashed #d4a845;outline-offset:3px;border-radius:
  .web{border-radius:0;box-shadow:none}
  .demo{display:none}
 }
+
+/* full-screen office (desktop) */
+.dk{border:1px solid #3a4f6e;background:transparent;color:#cfd8e6;border-radius:8px;padding:5px 10px;font-weight:700;font-size:12px;cursor:pointer;margin-right:8px}
+.dside{display:none}.dplan{display:none}body.desk .dplan{display:inline-flex;margin-right:10px}body.desk .dplan .dk{margin:0 0 0 4px}#dpC.on,#dpP.on{background:#9b5cf6;border-color:#9b5cf6;color:#fff}
+body.desk{padding:0!important;background:#eef1f5}
+body.desk>*:not(#v-office):not(script):not(#dtoast){display:none!important}
+#dtoast{position:fixed;left:auto;right:24px;top:auto;bottom:24px;transform:none;width:auto;max-width:360px;z-index:50}
+body.desk #v-office{display:grid!important;grid-template-columns:230px 1fr;grid-template-rows:auto 1fr;align-items:start;width:100%;max-width:none;min-height:100vh;border-radius:0;box-shadow:none}
+body.desk .wh{grid-column:2;position:sticky;top:0;z-index:3}
+body.desk .wh #dkOn{display:none}
+body.desk .dside{display:flex;flex-direction:column;background:var(--navy);color:#fff;padding:18px 12px;position:fixed;left:0;top:0;width:230px;height:100vh;z-index:4}
+.dlogo{font-weight:800;font-size:17px;padding:4px 10px 18px}.dlogo small{display:block;color:#f2a516;font-size:12px;font-weight:700;margin-top:2px}
+#dnav{display:flex;flex-direction:column;gap:4px;flex:1}
+#dnav button{text-align:left;border:0;background:transparent;color:#cfd8e6;padding:10px 12px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+#dnav button i{margin-left:auto;font-style:normal;font-size:11px;background:#2a3f5e;border-radius:9px;padding:2px 7px}
+#dnav button.on{background:#f2a516;color:#1b1b1b}#dnav button.on i{background:rgba(0,0,0,.15)}
+.dkoff{margin:0;width:100%}
+body.desk .wb{grid-column:2;padding:22px 28px;max-width:1400px}
+body.desk [data-sec]:not(.show){display:none!important}
+body.desk .cols{display:flex;gap:22px}body.desk .cols>div{flex:1;min-width:0}
+body.desk .wb>.cols>div:not(:has(.show)){display:none}
+body.desk .kpis{grid-template-columns:repeat(4,1fr)}
+.ctab{width:100%;margin-top:8px}.ctab tr{cursor:pointer}.ctab tr:hover td{background:#f4f6f9}
 </style>
 </head>
 <body>
@@ -165,9 +188,10 @@ body.shownew .nwbox{outline:2px dashed #d4a845;outline-offset:3px;border-radius:
 
 <!-- OFFICE -->
 <div class="web" id="v-office" hidden>
-  <div class="wh"><b>Office dashboard · HGV Driver Group<span class="nw">NEW</span></b><span>Owner view</span></div>
+  <div class="wh"><b>Office dashboard · HGV Driver Group<span class="nw">NEW</span></b><span><button type="button" class="dk" id="dkOn">🖥 Full-screen office</button><span class="dplan"><button type="button" class="dk" id="dpC">Core</button><button type="button" class="dk" id="dpP">Premium</button></span> Owner view</span></div>
+  <div class="dside"><div class="dlogo">HGV Driver Group<small>Office</small></div><nav id="dnav"><button data-s="dash" class="on">📊 Dashboard</button><button data-s="clients">👥 Clients <i>400</i></button><button data-s="action">⚠️ Needs action <i>23</i></button><button data-s="fees">💷 Monthly fees <span class="prb">PREMIUM</span></button><button data-s="deadlines">📅 Deadlines</button><button data-s="acc">🧮 Accountants</button></nav><button type="button" class="dk dkoff" id="dkOff">← Back to demo</button></div>
   <div class="wb">
-    <div class="kpis">
+    <div data-sec="dash"><div class="kpis">
       <div class="kpi"><div class="v">400</div><div class="l">Active driver companies</div></div>
       <div class="kpi"><div class="v">1,126</div><div class="l">Timesheets this month</div></div>
       <div class="kpi"><div class="v">£612k</div><div class="l">Invoiced to hirers this month</div></div>
@@ -180,43 +204,44 @@ body.shownew .nwbox{outline:2px dashed #d4a845;outline-offset:3px;border-radius:
       <div><b>238</b><span>Invoices sent</span></div>
       <div><b>201</b><span>Paid by hirers</span></div>
       <div><b>201</b><span>Remittances to drivers</span></div>
-    </div>
-    <h3 style="margin-top:18px">Find a client<span class="nw">NEW</span></h3>
+    </div></div>
+    <div data-sec="dash clients"><h3 style="margin-top:18px">Find a client<span class="nw">NEW</span></h3>
     <input id="cq" placeholder="Search 400 driver companies – name, director or company number" autocomplete="off" style="font-size:15px;padding:11px">
     <div id="cr"></div>
-    <div id="cp"></div>
+    <div id="cp"></div></div>
     <div class="cols">
       <div>
-        <h3>Clients needing action<span class="nw">NEW</span></h3>
-        <table><tr><th>Driver company</th><th>Issue</th><th>Acc.</th><th></th></tr><tbody id="act"></tbody></table>
-        <div class="prem premwrap"><h3 style="margin-top:18px">On hold<span class="prb">PREMIUM</span> <span class="s" id="holdN"></span></h3>
+        <div data-sec="dash action"><h3>Clients needing action<span class="nw">NEW</span></h3>
+        <table><tr><th>Driver company</th><th>Issue</th><th>Acc.</th><th></th></tr><tbody id="act"></tbody></table></div>
+        <div class="prem premwrap" data-sec="action"><h3 style="margin-top:18px">On hold<span class="prb">PREMIUM</span> <span class="s" id="holdN"></span></h3>
         <table><tr><th>Driver company</th><th>Why it's on hold</th><th></th></tr><tbody id="hold"></tbody></table></div>
-        <div class="prem premwrap"><h3 style="margin-top:18px">Monthly fees · December<span class="prb">PREMIUM</span></h3>
+        <div class="prem premwrap" data-sec="fees"><h3 style="margin-top:18px">Monthly fees · December<span class="prb">PREMIUM</span></h3>
         <div class="flow"><div><b id="fSent">0</b><span>Fee invoices sent</span></div><div><b id="fPaid">0</b><span>Paid</span></div><div><b id="fUn">0</b><span>Unpaid</span></div><div><b id="fOv">0</b><span>Overdue</span></div></div>
         <button class="btn am" id="feeRun">Send December fee invoices to all 400 drivers</button>
         <table style="margin-top:8px"><tr><th>Driver company</th><th>Fee</th><th>Status</th><th></th></tr><tbody id="fees"></tbody></table></div>
       </div>
       <div>
-        <h3>Accountant workload<span class="nw">NEW</span></h3>
+        <div data-sec="dash acc"><h3>Accountant workload<span class="nw">NEW</span></h3>
         <table><tr><th>Accountant</th><th>Clients</th><th>Overdue</th></tr>
           <tbody id="wl"></tbody>
         </table>
         <div class="s prem">Tap an overdue number to see what needs doing.<span class="prb">PREMIUM</span></div>
-        <div id="ovBox"></div>
-        <div class="core"><h3 style="margin-top:18px">Deadlines – next 60 days</h3><table><tr><td>Self assessment returns</td><td>31 Jan</td><td><span class="pill a">64 left</span></td></tr><tr><td>VAT returns (quarter end)</td><td>7 Feb</td><td><span class="pill b">38 left</span></td></tr><tr><td>Confirmation statements</td><td>Various</td><td><span class="pill g">12 left</span></td></tr></table></div>
-        <div class="prem premwrap"><h3 style="margin-top:18px">Deadlines – done for you<span class="prb">PREMIUM</span></h3>
+        <div id="ovBox"></div></div>
+        <div class="core" data-sec="dash deadlines"><h3 style="margin-top:18px">Deadlines – next 60 days</h3><table><tr><td>Self assessment returns</td><td>31 Jan</td><td><span class="pill a">64 left</span></td></tr><tr><td>VAT returns (quarter end)</td><td>7 Feb</td><td><span class="pill b">38 left</span></td></tr><tr><td>Confirmation statements</td><td>Various</td><td><span class="pill g">12 left</span></td></tr></table></div>
+        <div class="prem premwrap" data-sec="dash deadlines"><h3 style="margin-top:18px">Deadlines – done for you<span class="prb">PREMIUM</span></h3>
         <div class="tabs" id="dlTabs"><button data-d="cs" class="on">Confirmation statements</button><button data-d="vat">VAT</button><button data-d="sa">Self assessment</button></div>
         <div id="dlBox"></div></div>
-        <div class="hmrc"><b>Phase 2 – HMRC filing:</b><span class="nw">NEW</span> submit VAT and self assessment straight from this screen (Making Tax Digital). Shown here as a preview.</div>
+        <div class="hmrc" data-sec="deadlines"><b>Phase 2 – HMRC filing:</b><span class="nw">NEW</span> submit VAT and self assessment straight from this screen (Making Tax Digital). Shown here as a preview.</div>
       </div>
     </div>
   </div>
 </div>
 <div class="demo">Demo by Zeloslux · example data only</div>
+<div class="toast" id="dtoast"></div>
 
 <script>
 const $=id=>document.getElementById(id),pb=$("pb");
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1600)}
+function toast(m){const t=document.body.classList.contains("desk")?$("dtoast"):$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1600)}
 let accepted=false,submitted=false;
 let receipts=[["Fuel – Daventry services",68.40,"2 Dec","Fuel"],["Parking – overnight, Rugby",25.00,"3 Dec","Parking"],["Fuel – Lymm services",81.25,"5 Dec","Fuel"]];
 let nights=[["2026-12-01","Daventry"],["2026-12-02","Rugby"],["2026-12-04","Felixstowe"]];
@@ -360,7 +385,7 @@ const CL=[];(function(){let k=0;for(let i=0;CL.length<401;i++){const L="ABCDEFGH
  CL.push({name,dir:f+" "+w,no:"Co. no. "+(10000000+r*8731%9000000)+(r%3?" · VAT GB "+(100+r%900)+" "+(1000+r*7%9000)+" "+(10+r%90):""),addr:(1+r%98)+" "+w+" Road, "+["Bolton","Wigan","Bury","Leigh","Preston","Warrington"][r%6],bank:"Sort code 00-00-00 · Account 1234"+String(1000+r).slice(-4),acc:"ABCD"[r%4],vat:r%3!==0,cs:["18 Dec","18 Jan","22 Jan","3 Feb","14 Mar","9 Apr"][r%6],tacho:r%9===0?"r":r%5===0?"a":"g",joined:["Mar 2021","Jul 2022","Jan 2023","Sep 2024","May 2025"][r%5],fee:r%11===0?"Overdue":r%4===0?"Unpaid":"Paid",inc:24000+(r*37)%22000})}})();
 {const k=CL.findIndex(c=>c.name===ME.name);if(k>=0)CL.splice(k,1)}
 CL.unshift(Object.assign({acc:"A",vat:true,cs:"18 Jan",tacho:"a",joined:"Jan 2023",fee:"Unpaid",inc:38420},ME));CL.length=Math.min(CL.length,400);
-function findCl(){const q=$("cq").value.trim().toLowerCase();if(!q){$("cr").innerHTML=`<div class="s" style="margin-top:6px">Start typing to find a client. All 400 are stored here with every PDF.</div>`;return}
+function findCl(){const q=$("cq").value.trim().toLowerCase();if(!q){if(document.body.classList.contains("desk")&&typeof dSec!=="undefined"&&dSec==="clients"){const L=[...CL].sort((a,b)=>a.name.localeCompare(b.name)).slice(0,25);$("cr").innerHTML=`<table class="ctab"><tr><th>Driver company</th><th>Director</th><th>Accountant</th><th>VAT</th><th>Confirmation statement</th><th>Fee</th></tr>${L.map(c=>`<tr data-cl="${CL.indexOf(c)}"><td><b>${c.name}</b></td><td>${c.dir}</td><td>${c.acc}</td><td>${c.vat?"Quarterly":"—"}</td><td>${c.cs}</td><td><span class="pill ${c.fee==="Paid"?"g":c.fee==="Overdue"?"r":"a"}">${c.fee}</span></td></tr>`).join("")}</table><div class="s" style="margin-top:6px">Showing 25 of 400 A–Z. Search to find any client.</div>`;document.querySelectorAll("[data-cl]").forEach(e=>e.onclick=()=>openCl(+e.dataset.cl));return}$("cr").innerHTML=`<div class="s" style="margin-top:6px">Start typing to find a client. All 400 are stored here with every PDF.</div>`;return}
  const r=CL.filter(c=>(c.name+" "+c.dir+" "+c.no).toLowerCase().includes(q));
  $("cr").innerHTML=`<div class="s" style="margin:6px 0">${r.length} found</div>`+r.slice(0,8).map(c=>`<div class="card row" data-cl="${CL.indexOf(c)}" style="cursor:pointer;margin:4px 0"><div><div class="t">${c.name}</div><div class="s">${c.dir} · Accountant ${c.acc}</div></div><span class="pill ${c.fee==="Paid"?"g":c.fee==="Overdue"?"r":"a"}">Fee ${c.fee.toLowerCase()}</span></div>`).join("")+(r.length>8?`<div class="s">…and ${r.length-8} more – keep typing</div>`:"");
  document.querySelectorAll("[data-cl]").forEach(e=>e.onclick=()=>openCl(+e.dataset.cl))}
@@ -386,8 +411,16 @@ document.querySelectorAll("#dlTabs button").forEach(b=>b.onclick=()=>paintDL(b.d
 // views
 document.querySelectorAll(".switch button[data-v]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".switch button[data-v]").forEach(x=>x.classList.toggle("on",x===b));["driver","hirer","office"].forEach(v=>$("v-"+v).hidden=v!==b.dataset.v)});
 tab("home");
-function plan(p){document.body.classList.toggle("premium",p);$("plC").classList.toggle("on",!p);$("plP").classList.toggle("on",p);if(!p)paintWL(null);toast(p?"Premium: the purple tags show what's extra":"Core version")}
+function plan(p){document.body.classList.toggle("premium",p);if($("dpC")){$("dpC").classList.toggle("on",!p);$("dpP").classList.toggle("on",p)}$("plC").classList.toggle("on",!p);$("plP").classList.toggle("on",p);if(!p)paintWL(null);toast(p?"Premium: the purple tags show what's extra":"Core version")}
 $("plC").onclick=e=>{e.stopPropagation();plan(false)};$("plP").onclick=e=>{e.stopPropagation();plan(true)};
+
+// full-screen office
+let dSec="dash";
+function dShow(k){dSec=k;document.querySelectorAll("#dnav button").forEach(b=>b.classList.toggle("on",b.dataset.s===k));document.querySelectorAll("[data-sec]").forEach(e=>e.classList.toggle("show",e.dataset.sec.split(" ").includes(k)));$("cp").innerHTML="";findCl();scrollTo(0,0)}
+function desk(on){document.body.classList.toggle("desk",on);if(on){$("v-office").hidden=false;dShow(dSec)}else{findCl()}try{history.replaceState(null,"",on?"?office":location.pathname)}catch(e){}}
+document.querySelectorAll("#dnav button").forEach(b=>b.onclick=()=>{if(b.dataset.s==="fees"&&!document.body.classList.contains("premium"))plan(true);dShow(b.dataset.s)});
+$("dkOn").onclick=()=>desk(true);$("dpC").onclick=()=>{plan(false);if(dSec==="fees")dShow("dash")};$("dpP").onclick=()=>plan(true);$("dpC").classList.add("on");$("dkOff").onclick=()=>desk(false);
+if(/[?&]office/.test(location.search)){document.querySelector('.switch button[data-v="office"]').click();desk(true)}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/hgv/sw.js",{scope:"/hgv/"}).catch(()=>{});
 document.getElementById("nwT").onclick=e=>{document.body.classList.toggle("shownew");e.currentTarget.classList.toggle("on");e.currentTarget.innerHTML=document.body.classList.contains("shownew")?"✨ <span class=\"pr\">Hide what's </span>new ✓":"✨ <span class=\"pr\">Show what's </span>new"};
 </script>
