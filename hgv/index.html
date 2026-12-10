@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HGV Demo">
 <link rel="manifest" href="/hgv/manifest.webmanifest"><link rel="apple-touch-icon" href="/hgv/apple-touch-icon.png"><link rel="icon" href="/hgv/icon-192.png">
 <title>HGV Driver Group – new app demo</title>
+<script src="/hgv/jspdf.umd.min.js"></script>
 <style>
 :root{--navy:#14243b;--navy2:#22395a;--amber:#f2a516;--bg:#eef1f5;--ink:#17202c;--muted:#66707e;--line:#dde3ea;--ok:#1f8a54;--warn:#c77700;--bad:#c23b32}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -62,6 +63,19 @@ th{font-size:11.5px;color:var(--muted);font-weight:700}
 .flow b{display:block;font-size:20px;color:var(--navy)}.flow span{font-size:11px;color:var(--muted)}
 .hmrc{border:1px dashed var(--amber);background:#fff8e8;border-radius:10px;padding:12px;margin-top:14px;font-size:13px}
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}}
+.sheet{position:absolute;inset:0;background:rgba(10,20,35,.45);display:flex;align-items:flex-end;z-index:6}
+.sheet .in{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:16px 14px 20px;max-height:85%;overflow:auto}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:12px}
+.cal .h{font-size:10px;color:var(--muted);font-weight:700}
+.cal div.d{padding:7px 0;border-radius:8px;position:relative}
+.cal div.d.job{background:var(--navy);color:#fff;font-weight:800;cursor:pointer}
+.cal div.d.today{outline:2px solid var(--amber)}
+.cal div.d.sel{background:var(--amber);color:#1b1b1b}
+.photo{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:8px}
+.lk{background:none;border:0;color:#1f4b85;font-weight:700;font-size:12px;cursor:pointer;padding:0;text-decoration:underline}
+.ov{cursor:pointer;text-decoration:underline}
+.notes{font-size:11.5px;color:var(--muted);margin-top:3px}
+.tabs{display:flex;gap:6px;margin:6px 0}.tabs button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;color:var(--navy)}.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .demo{font-size:11px;color:var(--muted);text-align:center;margin-top:14px}
 .nw{display:none;background:#d4a845;color:#1a1406;font:800 10px/1 Inter,sans-serif;letter-spacing:.06em;padding:3px 6px;border-radius:5px;margin-left:6px;vertical-align:middle;box-shadow:0 0 0 2px rgba(212,168,69,.25)}
 body.shownew .nw{display:inline-block}
@@ -97,6 +111,7 @@ body.shownew .nwbox{outline:2px dashed #d4a845;outline-offset:3px;border-radius:
   <div class="pb" id="pb"></div>
   <div class="nav" id="nav">
     <button data-t="home" class="on"><b>🏠</b>Home</button>
+    <button data-t="cal"><b>📅</b>Calendar</button>
     <button data-t="jobs"><b>🚛</b>Jobs</button>
     <button data-t="time"><b>⏱</b>Timesheet</button>
     <button data-t="exp"><b>🧾</b>Expenses</button>
@@ -104,6 +119,8 @@ body.shownew .nwbox{outline:2px dashed #d4a845;outline-offset:3px;border-radius:
     <button data-t="chat"><b>💬</b>Chat</button>
   </div>
   <div class="toast" id="toast"></div>
+  <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
+  <input type="file" id="cam" accept="image/*" capture="environment" hidden>
 </div>
 
 <!-- HIRER -->
@@ -161,22 +178,24 @@ body.shownew .nwbox{outline:2px dashed #d4a845;outline-offset:3px;border-radius:
     <div class="cols">
       <div>
         <h3>Clients needing action<span class="nw">NEW</span></h3>
-        <table><tr><th>Driver company</th><th>Issue</th><th>Accountant</th><th></th></tr><tbody id="act"></tbody></table>
+        <table><tr><th>Driver company</th><th>Issue</th><th>Acc.</th><th></th></tr><tbody id="act"></tbody></table>
+        <h3 style="margin-top:18px">On hold<span class="nw">NEW</span> <span class="s" id="holdN"></span></h3>
+        <table><tr><th>Driver company</th><th>Why it's on hold</th><th></th></tr><tbody id="hold"></tbody></table>
+        <h3 style="margin-top:18px">Monthly fees · December<span class="nw">NEW</span></h3>
+        <div class="flow"><div><b id="fSent">0</b><span>Fee invoices sent</span></div><div><b id="fPaid">0</b><span>Paid</span></div><div><b id="fUn">0</b><span>Unpaid</span></div><div><b id="fOv">0</b><span>Overdue</span></div></div>
+        <button class="btn am" id="feeRun">Send December fee invoices to all 400 drivers</button>
+        <table style="margin-top:8px"><tr><th>Driver company</th><th>Fee</th><th>Status</th><th></th></tr><tbody id="fees"></tbody></table>
       </div>
       <div>
         <h3>Accountant workload<span class="nw">NEW</span></h3>
         <table><tr><th>Accountant</th><th>Clients</th><th>Overdue</th></tr>
-          <tr><td>Accountant A</td><td>92</td><td><span class="pill g">0</span></td></tr>
-          <tr><td>Accountant B</td><td>88</td><td><span class="pill a">3</span></td></tr>
-          <tr><td>Accountant C</td><td>110</td><td><span class="pill r">7</span></td></tr>
-          <tr><td>Accountant D</td><td>110</td><td><span class="pill g">1</span></td></tr>
+          <tbody id="wl"></tbody>
         </table>
-        <h3 style="margin-top:18px">Deadlines – next 60 days<span class="nw">NEW</span></h3>
-        <table>
-          <tr><td>Self assessment returns</td><td>31 Jan</td><td><span class="pill a">64 left</span></td></tr>
-          <tr><td>VAT returns (quarter end)</td><td>7 Feb</td><td><span class="pill b">38 left</span></td></tr>
-          <tr><td>Confirmation statements</td><td>Various</td><td><span class="pill g">12 left</span></td></tr>
-        </table>
+        <div class="s">Tap an overdue number to see what needs doing.<span class="nw">NEW</span></div>
+        <div id="ovBox"></div>
+        <h3 style="margin-top:18px">Deadlines – done for you<span class="nw">NEW</span></h3>
+        <div class="tabs" id="dlTabs"><button data-d="cs" class="on">Confirmation statements</button><button data-d="vat">VAT</button><button data-d="sa">Self assessment</button></div>
+        <div id="dlBox"></div>
         <div class="hmrc"><b>Phase 2 – HMRC filing:</b><span class="nw">NEW</span> submit VAT and self assessment straight from this screen (Making Tax Digital). Shown here as a preview.</div>
       </div>
     </div>
@@ -187,7 +206,42 @@ body.shownew .nwbox{outline:2px dashed #d4a845;outline-offset:3px;border-radius:
 <script>
 const $=id=>document.getElementById(id),pb=$("pb");
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1600)}
-let accepted=false,submitted=false,receipts=[["Fuel – Daventry services","£68.40"],["Parking – overnight","£25.00"]],nights=3;
+let accepted=false,submitted=false;
+let receipts=[["Fuel – Daventry services",68.40,"2 Dec","Fuel"],["Parking – overnight, Rugby",25.00,"3 Dec","Parking"],["Fuel – Lymm services",81.25,"5 Dec","Fuel"]];
+let nights=[["2026-12-01","Daventry"],["2026-12-02","Rugby"],["2026-12-04","Felixstowe"]];
+let feePaid=false,csDone=false,saSent=false;
+const CO={name:"D. Example Haulage Ltd",no:"Co. no. 12345678 · VAT GB 123 4567 89",addr:"12 Example Road, Bolton BL1 1AA",bank:"Sort code 00-00-00 · Account 12345678"};
+const MYJOBS=[["2026-12-09","06:00","Trafford Park nights → Manchester DC","Sample Foods Ltd","Class 1 · £22.50/hr","Report to gatehouse, bay 4"],["2026-12-14","05:00","Bolton → Daventry trunk","Example Logistics Ltd","Class 1 · £22.50/hr","Trailer on bay 12, keys at the office"],["2026-12-15","06:00","Trafford Park → Leeds","Sample Foods Ltd","Class 1 · £22.50/hr","Chilled load, check reefer temp"],["2026-12-17","04:30","Warrington → Felixstowe","Demo Freight Ltd","Class 1 · £24.00/hr","Night out likely, parking booked at Orwell"],["2026-12-19","06:00","Multi-drop, Wigan area","Demo Retail Ltd","Class 2 · £19.50/hr","8 drops, tail lift"]];
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const fmtD=iso=>{const d=new Date(iso+"T12:00");return DN[d.getDay()]+" "+d.getDate()+" "+MN[d.getMonth()]};
+const gbp=n=>"£"+n.toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+function sheet(h){$("sheetIn").innerHTML=h;$("sheet").hidden=false}
+function closeSheet(){$("sheet").hidden=true}
+$("sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet()};
+// ---------- PDF ----------
+function pdf(o){
+ if(!window.jspdf){toast("PDF needs internet – try again");return}
+ const {jsPDF}=window.jspdf;const d=new jsPDF({unit:"mm",format:"a4"});
+ d.setFillColor(20,36,59);d.rect(0,0,210,30,"F");d.setTextColor(255,255,255);d.setFont("helvetica","bold");d.setFontSize(17);d.text(o.title,14,14);
+ d.setFont("helvetica","normal");d.setFontSize(10);d.text(o.sub||"",14,22);d.setTextColor(242,165,22);d.setFont("helvetica","bold");d.text(o.brand||"HGV Driver Group",196,14,{align:"right"});
+ d.setTextColor(23,32,44);let y=40;d.setFontSize(10);
+ (o.meta||[]).forEach(([a,b],i)=>{const x=i%2?110:14;if(i%2===0&&i)y+=0;d.setFont("helvetica","bold");d.text(a,x,y);d.setFont("helvetica","normal");d.text(String(b),x,y+5);if(i%2)y+=13});if((o.meta||[]).length%2)y+=13;
+ y+=2;const cols=o.cols,W=[0,...o.w];let x0=14;
+ d.setFillColor(238,241,245);d.rect(14,y-5,182,8,"F");d.setFont("helvetica","bold");d.setFontSize(9.5);
+ let x=14;cols.forEach((c,i)=>{const r=i===cols.length-1;d.text(c,r?196:x+2,y,{align:r?"right":"left"});x+=o.w[i]});y+=8;d.setFont("helvetica","normal");
+ o.rows.forEach(r=>{if(y>270){d.addPage();y=20}x=14;r.forEach((c,i)=>{const R=i===r.length-1;d.text(String(c),R?196:x+2,y,{align:R?"right":"left",maxWidth:o.w[i]-3});x+=o.w[i]});d.setDrawColor(221,227,234);d.line(14,y+3,196,y+3);y+=8});
+ y+=4;(o.totals||[]).forEach(([a,b],i)=>{const last=i===o.totals.length-1;d.setFont("helvetica",last?"bold":"normal");d.setFontSize(last?12:10);d.text(a,150,y,{align:"right"});d.text(b,196,y,{align:"right"});y+=7});
+ if(o.foot){y+=6;d.setFont("helvetica","normal");d.setFontSize(9);d.setTextColor(102,112,126);d.text(o.foot,14,y,{maxWidth:182})}
+ d.setFontSize(8);d.setTextColor(150,150,150);d.text("Demo document with example data · made by the HGV Driver Group app",105,290,{align:"center"});
+ const url=URL.createObjectURL(d.output("blob"));const a=document.createElement("a");a.href=url;a.download=o.file;a.target="_blank";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast("PDF ready: "+o.file)
+}
+function incomePDF(){const M=[["April 2026",4210],["May 2026",4385],["June 2026",4520],["July 2026",4610],["August 2026",4180],["September 2026",4470],["October 2026",4655],["November 2026",4710],["December 2026 (to date)",2680]];const tot=M.reduce((a,m)=>a+m[1],0);
+ pdf({title:"Income report",sub:"Tax year 6 April 2026 to date",file:"Income-report-D-Example-Haulage.pdf",meta:[["Company",CO.name],["Director","Dave Example"],["Period","Apr 2026 – Dec 2026"],["Prepared","10 Dec 2026"]],cols:["Month","Shifts","Invoiced to hirers"],w:[100,40,42],rows:M.map((m,i)=>[m[0],[19,20,20,21,19,20,21,21,12][i],gbp(m[1])]),totals:[["Total income",gbp(tot)],["Expenses this year",gbp(4960)],["Estimated tax to put aside",gbp(6110)]],foot:"Figures are before tax. Your accountant uses this report for your company accounts and self assessment."})}
+function expensePDF(){const tot=receipts.reduce((a,r)=>a+r[1],0);
+ pdf({title:"Expense report",sub:"December 2026",file:"Expense-report-Dec-2026.pdf",meta:[["Company",CO.name],["Director","Dave Example"],["Receipts",receipts.length+" with photos"],["Nights out",nights.length+" logged"]],cols:["Date","Expense","Category","Amount"],w:[25,85,40,32],rows:receipts.map(r=>[r[2],r[0],r[3],gbp(r[1])]).concat(nights.map(n=>[fmtD(n[0]).slice(4),"Night out – "+(n[1]||"away from home"),"Night out","see note"])),totals:[["Receipts total",gbp(tot)],["Nights out",String(nights.length)]],foot:"Nights out are listed by date. Your accountant applies the overnight allowance for each one."})}
+function hirerInvoicePDF(){pdf({title:"Invoice INV-0142",sub:"From "+CO.name,brand:CO.name,file:"INV-0142-Sample-Foods.pdf",meta:[["Bill to","Sample Foods Ltd, Trafford Park"],["From",CO.name+", "+CO.addr],["Invoice date","9 Dec 2026"],["Due","23 Dec 2026 (14 days)"]],cols:["Shift","Hours","Rate","Amount"],w:[90,30,30,32],rows:[["Tue 8 Dec · 06:00–17:00 · EX21 MPL","10.5","£22.50","£236.25"]],totals:[["Subtotal","£236.25"],["VAT 20%","£47.25"],["Total due","£283.50"]],foot:"Pay to "+CO.name+" · "+CO.bank+" · Ref INV-0142 · "+CO.no})}
+function feeInvoicePDF(n){pdf({title:"Invoice FEE-12-"+(n||"0418"),sub:"Accountancy fee · December 2026",file:"Accountancy-fee-Dec-2026.pdf",meta:[["Bill to",CO.name],["From","HGV Driver Accountants (example)"],["Invoice date","1 Dec 2026"],["Due","15 Dec 2026"]],cols:["Description","Period","Amount"],w:[110,40,32],rows:[["Monthly accountancy service","December 2026","£80.00"]],totals:[["Subtotal","£80.00"],["VAT 20%","£16.00"],["Total due","£96.00"]],foot:"Pay in the app with Pay now, or by bank transfer with reference FEE-12."})}
+
 const JOBS=[["Thu 10 Dec · 05:00","Bolton → Daventry trunk","Example Logistics Ltd","Class 1 · £22.50/hr"],["Fri 11 Dec · 22:00","Trafford Park nights","Sample Foods Ltd","Class 1 · £24.00/hr"],["Sat 12 Dec · 06:00","Multi-drop, Wigan area","Demo Retail Ltd","Class 2 · £19.50/hr"]];
 const T={
 home(){pb.innerHTML=`<div class="card"><div class="k">Earned this week<span class="nw">NEW</span></div><div class="big">£1,048.50</div><div class="s">46.6 hours · 4 shifts · paid Friday</div></div>
@@ -196,34 +250,55 @@ home(){pb.innerHTML=`<div class="card"><div class="k">Earned this week<span clas
 <div class="row" style="margin-top:8px"><span class="s">Submit Tuesday's timesheet</span><span class="pill ${submitted?"g":"a"}">${submitted?"Done":"To do"}</span></div>
 <div class="row" style="margin-top:6px"><span class="s">Tacho card expires 14 Jan</span><span class="pill a">Renew</span></div>
 <div class="row" style="margin-top:6px"><span class="s">Approve your VAT return</span><span class="pill b">Ready</span></div></div>
+<div class="card"><div class="k">Confirmation statement<span class="nw">NEW</span></div><div class="t" style="margin-top:4px">Due 18 Jan 2027</div><div class="s">Date from Companies House. Has anything changed at your company (address, shares, directors)?</div>${csDone?`<span class="pill g" style="display:inline-block;margin-top:8px">✓ Sent to your accountant</span>`:`<div class="row" style="margin-top:8px"><button class="sm ok" id="csNo">Nothing's changed ✓</button><button class="sm alt" id="csYes">Something's changed</button></div>`}</div>
+<div class="card"><div class="k">Self assessment · due 31 Jan<span class="nw">NEW</span></div>${saSent?`<span class="pill g" style="display:inline-block;margin-top:6px">✓ Info sent to your accountant</span>`:`<div class="s" style="margin:4px 0">Tick what applies and we'll do the rest:</div><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto"> Other job or income</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto"> Private pension payments</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto"> Student loan</label><button class="btn" id="saGo">Send my info</button>`}</div>
 <div class="card"><div class="k">Message from your accountant</div><div class="s" style="margin-top:4px">Hi Dave, your VAT return is ready to check. Tap Money to approve it.</div></div>
 <div class="card"><div class="k">News from the office</div><div class="t" style="margin-top:4px">Christmas cut-off: timesheets by Mon 21 Dec</div><div class="s">So everyone is paid before the break.</div></div>
-<h3>Latest activity</h3><div class="card"><table><tr><th>Type</th><th>Date</th><th>Amount</th></tr><tr><td>Remittance</td><td>4 Dec</td><td>£1,212.00</td></tr><tr><td>Timesheet</td><td>3 Dec</td><td>£247.50</td></tr><tr><td>Expense</td><td>2 Dec</td><td>£68.40</td></tr></table></div>`},
+<h3>Latest activity</h3><div class="card"><table><tr><th>Type</th><th>Date</th><th>Amount</th></tr><tr><td>Remittance</td><td>4 Dec</td><td>£1,212.00</td></tr><tr><td>Timesheet</td><td>3 Dec</td><td>£247.50</td></tr><tr><td>Expense</td><td>2 Dec</td><td>£68.40</td></tr></table></div>`;
+if($("csNo"))$("csNo").onclick=()=>{csDone=true;toast("Thanks – your accountant will file it");T.home()};
+if($("csYes"))$("csYes").onclick=()=>sheet(`<h3 style="margin-top:0">What's changed?</h3><select><option>Registered address</option><option>Shareholders</option><option>Directors</option><option>Something else</option></select><label>Details</label><input placeholder="e.g. new address"><button class="btn" id="csSend">Send to my accountant</button><button class="btn alt" onclick="closeSheet()">Cancel</button>`)||($("csSend").onclick=()=>{csDone=true;closeSheet();toast("Sent to your accountant");T.home()});
+if($("saGo"))$("saGo").onclick=()=>{saSent=true;toast("Sent – thanks Dave");T.home()}},
+cal(){const sel=T._sel;const dec=[...Array(31)].map((_,i)=>"2026-12-"+String(i+1).padStart(2,"0"));const jobs=MYJOBS.concat(accepted?[["2026-12-10","05:00","Bolton → Daventry trunk","Example Logistics Ltd","Class 1 · £22.50/hr","Accepted from Jobs"]]:[]).sort((a,b)=>a[0]<b[0]?-1:1);const has=new Set(jobs.map(j=>j[0]));
+ const first=new Date("2026-12-01T12:00").getDay();const off=(first+6)%7;
+ pb.innerHTML=`<h3>My calendar · December 2026<span class="nw">NEW</span></h3><div class="card"><div class="cal">${["M","T","W","T","F","S","S"].map(d=>`<div class="h">${d}</div>`).join("")}${"<div></div>".repeat(off)}${dec.map((iso,i)=>`<div class="d ${has.has(iso)?"job":""} ${iso==="2026-12-10"?"today":""} ${sel===iso?"sel":""}" ${has.has(iso)?`data-day="${iso}"`:""}>${i+1}</div>`).join("")}</div><div class="s" style="margin-top:8px">Navy = you're booked. Tap a day to see the job.</div></div>
+ <h3>Upcoming jobs</h3>`+jobs.filter(j=>!sel||j[0]===sel).map((j,i)=>`<div class="card" data-jd="${jobs.indexOf(j)}" style="cursor:pointer"><div class="k">${fmtD(j[0])} · ${j[1]}</div><div class="t">${j[2]}</div><div class="s">${j[3]} · ${j[4]}</div></div>`).join("")+(sel?`<button class="btn alt" id="calAll">Show all jobs</button>`:"");
+ pb.querySelectorAll("[data-day]").forEach(e=>e.onclick=()=>{T._sel=e.dataset.day;T.cal()});if($("calAll"))$("calAll").onclick=()=>{T._sel=null;T.cal()};
+ pb.querySelectorAll("[data-jd]").forEach(e=>e.onclick=()=>{const j=jobs[e.dataset.jd];sheet(`<div class="k">${fmtD(j[0])} · start ${j[1]}</div><h3 style="margin-top:4px">${j[2]}</h3><div class="card"><div class="row"><span class="s">Hirer</span><b>${j[3]}</b></div><div class="row" style="margin-top:6px"><span class="s">Vehicle and rate</span><b>${j[4]}</b></div><div class="row" style="margin-top:6px"><span class="s">Pick-up</span><b>${j[2].split("→")[0].trim()}</b></div><div class="row" style="margin-top:6px"><span class="s">Drop-off</span><b>${(j[2].split("→")[1]||"Various").trim()}</b></div></div><div class="card"><div class="k">Site notes</div><div class="s" style="margin-top:4px">${j[5]}</div></div><button class="btn alt" onclick="closeSheet()">Close</button>`)})},
 jobs(){pb.innerHTML=`<h3>Shifts near you</h3>`+JOBS.map((j,i)=>`<div class="card"><div class="k">${j[0]}</div><div class="t">${j[1]}</div><div class="s">${j[2]} · ${j[3]}</div>${i===0&&accepted?`<span class="pill g" style="display:inline-block;margin-top:8px">Accepted ✓</span>`:`<button class="btn" data-j="${i}">Accept shift</button>`}</div>`).join("");
 pb.insertAdjacentHTML("beforeend",`<div class="card"><div class="k">Job details · Bolton → Daventry</div><div style="height:110px;border-radius:10px;margin:8px 0;background:linear-gradient(135deg,#dfe7ef,#eef3f7);position:relative;overflow:hidden"><svg viewBox="0 0 300 110" style="position:absolute;inset:0;width:100%;height:100%"><path d="M30 20 C 90 40, 120 60, 160 70 S 240 90, 270 95" stroke="#f2a516" stroke-width="4" fill="none" stroke-dasharray="6 5"/><circle cx="30" cy="20" r="7" fill="#14243b"/><circle cx="270" cy="95" r="7" fill="#1f8a54"/></svg></div><div class="row"><span class="pill b">172 km</span><span class="pill b">2 hrs 10 mins</span><span class="pill g">≈ 0.15 t CO₂</span></div><div class="s" style="margin-top:8px">Pick-up: Bolton depot · 05:00<br>Drop-off: Daventry DC · one way<br>Hirer contact and site notes shown once accepted.</div></div>`);
 pb.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{if(b.dataset.j==="0")accepted=true;b.outerHTML=`<span class="pill g" style="display:inline-block;margin-top:8px">Accepted ✓</span>`;toast("Shift accepted")})},
-time(){pb.innerHTML=submitted?`<h3>Timesheet sent ✓</h3><div class="card"><div class="t">Tue 8 Dec · Sample Foods Ltd</div><div class="s">10.5 hours · £236.25 · waiting for hirer approval</div><div class="s" style="margin-top:6px">Once approved, the invoice goes out from your company automatically.<span class="nw">NEW</span></div></div><button class="btn alt" id="again">Log another shift</button>`:
+time(){pb.innerHTML=submitted?`<h3>Timesheet sent ✓</h3><div class="card"><div class="t">Tue 8 Dec · Sample Foods Ltd</div><div class="s">10.5 hours · £236.25 · waiting for hirer approval</div><div class="s" style="margin-top:6px">Once approved, the invoice goes out from your company automatically.<span class="nw">NEW</span></div><button class="btn" id="invP">View invoice INV-0142 (PDF)</button></div><button class="btn alt" id="again">Log another shift</button>`:
 `<h3>Log a shift</h3><div class="card"><label>Date</label><select><option>Tue 8 Dec</option><option>Mon 7 Dec</option></select>
 <label>Hirer</label><select><option>Sample Foods Ltd</option><option>Example Logistics Ltd</option></select>
 <div class="row"><div style="flex:1"><label>Start</label><input value="06:00"></div><div style="flex:1"><label>Finish</label><input value="17:00"></div></div>
 <label>Breaks (mins)</label><div id="brks"><input value="30"></div><button type="button" class="sm alt" style="margin-top:6px" onclick="document.getElementById('brks').insertAdjacentHTML('beforeend','<input value=&quot;15&quot; style=&quot;margin-top:6px&quot;>')">+ Add another break</button><label>Vehicle reg</label><input value="EX21 MPL">
 <div class="row" style="margin-top:10px"><span class="s">10.5 hours × £22.50<span class="nw">NEW</span></span><b>£236.25</b></div>
 <button class="btn am" id="sub">Submit timesheet</button></div>`;
-if($("sub"))$("sub").onclick=()=>{submitted=true;toast("Timesheet sent to hirer");T.time()};if($("again"))$("again").onclick=()=>{submitted=false;T.time()}},
-exp(){pb.innerHTML=`<h3>Expenses</h3><div class="receipt" id="snap">📷<br><b>Snap a receipt</b><br><span class="s">We read it for you<span class="nw">NEW</span></span></div><div id="scan"></div>
-<div class="card"><div class="row"><div><div class="t">Nights out this month<span class="nw">NEW</span></div><div class="s">Logged for your accountant</div></div><div class="big" id="nn">${nights}</div></div><button class="btn alt" id="night">+ Log a night out</button></div>
-<h3>This month</h3>`+receipts.map(r=>`<div class="card row"><span class="t" style="font-weight:600">${r[0]}</span><b>${r[1]}</b></div>`).join("");
-$("snap").onclick=()=>{$("scan").innerHTML=`<div class="scan">✓ Read from receipt: <b>Diesel – Lymm services · £72.10</b> · 8 Dec<br><span class="s">Category: fuel · VAT £12.02</span><button class="btn" id="save">Save expense</button></div>`;$("save").onclick=()=>{receipts.unshift(["Diesel – Lymm services","£72.10"]);toast("Expense saved");T.exp()}};
-$("night").onclick=()=>{nights++;toast("Night out logged");T.exp()}},
+if($("sub"))$("sub").onclick=()=>{submitted=true;toast("Timesheet sent to hirer");T.time()};if($("invP"))$("invP").onclick=hirerInvoicePDF;if($("again"))$("again").onclick=()=>{submitted=false;T.time()}},
+exp(){pb.innerHTML=`<h3>Expenses</h3><div class="receipt" id="snap">📷<br><b>Snap a receipt</b><br><span class="s">Opens your camera. We read it for you<span class="nw">NEW</span></span></div><div id="scan"></div>
+<div class="card"><div class="row"><div><div class="t">Nights out this month<span class="nw">NEW</span></div><div class="s">Each one logged with its date</div></div><div class="big">${nights.length}</div></div>
+${nights.slice().sort().map(n=>`<div class="row" style="margin-top:6px"><span class="s">🌙 ${fmtD(n[0])}</span><span class="s">${n[1]||""}</span></div>`).join("")}
+<button class="btn alt" id="night">+ Log a night out</button></div>
+<h3>This month</h3>`+receipts.map(r=>`<div class="card row"><div><span class="t" style="font-weight:600">${r[0]}</span><div class="s">${r[2]} · ${r[3]}${r[4]?" · 📷 photo":""}</div></div><b>${gbp(r[1])}</b></div>`).join("")+`<button class="btn alt" id="expR">Download expense report (PDF)</button>`;
+$("expR").onclick=expensePDF;
+$("snap").onclick=()=>$("cam").click();
+$("cam").onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);e.target.value="";
+ $("scan").innerHTML=`<div class="scan"><img class="photo" src="${url}" alt="Receipt photo"><div style="margin-top:8px">✓ Read from your receipt – check and save:</div><label>What for</label><input id="xD" value="Diesel – Lymm services"><div class="row"><div style="flex:1"><label>Amount</label><input id="xA" value="72.10" inputmode="decimal"></div><div style="flex:1"><label>Category</label><select id="xC"><option>Fuel</option><option>Parking</option><option>Food</option><option>Tolls</option><option>Other</option></select></div></div><div class="s" style="margin-top:6px">VAT found: £12.02 · Date: 10 Dec</div><button class="btn" id="save">Save expense</button></div>`;
+ $("save").onclick=()=>{receipts.unshift([$("xD").value||"Receipt",parseFloat($("xA").value)||0,"10 Dec",$("xC").value,1]);toast("Expense saved with photo");T.exp()}};
+$("night").onclick=()=>{sheet(`<h3 style="margin-top:0">Log a night out</h3><label>Which night?</label><input type="date" id="nD" value="2026-12-09" max="2026-12-31"><label>Where did you stop? (optional)</label><input id="nW" placeholder="e.g. Orwell truckstop"><button class="btn" id="nOk">Log night out</button><button class="btn alt" onclick="closeSheet()">Cancel</button>`);
+ $("nOk").onclick=()=>{const d=$("nD").value;if(!d)return toast("Pick the date");if(nights.some(n=>n[0]===d)){toast("Already logged for "+fmtD(d));return}nights.push([d,$("nW").value.trim()]);closeSheet();toast("Night out logged for "+fmtD(d));T.exp()}}},
 chat(){pb.innerHTML=`<h3>Messages</h3>`+[["Your accountant","VAT return ready to check","2m"],["Agency desk","Shift Thu 10 Dec confirmed","1h"],["Office","Christmas cut-off reminder","1d"],["Help & support","Ask us anything","" ]].map(c=>`<div class="card row" data-c><div><div class="t">${c[0]}</div><div class="s">${c[1]}</div></div><span class="s">${c[2]}</span></div>`).join("")+`<div class="card"><div class="k">Your accountant</div><div class="s" style="margin:6px 0">Hi Dave, your VAT return is ready. Any questions, just ask.</div><input id="msg" placeholder="Type a message"><button class="btn" id="send">Send</button></div>`;
 $("send").onclick=()=>{const v=$("msg").value||"Thanks, will check tonight";$("msg").insertAdjacentHTML("beforebegin",`<div class="s" style="text-align:right;margin:6px 0;color:var(--navy)"><b>You:</b> ${v.replace(/</g,"&lt;")}</div>`);$("msg").value="";toast("Message sent")}},
 money(){pb.innerHTML=`<div class="card"><div class="k">Remittance · Fri 4 Dec</div><div class="big">£1,212.00</div><div class="s">From Example Logistics Ltd · 5 invoices paid</div></div>
 <div class="card"><div class="k">Your company this year<span class="nw">NEW</span></div><div class="row" style="margin-top:6px"><span class="s">Income</span><b>£38,420</b></div><div class="row"><span class="s">Expenses</span><b>£4,960</b></div><div class="row"><span class="s">Estimated tax to put aside</span><b style="color:var(--warn)">£6,110</b></div></div>
 <div class="card"><div class="row"><div><div class="t">VAT return · Oct–Dec<span class="nw">NEW</span></div><div class="s">Prepared by your accountant</div></div><span class="pill b" id="vs">Ready</span></div><button class="btn am" id="vat">Check and approve</button></div>
 <h3>Remittances</h3>${["4 Dec","27 Nov","20 Nov"].map((d,i)=>`<div class="card row"><span class="t" style="font-weight:600">📄 Remittance ${d}</span><span class="s">${["£1,212.00","£986.50","£1,104.25"][i]}</span></div>`).join("")}
-<div class="card row"><span class="s">Accountancy fee (this month)</span><b>£80.00</b></div>
-<button class="btn alt" id="rep">Download income report (PDF)</button><button class="btn alt" id="rep2" onclick="toast('Expense report downloaded')">Download expense report (PDF)</button>`;
-$("vat").onclick=()=>{$("vs").className="pill g";$("vs").textContent="Approved";$("vat").remove();toast("Approved – your accountant will file it")};$("rep").onclick=()=>toast("Report downloaded")}
+<h3>Invoices to hirers<span class="nw">NEW</span></h3><div class="card row"><div><span class="t" style="font-weight:600">INV-0142 · Sample Foods Ltd</span><div class="s">£283.50 inc VAT · made automatically</div></div><button class="lk" id="inv1">PDF</button></div>
+<h3>Your accountancy fee<span class="nw">NEW</span></h3><div class="card"><div class="row"><div><div class="t">December 2026</div><div class="s">£80.00 + VAT = £96.00 · due 15 Dec</div></div><span class="pill ${feePaid?"g":"a"}">${feePaid?"Paid":"Unpaid"}</span></div><div class="row" style="margin-top:8px"><button class="sm alt" id="feeP">View invoice (PDF)</button>${feePaid?"":`<button class="sm ok" id="payNow">Pay now</button>`}</div></div>
+<button class="btn alt" id="rep">Download income report (PDF)</button><button class="btn alt" id="rep2">Download expense report (PDF)</button>`;
+$("inv1").onclick=hirerInvoicePDF;$("feeP").onclick=()=>feeInvoicePDF();$("rep2").onclick=expensePDF;
+if($("payNow"))$("payNow").onclick=()=>sheet(`<h3 style="margin-top:0">Pay £96.00</h3><div class="s">Accountancy fee · December 2026</div><div class="card row"><b> Apple Pay</b><span class="s">or card</span></div><button class="btn am" id="payGo">Pay £96.00</button><button class="btn alt" onclick="closeSheet()">Cancel</button>`)||($("payGo").onclick=()=>{feePaid=true;FEES[0][2]="Paid";paintFees();closeSheet();toast("Paid – thank you");T.money()});
+$("vat").onclick=()=>{$("vs").className="pill g";$("vs").textContent="Approved";$("vat").remove();toast("Approved – your accountant will file it")};$("rep").onclick=incomePDF}
 };
 function tab(t){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));T[t]()}
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
@@ -234,7 +309,45 @@ document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{TS[b.dataset.a][
 hts();$("post").onclick=()=>{$("post").textContent="✓ Sent to 9 matching drivers";$("post").style.background="#1f8a54";$("post").style.color="#fff"};
 // office
 const ACT=[["S. Sample Transport Ltd","CPC expired – can't be offered work","A"],["L. Demo Haulage Ltd","3 receipts missing for VAT","B"],["K. Test Logistics Ltd","Confirmation statement due 18 Dec","C"],["P. Example Freight Ltd","Hirer payment 14 days late","C"],["R. Sample HGV Ltd","Self assessment info not sent","D"]];
-$("act").innerHTML=ACT.map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td><button class="sm alt" onclick="this.textContent='✓ Chased';this.disabled=true">Chase</button></td></tr>`).join("");
+ACT.forEach(a=>{a.chased="";a.note="";a.hold=false});
+function noteEditor(cb){return v=>{}}
+function paintAct(){
+ $("act").innerHTML=ACT.filter(a=>!a.hold).map(a=>{const i=ACT.indexOf(a);return `<tr><td>${a[0]}${a.chased?`<div class="notes">✓ Chased ${a.chased}</div>`:""}${a.note?`<div class="notes">📝 ${a.note}</div>`:""}<div id="ne${i}"></div></td><td>${a[1]}</td><td>${a[2]}</td><td style="white-space:nowrap">${a.chased?"":`<button class="sm alt" data-ch="${i}">Chased</button> `}<button class="sm alt" data-nt="${i}">Add note</button>${a.note?` <button class="sm" data-oh="${i}">Move to On hold</button>`:""}</td></tr>`}).join("")||`<tr><td colspan="4" class="s">Nothing needs action 🎉</td></tr>`;
+ const H=ACT.filter(a=>a.hold);$("holdN").textContent=H.length?"· "+H.length:"";
+ $("hold").innerHTML=H.map(a=>`<tr><td>${a[0]}<div class="notes">${a[1]}</div></td><td>📝 ${a.note}<div class="notes">On hold since ${a.holdOn}</div></td><td><button class="sm alt" data-back="${ACT.indexOf(a)}">Back to needs action</button></td></tr>`).join("")||`<tr><td colspan="3" class="s">Nothing on hold.</td></tr>`;
+ document.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{ACT[b.dataset.ch].chased="10 Dec by Office";paintAct();toast("Marked as chased")});
+ document.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{const i=b.dataset.nt;$("ne"+i).innerHTML=`<div style="display:flex;gap:4px;margin-top:6px"><input id="nt${i}" placeholder="e.g. Waiting on hirer to pay" value="${ACT[i].note||""}" style="padding:6px;font-size:12px"><button class="sm ok" id="ns${i}">Save</button></div>`;$("nt"+i).focus();$("ns"+i).onclick=()=>{ACT[i].note=($("nt"+i).value.trim()||"").replace(/</g,"&lt;")+" · 10 Dec";paintAct();toast("Note saved")}});
+ document.querySelectorAll("[data-oh]").forEach(b=>b.onclick=()=>{const a=ACT[b.dataset.oh];a.hold=true;a.holdOn="10 Dec";paintAct();toast("Moved to On hold")});
+ document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{ACT[b.dataset.back].hold=false;paintAct();toast("Back in needs action")});
+}
+paintAct();
+// accountant workload
+const WL=[["Accountant A",92,[]],["Accountant B",88,[["L. Demo Haulage Ltd","VAT return Sep–Nov","7 Dec",3],["J. Test Transport Ltd","Payroll RTI","5 Dec",5],["M. Example Ltd","Year-end accounts","30 Nov",10]]],["Accountant C",110,[["K. Test Logistics Ltd","Confirmation statement","2 Dec",8],["P. Example Freight Ltd","VAT return Sep–Nov","7 Dec",3],["T. Sample Ltd","Self assessment info","1 Dec",9],["W. Demo HGV Ltd","Year-end accounts","25 Nov",15],["A. Trial Haulage Ltd","VAT return Sep–Nov","7 Dec",3],["N. Example Ltd","Corporation tax payment","1 Dec",9],["G. Sample Freight Ltd","Payroll RTI","5 Dec",5]]],["Accountant D",110,[["R. Sample HGV Ltd","Self assessment info","4 Dec",6]]]];
+function paintWL(open){$("wl").innerHTML=WL.map((w,i)=>`<tr><td>${w[0]}</td><td>${w[1]}</td><td><span class="pill ${w[2].length?(w[2].length>4?"r":"a"):"g"} ${w[2].length?"ov":""}" ${w[2].length?`data-ov="${i}"`:""}>${w[2].length}</span></td></tr>`).join("");
+ document.querySelectorAll("[data-ov]").forEach(e=>e.onclick=()=>paintWL(+e.dataset.ov));
+ if(open==null){$("ovBox").innerHTML="";return}const w=WL[open];
+ $("ovBox").innerHTML=`<div class="card" style="margin-top:10px"><div class="row"><b>${w[0]} · overdue</b><button class="lk" id="ovX">Close</button></div><table style="margin-top:6px"><tr><th>Client</th><th>What's due</th><th>Late</th><th></th></tr>${w[2].map((o,j)=>`<tr><td>${o[0]}${o[4]?`<div class="notes">${o[4]}</div>`:""}<div id="on${j}"></div></td><td>${o[1]}<div class="notes">Due ${o[2]}</div></td><td><span class="pill r">${o[3]} days</span></td><td style="white-space:nowrap"><button class="sm alt" data-oc="${j}">Chased</button> <button class="sm alt" data-on="${j}">Add note</button></td></tr>`).join("")}</table></div>`;
+ $("ovX").onclick=()=>paintWL(null);
+ document.querySelectorAll("[data-oc]").forEach(b=>b.onclick=()=>{const o=w[2][b.dataset.oc];o[4]=(o[4]?o[4]+" · ":"")+"✓ Chased 10 Dec";paintWL(open);toast("Marked as chased")});
+ document.querySelectorAll("[data-on]").forEach(b=>b.onclick=()=>{const j=b.dataset.on;$("on"+j).innerHTML=`<div style="display:flex;gap:4px;margin-top:6px"><input id="oi${j}" placeholder="Note" style="padding:6px;font-size:12px"><button class="sm ok" id="os${j}">Save</button></div>`;$("os"+j).onclick=()=>{const o=w[2][j];o[4]=(o[4]?o[4]+" · ":"")+"📝 "+($("oi"+j).value.trim()||"Note").replace(/</g,"&lt;");paintWL(open);toast("Note saved")}});
+}
+paintWL(null);
+// monthly fees
+let feesSent=false;const FEES=[["D. Example Haulage Ltd","£96.00","Unpaid"],["S. Sample Transport Ltd","£96.00","Paid"],["L. Demo Haulage Ltd","£96.00","Overdue"],["K. Test Logistics Ltd","£96.00","Paid"],["P. Example Freight Ltd","£96.00","Unpaid"],["R. Sample HGV Ltd","£96.00","Paid"]];
+function paintFees(){$("fSent").textContent=feesSent?400:0;$("fPaid").textContent=feesSent?352+FEES.filter(f=>f[2]==="Paid").length-3:0;$("fUn").textContent=feesSent?41-(FEES[0][2]==="Paid"?1:0):0;$("fOv").textContent=feesSent?7:0;
+ if(feesSent&&$("feeRun")){$("feeRun").textContent="✓ December fee invoices sent to 400 drivers";$("feeRun").style.background="#1f8a54";$("feeRun").style.color="#fff"}
+ $("fees").innerHTML=feesSent?FEES.map((f,i)=>`<tr><td>${f[0]}</td><td>${f[1]}</td><td><span class="pill ${f[2]==="Paid"?"g":f[2]==="Overdue"?"r":"a"}">${f[2]}</span></td><td style="white-space:nowrap"><button class="lk" data-fp="${i}">PDF</button> ${f[2]!=="Paid"?`<button class="sm alt" data-fc="${i}">Chase</button>`:""}</td></tr>`).join(""):`<tr><td colspan="4" class="s">Not sent yet. One tap sends every driver their invoice as a PDF.</td></tr>`;
+ document.querySelectorAll("[data-fp]").forEach(b=>b.onclick=()=>feeInvoicePDF(String(418+(+b.dataset.fp))));
+ document.querySelectorAll("[data-fc]").forEach(b=>b.onclick=()=>{b.textContent="✓ Chased";b.disabled=true;toast("Reminder sent to "+FEES[b.dataset.fc][0])})}
+$("feeRun").onclick=()=>{feesSent=true;paintFees();toast("400 fee invoices sent")};paintFees();
+// deadlines
+const DL={cs:{title:"Confirmation statements",note:"Due dates pulled automatically from Companies House for every driver company. Reminders go out 30, 14 and 3 days before.",rows:[["K. Test Logistics Ltd","18 Dec","Reminded 3 times","r","No reply"],["D. Example Haulage Ltd","18 Jan","Reminded 30 days before","a","Waiting"],["S. Sample Transport Ltd","22 Jan","Driver: nothing changed","g","Ready to file"],["P. Example Freight Ltd","3 Feb","Driver: address changed","b","Check details"]]},
+vat:{title:"VAT returns",note:"Each company's VAT quarter is set once. The app chases missing receipts 2 weeks before quarter end and asks the driver to approve.",rows:[["L. Demo Haulage Ltd","7 Jan","3 receipts missing – chased","r","Waiting on driver"],["D. Example Haulage Ltd","7 Feb","Prepared","b","Driver to approve"],["R. Sample HGV Ltd","7 Feb","Driver approved","g","Ready to file"],["A. Trial Haulage Ltd","7 Mar","Quarter still open","a","Not started"]]},
+sa:{title:"Self assessment · 31 Jan",note:"Drivers get a simple checklist in the app. Anyone who hasn't sent their info is chased automatically every week.",counts:[["Not started",22,"r"],["Waiting on driver",42,"a"],["Ready to file",181,"b"],["Filed",155,"g"]]}};
+function paintDL(k){document.querySelectorAll("#dlTabs button").forEach(b=>b.classList.toggle("on",b.dataset.d===k));const d=DL[k];
+ $("dlBox").innerHTML=`<div class="s" style="margin:4px 0 6px">${d.note}</div>`+(d.counts?`<div class="flow">${d.counts.map(c=>`<div><b>${c[1]}</b><span>${c[0]}</span></div>`).join("")}</div><button class="btn alt" id="saCh" style="margin-top:8px">Chase the 64 not done yet</button>`:`<table>${d.rows.map(r=>`<tr><td>${r[0]}<div class="notes">${r[2]}</div></td><td>${r[1]}</td><td><span class="pill ${r[3]}">${r[4]}</span></td></tr>`).join("")}</table>`);
+ if($("saCh"))$("saCh").onclick=()=>{$("saCh").textContent="✓ Reminder sent to 64 drivers";$("saCh").disabled=true}}
+document.querySelectorAll("#dlTabs button").forEach(b=>b.onclick=()=>paintDL(b.dataset.d));paintDL("cs");
 // views
 document.querySelectorAll(".switch button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".switch button").forEach(x=>x.classList.toggle("on",x===b));["driver","hirer","office"].forEach(v=>$("v-"+v).hidden=v!==b.dataset.v)});
 tab("home");
