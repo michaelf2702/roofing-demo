@@ -172,6 +172,10 @@ body.desk .kpis{grid-template-columns:repeat(4,1fr)}
           <tr><td>Sam Sample</td><td><span class="pill g">Valid</span></td><td><span class="pill r">Expired</span></td><td><span class="pill g">Valid</span></td></tr>
           <tr><td>Lee Demo</td><td><span class="pill g">Valid</span></td><td><span class="pill g">Valid</span></td><td><span class="pill g">Valid</span></td></tr>
         </table>
+        <h3 style="margin-top:20px">Invoices<span class="nw">NEW</span></h3>
+        <div class="flow" style="grid-template-columns:repeat(3,1fr)"><div><b id="hDue">£1,184</b><span>To pay</span></div><div><b id="hOv">£283.50</b><span>Overdue</span></div><div><b>£9,952</b><span>Paid this month</span></div></div>
+        <table style="margin-top:8px"><tr><th>Invoice</th><th>Driver company</th><th>Amount</th><th>Status</th><th></th></tr><tbody id="hinv"></tbody></table>
+        <button class="btn alt" id="hStmt" style="margin-top:8px">Download December statement (PDF)</button>
       </div>
       <div>
         <h3>Post a shift</h3>
@@ -379,6 +383,13 @@ function paintFees(){$("fSent").textContent=feesSent?400:0;$("fPaid").textConten
  document.querySelectorAll("[data-fp]").forEach(b=>b.onclick=()=>feeInvoicePDF(String(418+(+b.dataset.fp))));
  document.querySelectorAll("[data-fc]").forEach(b=>b.onclick=()=>{b.textContent="✓ Chased";b.disabled=true;toast("Reminder sent to "+FEES[b.dataset.fc][0])})}
 $("feeRun").onclick=()=>{feesSent=true;paintFees();toast("400 fee invoices sent")};paintFees();
+// hirer invoices
+const HINV=[["INV-0142","D. Example Haulage Ltd","Tue 8 Dec",283.50,"Overdue"],["INV-0151","S. Sample Transport Ltd","Wed 9 Dec",302.40,"Due 23 Dec"],["INV-0153","L. Demo Haulage Ltd","Wed 9 Dec",297.00,"Due 23 Dec"],["INV-0155","K. Test Logistics Ltd","Thu 10 Dec",301.50,"Due 24 Dec"],["INV-0128","P. Example Freight Ltd","Tue 1 Dec",292.50,"Paid"]];
+function paintHinv(){$("hinv").innerHTML=HINV.map((v,i)=>`<tr><td>${v[0]}</td><td>${v[1]}<div class="notes">${v[2]}</div></td><td>${gbp(v[3])}</td><td><span class="pill ${v[4]==="Paid"?"g":v[4]==="Overdue"?"r":"a"}">${v[4]}</span></td><td style="white-space:nowrap"><button class="lk" data-hp="${i}">PDF</button> ${v[4]!=="Paid"?`<button class="sm alt" data-hpay="${i}">Mark paid</button>`:""}</td></tr>`).join("");
+ const due=HINV.filter(v=>v[4]!=="Paid").reduce((a,v)=>a+v[3],0);$("hDue").textContent=gbp(due);$("hOv").textContent=gbp(HINV.filter(v=>v[4]==="Overdue").reduce((a,v)=>a+v[3],0));
+ document.querySelectorAll("[data-hp]").forEach(b=>b.onclick=()=>{const v=HINV[b.dataset.hp],c=CL.find(x=>x.name===v[1])||ME;asCo(c,()=>pdf({title:"Invoice "+v[0],sub:"From "+c.name,brand:c.name,file:v[0]+"-Example-Logistics.pdf",meta:[["Bill to","Example Logistics Ltd, Bolton depot"],["From",c.name+", "+c.addr],["Shift",v[2]+" 2026"],["Status",v[4]]],cols:["Shift","Hours","Rate","Amount"],w:[90,30,30,32],rows:[[v[2]+" · Class 1",String((v[3]/1.2/22.5).toFixed(1)),"£22.50",gbp(+(v[3]/1.2).toFixed(2))]],totals:[["Subtotal",gbp(+(v[3]/1.2).toFixed(2))],["VAT 20%",gbp(+(v[3]-v[3]/1.2).toFixed(2))],["Total due",gbp(v[3])]],foot:"Pay to "+c.name+" · "+c.bank+" · Ref "+v[0]}))});
+ document.querySelectorAll("[data-hpay]").forEach(b=>b.onclick=()=>{HINV[b.dataset.hpay][4]="Paid";paintHinv();toast("Marked as paid – driver's remittance goes out")})}
+$("hStmt").onclick=()=>pdf({title:"Statement · December 2026",sub:"Example Logistics Ltd · Bolton depot",file:"Statement-Dec-2026-Example-Logistics.pdf",meta:[["Account","Example Logistics Ltd"],["Period","1–31 December 2026"],["Drivers used","14"],["Prepared","10 Dec 2026"]],cols:["Invoice","Driver company","Status","Amount"],w:[30,80,40,32],rows:HINV.map(v=>[v[0],v[1],v[4],gbp(v[3])]),totals:[["Paid",gbp(HINV.filter(v=>v[4]==="Paid").reduce((a,v)=>a+v[3],0))],["Still to pay",gbp(HINV.filter(v=>v[4]!=="Paid").reduce((a,v)=>a+v[3],0))]],foot:"Every driver invoice in one place, each one linked to its approved timesheet."});
 // all clients
 const WORDS=["Example","Sample","Demo","Test","Trial","Model"],KINDS=["Haulage","Transport","Logistics","Freight","HGV","Carriers","Driving Services"],FN=["Andy","Ben","Chris","Dave","Ed","Frank","Gary","Harry","Ian","Jack","Kev","Lee","Mark","Neil","Owen","Paul","Rob","Steve","Tom","Wayne"];
 const CL=[];(function(){let k=0;for(let i=0;CL.length<401;i++){const L="ABCDEFGHIJKLMNOPRSTW"[i%20],w=WORDS[Math.floor(i/20)%6],t=KINDS[Math.floor(i/120)%7];const name=`${L}. ${w} ${t} Ltd`;if(CL.some(c=>c.name===name))continue;const f=FN.find(n=>n[0]===L)||FN[i%20];const r=(i*7919)%1000;
@@ -399,7 +410,7 @@ function openCl(i){const c=CL[i];const doc=(label,fn)=>`<div class="row" style="
  $("cpX").onclick=()=>$("cp").innerHTML="";
  const F={inc:incomePDF,exp:expensePDF,inv:hirerInvoicePDF,r1:()=>remitPDF("4 Dec",1212),r2:()=>remitPDF("27 Nov",986.5),fee:()=>feeInvoicePDF(String(418+i)),vat:vatPDF};
  document.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>asCo(c,F[b.dataset.pf]));$("cp").scrollIntoView({behavior:"smooth",block:"start"})}
-$("cq").oninput=findCl;findCl();
+$("cq").oninput=findCl;findCl();paintHinv();
 // deadlines
 const DL={cs:{title:"Confirmation statements",note:"Due dates pulled automatically from Companies House for every driver company. Reminders go out 30, 14 and 3 days before.",rows:[["K. Test Logistics Ltd","18 Dec","Reminded 3 times","r","No reply"],["D. Example Haulage Ltd","18 Jan","Reminded 30 days before","a","Waiting"],["S. Sample Transport Ltd","22 Jan","Driver: nothing changed","g","Ready to file"],["P. Example Freight Ltd","3 Feb","Driver: address changed","b","Check details"]]},
 vat:{title:"VAT returns",note:"Each company's VAT quarter is set once. The app chases missing receipts 2 weeks before quarter end and asks the driver to approve.",rows:[["L. Demo Haulage Ltd","7 Jan","3 receipts missing – chased","r","Waiting on driver"],["D. Example Haulage Ltd","7 Feb","Prepared","b","Driver to approve"],["R. Sample HGV Ltd","7 Feb","Driver approved","g","Ready to file"],["A. Trial Haulage Ltd","7 Mar","Quarter still open","a","Not started"]]},
