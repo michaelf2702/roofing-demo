@@ -103,6 +103,12 @@ textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;
 .qr{width:120px;height:120px;margin:10px auto;background:repeating-conic-gradient(#1d1d1b 0 25%,#fff 0 50%) 0 0/20px 20px;border:6px solid #fff;outline:2px solid #1d1d1b}
 .slots{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.slots button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer}.slots button.on{background:var(--green);color:#fff;border-color:var(--green)}
 .sw{display:flex;justify-content:space-between;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px}
+.team-in{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.bkrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.bkrow b{font-size:14px}.src{font-size:10px;font-weight:700;padding:2px 7px;border-radius:9px;background:var(--cream);color:var(--green);margin-left:4px}
+.mini{border:1px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:4px 9px;font-size:12px;font-weight:700;cursor:pointer}
+.mini.ok{background:#d8efe0;border-color:#d8efe0;color:#226b3f}.mini.no{background:#f6d6d2;border-color:#f6d6d2;color:#9a2a22}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:8px}.frm input,.frm select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px}.frm .full{grid-column:1/-1}
 .tg{border:0;border-radius:12px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;background:#d8efe0;color:#226b3f}.tg.off{background:#f6d6d2;color:#9a2a22}
 </style>
 </head>
@@ -110,7 +116,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;
 <div class="top">
   <h1>The Kings Arms, Cartmel – app demo</h1>
   <p>A preview of the Kings Arms app with your current menu (Nov 2026). Drinks prices, orders and figures are examples only.</p>
-  <div class="switch"><button id="vGuest" class="on">Guest app</button><button id="vOwner">Owner view</button></div>
+  <div class="switch"><button id="vGuest" class="on">Guest app</button><button id="vTeam">Pub team</button><button id="vOwner">Owner (Neil)</button></div>
 </div>
 
 <div class="phone" id="phone">
@@ -118,7 +124,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;
     <div class="nm">The Kings Arms</div>
     <div class="sub">The Square, Cartmel · Celebrating 250 years, 1777–2027</div>
     <div class="tbl" id="tblTag">Table 7 · scanned</div>
-    <button class="ownbtn" id="ownBtn">Owner view</button>
+    <button class="ownbtn" id="ownBtn">Staff</button>
   </div>
   <div class="body" id="body"></div>
   <div class="cartbar" id="cartbar" hidden></div>
@@ -132,12 +138,44 @@ textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;
   <div class="toast" id="toast"></div>
 </div>
 
+<div class="owner" id="team" hidden>
+  <div class="team-in"><button class="back" id="tBack">← Guest app</button><button class="back" id="tOwn">Owner view →</button></div>
+  <h3 style="margin-top:0">Pub team · bookings &amp; service</h3>
+  <div style="font-size:12px;color:var(--muted);margin-top:-6px">For the family running the pub day to day. No takings or money figures here, those stay on Neil's owner view.</div>
+  <div class="cols">
+    <div>
+      <h3>Bookings</h3>
+      <select id="tDay" style="padding:7px;border-radius:8px;border:1px solid var(--line);font:inherit"></select>
+      <div id="tSum" style="font-size:13px;margin:8px 0;color:var(--muted)"></div>
+      <div id="tList"></div>
+    </div>
+    <div>
+      <h3>Add a booking <span style="font-weight:400;font-size:12px;color:var(--muted)">(phone or walk-in)</span></h3>
+      <div class="frm">
+        <select id="fDay"></select><select id="fTime"></select>
+        <input id="fName" placeholder="Name"><select id="fPpl"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select>
+        <input id="fTel" placeholder="Phone (optional)"><select id="fSrc"><option>Phone</option><option>Walk-in</option></select>
+        <input id="fNote" class="full" placeholder="Notes: dog, high chair, allergies, birthday…">
+        <button class="btn full" id="fAdd" style="margin:0">Add booking</button>
+      </div>
+      <h3 style="margin-top:20px">Live orders</h3>
+      <table><tr><th>Table</th><th>Order</th><th></th></tr><tbody id="tLive"></tbody></table>
+    </div>
+  </div>
+  <div class="cols">
+    <div><h3>Menu · tap to mark sold out</h3><div id="tSold"></div></div>
+    <div><h3>Sunday roast pre-orders · Sun 13 Dec</h3><table id="tRoast"></table>
+      <h3 style="margin-top:20px">Takeaway collections</h3><table id="tTake"></table></div>
+  </div>
+  <div class="demo">Example bookings for the demo only.</div>
+</div>
+
 <div class="owner" id="owner" hidden>
   <button class="back" id="backBtn">← Guest app</button>
   <h3 style="margin-top:0">Tonight at a glance</h3>
   <div class="kpis">
     <div class="kpi"><div class="v">£1,284</div><div class="l">App orders today</div></div>
-    <div class="kpi"><div class="v">46</div><div class="l">Covers booked tonight</div></div>
+    <div class="kpi"><div class="v" id="covK">46</div><div class="l">Covers booked tonight</div></div>
     <div class="kpi"><div class="v">7 min</div><div class="l">Avg time to table</div></div>
     <div class="kpi"><div class="v">212</div><div class="l">Rewards members</div></div>
   </div>
@@ -216,7 +254,7 @@ function checkout(){
  `<div class="item"><div class="t">Total</div><div class="price">£${tot.toFixed(2)}</div></div>
  <button class="btn" id="pay"> Pay £${tot.toFixed(2)}</button><button class="btn alt" id="back">Add more</button>`;
  $("back").onclick=()=>{setTab("order")};
- $("pay").onclick=()=>{LIVE.unshift(["7",cart.map(c=>c[0]+(c[2]?` (${c[2]})`:"")).join(", "),"new"]);paintLive();cart=[];stamps=Math.min(10,stamps+1);body.innerHTML=`<h3>Order sent ✓</h3><div class="card"><div class="t">Your order is with the bar and kitchen</div><div class="d" style="font-size:13px;color:var(--muted)">Drinks in about 3 minutes, food in about 15. We'll bring it to Table 7.</div></div><div class="card"><div class="when">Reward earned</div><div class="t">+1 stamp · ${stamps}/10</div></div>${reviewCard()}<button class="btn alt" id="again">Order something else</button>`;$("again").onclick=()=>setTab("order");wireReview()};
+ $("pay").onclick=()=>{LIVE.unshift(["7",cart.map(c=>c[0]+(c[2]?` (${c[2]})`:"")).join(", "),"new"]);paintLive();paintTeam();cart=[];stamps=Math.min(10,stamps+1);body.innerHTML=`<h3>Order sent ✓</h3><div class="card"><div class="t">Your order is with the bar and kitchen</div><div class="d" style="font-size:13px;color:var(--muted)">Drinks in about 3 minutes, food in about 15. We'll bring it to Table 7.</div></div><div class="card"><div class="when">Reward earned</div><div class="t">+1 stamp · ${stamps}/10</div></div>${reviewCard()}<button class="btn alt" id="again">Order something else</button>`;$("again").onclick=()=>setTab("order");wireReview()};
 }
 function events(){
  body.innerHTML=`<h3>What's on</h3>`+EVENTS.map(e=>`<div class="card"><div class="when">${e[0]}</div><div class="t">${e[1]}</div><div style="font-size:13px;color:var(--muted)">${e[2]}</div>${TIXN[e[1]]?`<button class="btn" data-tk="${TIXN[e[1]]}">Buy tickets · £${TIX[TIXN[e[1]]][2]}</button>`:""}<button class="btn alt" data-r="${e[0].split(" · ")[0]}">Book a table</button></div>`).join("")+`<div class="note">Example events for the demo</div>`;
@@ -230,17 +268,17 @@ function book(pre){
  ${pre?`<div class="card" style="margin-top:0"><div class="when">For the event</div><div class="t">${EVENTS.find(e=>e[0].startsWith(pre))[1]}</div></div>`:""}
  <label>Date</label><select>${days.map(d=>`<option ${d===pre?"selected":""}>${d}</option>`).join("")}</select>
  <label>Time</label><select>${times.map(t=>`<option ${t===(pre?"19:00":"12:30")?"selected":""}>${t}</option>`).join("")}</select>
- <label>People</label><select><option>2</option><option>4</option><option>6</option><option>8+</option></select>
+ <label>People</label><select id="gPpl"><option>2</option><option>4</option><option>6</option><option>8+</option></select>
  <div id="roastBox"></div>
- <label>Dogs coming?</label><select><option>No</option><option>Yes 🐕</option></select>
- <label>Name</label><input placeholder="Your name">
+ <label>Dogs coming?</label><select id="gDog"><option>No</option><option>Yes 🐕</option></select>
+ <label>Name</label><input id="gName" placeholder="Your name">
  <button class="btn" id="bk">Book table</button><div class="note">Deposits can be taken for big groups and event nights</div>`;
  const ro={};const dateSel=body.querySelector("select");
  const paintRoast=()=>{const box=$("roastBox");if(!dateSel.value.startsWith("Sun")){box.innerHTML="";return}
   box.innerHTML=`<div class="card"><div class="when">Sunday lunch</div><div class="t">Pre-order your roasts</div><div style="font-size:12px;color:var(--muted);margin-bottom:6px">Saves you waiting, and we'll never run out of yours.</div>${ROAST.map(r=>`<div class="sw" style="padding:8px 0"><div><b>${r[0]}</b><div style="font-size:12px;color:var(--muted)">${r[1]} · £${r[2].toFixed(2)}</div></div>${stepper(r[0].replace(/ /g,"_"),ro[r[0].replace(/ /g,"_")]||0)}</div>`).join("")}</div>`;
   wireSteppers(box,ro)};
  dateSel.onchange=paintRoast;paintRoast();
- $("bk").onclick=()=>{const pre=Object.entries(ro).filter(([,v])=>v>0);pre.forEach(([k,v])=>{const n=k.replace(/_/g," ");ROASTS[n]=(ROASTS[n]||0)+v});if(pre.length)paintOwnerExtras();
+ $("bk").onclick=()=>{const sels=body.querySelectorAll("select");BOOK.push({d:sels[0].value,t:sels[1].value,n:$("gName").value.trim()||"Guest",p:parseInt($("gPpl").value),note:$("gDog").value.startsWith("Yes")?"Dog coming 🐕":"",src:"App",st:""});paintTeam();const pre=Object.entries(ro).filter(([,v])=>v>0);pre.forEach(([k,v])=>{const n=k.replace(/_/g," ");ROASTS[n]=(ROASTS[n]||0)+v});if(pre.length)paintOwnerExtras();
  body.innerHTML=`<h3>Booked ✓</h3><div class="card"><div class="t">See you soon</div><div style="font-size:13px;color:var(--muted)">Confirmation sent by text and email. You can change or cancel in the app.</div>${pre.length?`<div class="inote" style="margin-top:6px">Roasts pre-ordered: ${pre.map(([k,v])=>v+"× "+k.replace(/_/g," ")).join(", ")}</div>`:""}</div><button class="btn alt" id="bb">Back</button>`;$("bb").onclick=()=>setTab("book")};
 }
 function loyalty(){
@@ -268,6 +306,8 @@ function paintOwnerExtras(){
  $("roastTbl").innerHTML=`<tr><th>Roast</th><th>Pre-ordered</th></tr>`+Object.entries(ROASTS).map(([k,v])=>`<tr><td>${k}</td><td><b>${v}</b></td></tr>`).join("")+`<tr><td><b>Total</b></td><td><b>${Object.values(ROASTS).reduce((a,b)=>a+b,0)}</b></td></tr>`;
  $("tixTbl").innerHTML=`<tr><th>Event</th><th>Sold</th><th>Taken</th></tr>`+Object.entries(TIX).map(([k,[n,cap,p]])=>`<tr><td>${k}</td><td>${n} / ${cap}</td><td>£${(n*p).toLocaleString()}</td></tr>`).join("");
  $("takeTbl").innerHTML=`<tr><th>Collect</th><th>Name</th><th>Order</th></tr>`+TAKE.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td></tr>`).join("");
+ $("tSold").innerHTML=$("soldList").innerHTML;$("tRoast").innerHTML=$("roastTbl").innerHTML;$("tTake").innerHTML=$("takeTbl").innerHTML;
+ $("tSold").querySelectorAll("[data-sold]").forEach(b=>b.onclick=()=>{const n=b.dataset.sold;SOLD.has(n)?SOLD.delete(n):SOLD.add(n);paintOwnerExtras();toast(SOLD.has(n)?n+" hidden from the menu":n+" back on the menu")});
 }
 function stepper(id,v){return `<div class="qty"><button type="button" data-dn="${id}">−</button><b id="q-${id}">${v}</b><button type="button" data-up="${id}">+</button></div>`}
 function wireSteppers(root,obj,cb){root.querySelectorAll("[data-up],[data-dn]").forEach(b=>b.onclick=()=>{const k=b.dataset.up||b.dataset.dn;obj[k]=Math.max(0,(obj[k]||0)+(b.dataset.up?1:-1));root.querySelector("#q-"+CSS.escape(k)).textContent=obj[k];cb&&cb()})}
@@ -301,8 +341,30 @@ function paintLive(){$("live").innerHTML=LIVE.slice(0,6).map(l=>`<tr><td>${l[0]}
 paintLive();
 paintOwnerExtras();
 $("bars").innerHTML=[["Tue",38],["Wed",45],["Thu",52],["Fri",88],["Sat",100],["Sun",74]].map(d=>`<div style="height:${d[1]}%"><span>${d[0]}</span></div>`).join("");
-function view(o){$("phone").hidden=o;$("owner").hidden=!o;$("vGuest").classList.toggle("on",!o);$("vOwner").classList.toggle("on",o)}
-$("vGuest").onclick=()=>view(false);$("ownBtn").onclick=()=>view(true);$("backBtn").onclick=()=>view(false);$("vOwner").onclick=()=>view(true);
+const BDAYS=["Fri 11 Dec","Sat 12 Dec","Sun 13 Dec","Tue 15 Dec","Wed 16 Dec","Thu 17 Dec","Fri 18 Dec","Sat 19 Dec","Thu 31 Dec"];
+const BOOK=[{d:"Fri 11 Dec",t:"12:30",n:"Hargreaves",p:2,note:"",src:"App",st:"in"},{d:"Fri 11 Dec",t:"13:00",n:"Pickering",p:4,note:"High chair",src:"Phone",st:""},{d:"Fri 11 Dec",t:"18:00",n:"Atkinson",p:6,note:"Birthday 🎂",src:"App",st:""},{d:"Fri 11 Dec",t:"18:30",n:"Walsh",p:2,note:"Dog coming 🐕",src:"App",st:""},{d:"Fri 11 Dec",t:"19:00",n:"Benson",p:4,note:"Nut allergy",src:"Phone",st:""},{d:"Fri 11 Dec",t:"19:30",n:"Dixon",p:8,note:"Acoustic night",src:"App",st:""},{d:"Fri 11 Dec",t:"20:00",n:"Lund",p:2,note:"",src:"Walk-in",st:""},{d:"Sat 12 Dec",t:"12:00",n:"Fell walkers",p:10,note:"Muddy boots, by the fire",src:"Phone",st:""},{d:"Sat 12 Dec",t:"19:00",n:"Cross",p:4,note:"",src:"App",st:""},{d:"Sun 13 Dec",t:"13:00",n:"Holden",p:6,note:"Roasts pre-ordered",src:"App",st:""},{d:"Sun 13 Dec",t:"14:00",n:"Nolan",p:4,note:"Dog coming 🐕",src:"App",st:""}];
+function paintTeam(){
+ const day=$("tDay").value||BDAYS[0];
+ const l=BOOK.filter(b=>b.d===day).sort((a,b)=>a.t<b.t?-1:1);
+ const cov=l.reduce((a,b)=>a+b.p,0);
+ $("tSum").innerHTML=`<b>${l.length}</b> bookings · <b>${cov}</b> covers`;
+ $("covK").textContent=BOOK.filter(b=>b.d===BDAYS[0]).reduce((a,b)=>a+b.p,0);
+ $("tList").innerHTML=l.length?l.map(b=>{const i=BOOK.indexOf(b);return `<div class="bkrow"><div><b>${b.t}</b> · ${b.n} · ${b.p} people<span class="src">${b.src}</span>${b.note?`<div style="font-size:12px;color:var(--muted)">${b.note}</div>`:""}</div><div>${b.st==="in"?'<button class="mini ok">Arrived ✓</button>':b.st==="no"?'<button class="mini no">No-show</button>':`<button class="mini" data-in="${i}">Arrived</button> <button class="mini" data-no="${i}">No-show</button>`}</div></div>`}).join(""):'<div style="font-size:13px;color:var(--muted)">No bookings yet.</div>';
+ $("tList").querySelectorAll("[data-in]").forEach(x=>x.onclick=()=>{BOOK[x.dataset.in].st="in";paintTeam()});
+ $("tList").querySelectorAll("[data-no]").forEach(x=>x.onclick=()=>{BOOK[x.dataset.no].st="no";paintTeam();toast("Marked as no-show")});
+ $("tLive").innerHTML=LIVE.slice(0,6).map((o,i)=>`<tr><td>${o[0]}</td><td>${o[1]}</td><td>${o[2]==="done"?'<span class="pill p-done">Served</span>':`<button class="mini" data-adv="${i}">${o[2]==="new"?"Start":"Served"}</button>`}</td></tr>`).join("");
+ $("tLive").querySelectorAll("[data-adv]").forEach(x=>x.onclick=()=>{const o=LIVE[x.dataset.adv];o[2]=o[2]==="new"?"prep":"done";paintLive();paintTeam()});
+}
+function initTeam(){
+ const opts=BDAYS.map(d=>`<option>${d}</option>`).join("");$("tDay").innerHTML=opts;$("fDay").innerHTML=opts;
+ const tm=[];for(let h=12;h<=21;h++)for(const mm of ["00","30"])tm.push(`${h}:${mm}`);$("fTime").innerHTML=tm.map(t=>`<option ${t==="19:00"?"selected":""}>${t}</option>`).join("");
+ $("tDay").onchange=paintTeam;
+ $("fAdd").onclick=()=>{const n=$("fName").value.trim();if(!n)return toast("Add a name");BOOK.push({d:$("fDay").value,t:$("fTime").value,n,p:parseInt($("fPpl").value),note:$("fNote").value.trim(),src:$("fSrc").value,st:""});$("tDay").value=$("fDay").value;["fName","fTel","fNote"].forEach(k=>$(k).value="");paintTeam();toast("Booking added for "+n)};
+ paintTeam();
+}
+initTeam();
+function view(v){$("phone").hidden=v!=="guest";$("owner").hidden=v!=="owner";$("team").hidden=v!=="team";$("vGuest").classList.toggle("on",v==="guest");$("vOwner").classList.toggle("on",v==="owner");$("vTeam").classList.toggle("on",v==="team");if(v==="team")paintTeam();if(v==="guest"&&document.querySelector("#nav button.on")?.dataset.t==="order")setTab("order");window.scrollTo(0,0)}
+$("vGuest").onclick=()=>view("guest");$("ownBtn").onclick=()=>view("team");$("backBtn").onclick=()=>view("guest");$("vOwner").onclick=()=>view("owner");$("vTeam").onclick=()=>view("team");$("tBack").onclick=()=>view("guest");$("tOwn").onclick=()=>view("owner");
 order();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/kingsarms/sw.js",{scope:"/kingsarms/"}).catch(()=>{});
 </script>
