@@ -109,14 +109,14 @@ textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;
 <body>
 <div class="top">
   <h1>The Kings Arms, Cartmel – app demo</h1>
-  <p>A preview of what a Kings Arms app could look like. The menu, prices and figures are examples only.</p>
+  <p>A preview of the Kings Arms app with your current menu (Nov 2026). Drinks prices, orders and figures are examples only.</p>
   <div class="switch"><button id="vGuest" class="on">Guest app</button><button id="vOwner">Owner view</button></div>
 </div>
 
 <div class="phone" id="phone">
   <div class="hdr">
     <div class="nm">The Kings Arms</div>
-    <div class="sub">The Square, Cartmel · Freehouse</div>
+    <div class="sub">The Square, Cartmel · Celebrating 250 years, 1777–2027</div>
     <div class="tbl" id="tblTag">Table 7 · scanned</div>
     <button class="ownbtn" id="ownBtn">Owner view</button>
   </div>
@@ -152,7 +152,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;
       <h3 style="margin-top:30px">Best sellers</h3>
       <table><tr><th>Item</th><th>Sold</th></tr>
         <tr><td>Wainwright Amber (pint)</td><td>184</td></tr>
-        <tr><td>Slow-cooked lamb</td><td>61</td></tr>
+        <tr><td>Braised oxtail pie</td><td>61</td></tr>
         <tr><td>Fish &amp; chips</td><td>57</td></tr></table>
     </div>
   </div>
@@ -172,13 +172,18 @@ textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;
 
 <script>
 const MENU={
+ "Starters":[["Duck liver parfait","Maple glazed granola, blackcurrant curd, toasted sourdough",9,[]],["Soup of the day","Warm, crusty bread",8,[]],["Wild mushroom & white truffle risotto","Parmesan crisp, dressed rocket",9,["V"]],["Hand dived scallops","Parsnip crisp, black pudding crumb",12,[]],["King prawn thermidor","Garlic king prawns, brandy, Gruyère & parsley sauce, sourdough",11,[]],["Chicken wings","Cartmel Sticky Toffee, BBQ or salt & pepper",9,[]],["Smoked chorizo & cod fishcake","Roasted red pepper velouté, rocket, sourdough croutons",10,[]]],
+ "Mains":[["Braised oxtail pie","Creamy mash, seasonal greens, red wine jus",21,[]],["Fish & chips","Minted crushed peas, triple cooked chips, tartare sauce",18,[]],["Smashed Wagyu burger","Smoked bacon, Monterey Jack, house sauce, skin-on fries, slaw",19,[]],["Slow-cooked beef short rib","Creamy mash, seasonal greens, red wine jus",24,[]],["Pan-seared fresh hake","Celeriac fondant, artichoke purée, greens, mussel dashi",20,[]],["Wild mushroom & thyme pie","Creamy mash, seasonal greens, mushroom velouté",19,["V"]],["Pan-seared lamb rump","Dauphinoise, pea purée, charred greens, red wine jus",22,[]],["10oz ribeye steak","Onion loaf, roast cherry tomatoes, triple cooked chips, beef dripping sauce",29,[]],["Corn-fed chicken supreme","Dauphinoise, seasonal greens, chicken jus",19,[]],["Halloumi burger","Sweet chilli jam, slaw, skin-on fries",17,["V"]]],
+ "Sandwiches":[["Garlic pan seared chicken","Crispy pancetta, rocket, parmesan",16,[]],["Wiltshire ham","Branston Pickle and salad",15,[]],["Roasted root vegetables","With Gruyère cheese",16,["V"]],["Posh fish fingers","With tartare sauce",16,[]],["Medium rare sirloin beef","Red onion marmalade, peppercorn sauce",16,[]],["Roast pork","Stuffing, burnt apple purée",16,[]],["Cheese & red onion chutney","",15,["V"]]],
+ "Sides":[["Triple-cooked chips","",5,[]],["Skin-on fries","",5,[]],["Seasonal vegetables","",5,[]],["House salad","",5,[]],["Mac & cheese","",7,[]],["Bread & butter","",3,[]],["Halloumi fries","",8,[]],["Truffle & parmesan fries","",6,[]],["Peppercorn sauce","",3,[]],["Red wine jus","",3,[]],["Onion loaf","",6,[]]],
+ "Desserts":[["The King's sticky toffee pudding","Toffee sauce, Madagascan vanilla ice cream",8,["V"]],["Churros","Cinnamon sugar, sticky toffee caramel dip",8,["V"]],["Crumble of the day","Ice cream or crème anglaise",8,["V"]],["Biscoff cheesecake","Biscoff sauce, vanilla ice cream",8,["V"]],["Spiced ginger crème brûlée","Homemade shortbread",8,["V"]],["Ice cream","Per scoop, ask for today's flavours",2,["V"]]],
+ "Little guests":[["Crispy chicken bites","With chips and peas",6.5,["12 & under"]],["Mini fish & fries","Fish goujons, fries, peas",6.5,["12 & under"]],["Kids cheeseburger","With fries",6.5,["12 & under"]],["Kids mac & cheese","",6.5,["12 & under"]],["Sausage & mash","Peas and gravy",6.5,["12 & under"]],["Margherita pizza","Stone-baked",6.5,["12 & under"]],["Build your own brownie","Pick your toppings",4.5,["12 & under"]]],
+ "Dogs 🐾":[["Bark Sunday roast","",3,[]],["Bark large Sunday roast","",5,[]],["Dog welcome box","",5,[]],["Bark bangers","",3,[]],["Bark burgers","",3,[]],["Dog roast bowl","",4,[]],["Dog fish & chips bowl","",4,[]],["Paw scratchies","",2,[]],["Dog treats","",1.75,[]],["Bowl of water","On the house",0,[]]],
  "Ales":[["Wainwright Amber","Session bitter · 4%",4.9,["Handpump"]],["Wainwright Golden","Golden ale · 4.1%",4.9,["Handpump"]],["Unsworth's Yard guest","From the brewery across the yard",5.2,["Local"]],["Guest cask","Ask what's on today",5.2,["Changing"]]],
- "Mains":[["Slow-cooked lamb","Local lamb, mash, greens, gravy",22.5,["GF"]],["Fish & chips","Beer-battered haddock, peas, tartare",17.5,[]],["Mushroom gnocchi","Wild mushrooms, parmesan, herbs",16.0,["V"]],["Cumberland sausage","Mash, onion gravy",15.5,[]]],
- "Pudding":[["Sticky toffee pudding","Toffee sauce, vanilla ice cream",8.0,["V"]],["Cheese board","Local cheeses, chutney, crackers",11.0,["V"]]],
  "Soft":[["Coke / Diet Coke","",3.2,[]],["Fentimans lemonade","",3.6,["VG"]]]
 };
 const EVENTS=[["Fri 11 Dec · 9pm","Live music: acoustic night","Local acts by the fire. Free entry."],["Sat 12 Dec · 9pm","Live music: band night","Full band in the bar. Booking advised for food."],["Thu 17 Dec · 8pm","Christmas pub quiz","Teams of up to 6. £2 a head, winners take the pot."],["Thu 31 Dec · 8pm","New Year's Eve","Live music till late. Tickets in the app."]];
-let cat="Ales",cart=[],stamps=6;
+let cat="Starters",cart=[],stamps=6;
 const TIXN={"Christmas pub quiz":"Christmas pub quiz","New Year's Eve":"New Year's Eve"};
 const $=id=>document.getElementById(id), body=$("body");
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1600)}
@@ -249,9 +254,9 @@ document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>setTab(b.datas
 $("cartbar").onclick=checkout;
 
 // ===== extras: sold out, roast pre-order, reviews, tickets, takeaway =====
-const SOLD=new Set(["Cheese board"]);
-const ROAST=[["Roast beef","Yorkshire pudding, roasties, gravy",17.5],["Roast lamb","Mint sauce, roasties, gravy",18.5],["Roast pork","Crackling, apple sauce",16.5],["Nut roast","Vegetarian, with all the trimmings",15]];
-const ROASTS={"Roast beef":18,"Roast lamb":11,"Roast pork":9,"Nut roast":4};
+const SOLD=new Set(["Hand dived scallops"]);
+const ROAST=[["28 day dry aged sirloin","Goose fat roasties, cauliflower cheese, giant Yorkshire",17.95],["Corn fed chicken breast","Pigs in blankets, sage stuffing, red wine jus",16.95],["Pork loin","Crackling, stuffing, apple sauce, rich gravy",16.95],["Short rib of beef","Buttery mash, red wine jus",23],["Vegetarian dish of the day","Herb roasted potatoes, beetroot jus",15.95]];
+const ROASTS={"28 day dry aged sirloin":22,"Corn fed chicken breast":9,"Pork loin":11,"Short rib of beef":7,"Vegetarian dish of the day":3};
 const TIX={"New Year's Eve":[64,120,15],"Christmas pub quiz":[9,20,2]};
 const PIZZA=[["Margherita","Tomato, fior di latte, basil",11],["Pepperoni","Tomato, mozzarella, pepperoni",13],["Nduja & hot honey","Spicy nduja, mozzarella, chilli honey",14],["Roast veg & goat's cheese","Peppers, red onion, goat's cheese",13],["BBQ chicken","BBQ base, chicken, red onion, peppers",14]];
 const TAKE=[["18:00","Sarah M.","2× Margherita, Pepperoni"],["18:30","James T.","Nduja & hot honey"]];
@@ -291,7 +296,7 @@ function takeaway(){
   tCart=[];slot="";$("ta").onclick=()=>setTab("takeaway");wireReview()};
 }
 // owner
-const LIVE=[["4","2× Wainwright Amber, Slow-cooked lamb (peppercorn sauce on the side)","new"],["3","Fish & chips, Coke (no ice)","prep"],["12","Sticky toffee pudding ×2","prep"],["Bar","Guest cask ×4","done"],["5","Mushroom gnocchi, Fentimans","done"]];
+const LIVE=[["4","2× Wainwright Amber, 10oz ribeye (peppercorn sauce on the side)","new"],["3","Fish & chips, Coke (no ice)","prep"],["12","The King's sticky toffee pudding ×2","prep"],["Bar","Guest cask ×4, Bark bangers 🐾","done"],["5","Braised oxtail pie, Fentimans","done"]];
 function paintLive(){$("live").innerHTML=LIVE.slice(0,6).map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td><span class="pill p-${l[2]}">${{new:"New",prep:"Preparing",done:"Served"}[l[2]]}</span></td></tr>`).join("");}
 paintLive();
 paintOwnerExtras();
