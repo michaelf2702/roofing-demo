@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5a46"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Landlord">
+<link rel="manifest" href="/landlord/app/manifest.webmanifest"><link rel="apple-touch-icon" href="/landlord/app/apple-touch-icon.png"><link rel="icon" href="/landlord/app/icon-192.png">
+<title>Landlord App</title>
+<style>
+:root{--paper:#f5f4ef;--ink:#1d2622;--muted:#5f6b65;--line:#dcdfd8;--green:#1f5a46;--ok:#1f7a4d;--warn:#9a5b00;--bad:#b3261e;--amber:#e0a83a}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#d9ddd6;color:var(--ink);display:flex;justify-content:center}
+.app{width:100%;max-width:430px;height:100dvh;background:var(--paper);display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media(min-width:600px){body{padding:20px 0}.app{height:860px;border-radius:30px;box-shadow:0 0 0 9px #111,0 20px 50px rgba(0,0,0,.3)}}
+.hd{background:var(--green);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+.hd small{opacity:.75;font-size:12px}.hd h1{font-size:20px;margin-top:2px}
+.body{flex:1;overflow-y:auto;padding:12px 12px 20px}
+.nav{display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;border:0;background:none;padding:9px 0 10px;font-size:11px;color:var(--muted);cursor:pointer;position:relative}
+.nav button b{display:block;font-size:19px;margin-bottom:1px}
+.nav button.on{color:var(--green);font-weight:800}
+.nav .dot{position:absolute;top:5px;left:calc(50% + 8px);background:var(--bad);color:#fff;font-size:10px;font-weight:800;border-radius:9px;padding:1px 5px}
+h2{font-size:15px;margin:16px 2px 8px;color:var(--green)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:8px}
+.tap{cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.t{font-weight:700;font-size:15px}.s{font-size:13px;color:var(--muted);margin-top:2px}
+.item{display:flex;gap:10px;align-items:stretch}.bar{width:5px;border-radius:3px;flex:none}
+.bar.bad{background:var(--bad)}.bar.warn{background:var(--amber)}.bar.ok{background:var(--ok)}
+.pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:10px;white-space:nowrap}
+.p-ok{background:#d9efe2;color:#17603b}.p-warn{background:#fbecc9;color:#7a4a00}.p-bad{background:#f6d6d2;color:#9a2a22}.p-plain{background:#ecefe9;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:22px;color:var(--green)}.stat span{font-size:12px;color:var(--muted)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:15px;background:var(--green);color:#fff;cursor:pointer;margin-top:8px}
+.btn.alt{background:#fff;color:var(--green);border:1px solid var(--green)}.btn.red{background:var(--bad)}
+.btns{display:flex;gap:8px}.btns .btn{margin-top:8px}
+.sm{border:1px solid var(--green);background:#fff;color:var(--green);border-radius:10px;padding:7px 11px;font-weight:700;font-size:13px;cursor:pointer}
+.sm.go{background:var(--green);color:#fff}
+.sheet{position:absolute;inset:0;background:rgba(15,30,24,.45);display:flex;align-items:flex-end;z-index:10}
+.sheet .in{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:88%;overflow-y:auto}
+.sheet h3{font-size:18px;margin-bottom:4px;color:var(--green)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.kv:last-child{border:0}
+.kv span{color:var(--muted)}
+.toast{position:absolute;left:14px;right:14px;bottom:80px;background:var(--ok);color:#fff;font-weight:700;padding:12px 14px;border-radius:12px;z-index:20;font-size:14px}
+.photo{width:100%;max-height:170px;object-fit:cover;border-radius:10px;margin-top:8px}
+.note{font-size:12px;color:var(--muted);background:#f0efe8;border-radius:10px;padding:9px 11px;margin-top:8px}
+.more li{list-style:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hd"><small>Landlord App · demo</small><h1 id="title">Good morning</h1></div>
+  <div class="body" id="body"></div>
+  <div class="nav" id="nav"></div>
+  <div class="sheet" id="sheet" hidden><div class="in" id="sin"></div></div>
+  <div class="toast" id="toast" hidden></div>
+  <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const DAY=864e5,today=new Date();today.setHours(12,0,0,0);
+const addD=(d,n)=>new Date(d.getTime()+n*DAY);
+const addM=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x};
+const days=(a,b)=>Math.round((b-a)/DAY);
+const nice=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const short=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const gbp=n=>"£"+n.toLocaleString("en-GB");
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2300)}
+function sheet(h){$("sin").innerHTML=h;$("sheet").hidden=false;$("sin").scrollTop=0}
+function close_(){$("sheet").hidden=true}
+$("sheet").onclick=e=>{if(e.target.id==="sheet")close_()};
+
+const P=[
+ {id:"p1",addr:"14 Example Street",town:"Morecambe",type:"2-bed terrace",tenant:"J. Walker",tel:"07700 900111",rent:725,rd:1,start:addM(today,-26),lastRise:addM(today,-13),gas:addD(today,19),eicr:addM(today,30),epc:["D",addM(today,70)],dep:"Protected (DPS)",info:true},
+ {id:"p2",addr:"Flat 3, 8 Sample Road",town:"Lancaster",type:"1-bed flat",tenant:"R. Okoye",tel:"07700 900222",rent:650,rd:3,start:addM(today,-5),lastRise:addM(today,-5),gas:addM(today,7),eicr:addD(today,-6),epc:["C",addM(today,40)],dep:"Protected (TDS)",info:null},
+ {id:"p3",addr:"22 Demo Avenue",town:"Heysham",type:"3-bed semi",tenant:"The Brennan family",tel:"07700 900333",rent:950,rd:15,start:addM(today,-40),lastRise:addM(today,-9),gas:addM(today,4),eicr:addM(today,14),epc:["E",addD(today,45)],dep:"Protected (DPS)",info:false},
+ {id:"p4",addr:"5 Test Close",town:"Bolton-le-Sands",type:"2-bed bungalow",tenant:null,tel:"",rent:800,start:null,lastRise:null,gas:addM(today,10),eicr:addM(today,44),epc:["C",addM(today,90)],dep:"—",info:null}];
+const pr=id=>P.find(p=>p.id===id);
+let PETS=[{id:"q1",prop:"p2",pet:"Cat, 3 years old, indoor",got:addD(today,-12),ans:null},{id:"q2",prop:"p3",pet:"Small dog (cockapoo)",got:addD(today,-25),ans:null}];
+let REP=[{id:"r1",prop:"p1",lvl:"bad",what:"Water leak",desc:"Water coming through the kitchen ceiling under the bathroom.",at:new Date(Date.now()-35*6e4),log:[]},
+ {id:"r2",prop:"p3",lvl:"warn",what:"Damp and mould",desc:"Mould on the back bedroom ceiling, getting worse.",at:new Date(Date.now()-26*36e5),log:["Rang the tenant"]},
+ {id:"r3",prop:"p2",lvl:"ok",what:"Dripping tap",desc:"Bathroom tap drips all the time.",at:new Date(Date.now()-3*DAY),log:[]}];
+let RENT=P.filter(p=>p.start).map((p,i)=>{const due=new Date(today.getFullYear(),today.getMonth(),p.rd,12);return {p,due,st:due>today?"soon":i===1?"late":"paid"}});
+let SERVED=[{at:addD(today,-40),prop:"p1",what:"Gas safety certificate copy",how:"Email",proof:"Delivery receipt saved"}];
+let COSTS=[["2 Dec","22 Demo Avenue","Boiler service",95],["18 Nov","14 Example Street","Smoke alarms",42],["3 Nov","Flat 3, 8 Sample Road","Letting insurance",31]];
+const certState=d=>{const n=days(today,d);return n<0?"bad":n<=30?"warn":"ok"};
+const due=d=>{const n=days(today,d);return n<0?`${-n} days overdue`:n===0?"due today":`${n} days left`};
+const ago=d=>{const m=Math.round((Date.now()-d)/6e4);return m<60?m+" min ago":m<1440?Math.round(m/60)+" hours ago":Math.round(m/1440)+" days ago"};
+function nextRise(p){ // 52 weeks from when the last rise took effect AND 2 months' notice from today, on a rent day
+ const a=addD(p.lastRise,364),b=addM(today,2),d=a>b?a:b;let c=new Date(d.getFullYear(),d.getMonth(),p.rd,12);if(c<d)c=new Date(d.getFullYear(),d.getMonth()+1,p.rd,12);return c}
+
+function todo(){
+ const L=[];
+ P.forEach(p=>{
+  [["Gas safety check",p.gas],["Electrical report (EICR)",p.eicr]].forEach(([n,d])=>{const s=certState(d);if(s!=="ok")L.push({lvl:s,t:n+(s==="bad"?" overdue":" due soon"),s:p.addr+" · "+due(d),act:()=>book(p,n)})});
+  const e=certState(p.epc[1]);if(e!=="ok"&&days(today,p.epc[1])<60)L.push({lvl:"warn",t:"Energy certificate (EPC) runs out",s:p.addr+" · "+due(p.epc[1]),act:()=>book(p,"EPC")});
+  if(p.info===false)L.push({lvl:"bad",t:"Information Sheet not recorded",s:p.addr+" · give your tenant the government Information Sheet",act:()=>infoSheet(p)});
+ });
+ PETS.filter(q=>!q.ans).forEach(q=>{const by=addD(q.got,28);L.push({lvl:days(today,by)<=7?"bad":"warn",t:"Answer pet request: "+q.pet.split(",")[0],s:pr(q.prop).tenant+" · reply by "+short(by),act:()=>pet(q)})});
+ REP.filter(r=>r.lvl==="bad"&&!r.done).forEach(r=>L.push({lvl:"bad",t:"Emergency repair: "+r.what,s:pr(r.prop).addr+" · "+ago(r.at),act:()=>repair(r)}));
+ RENT.filter(r=>r.st==="late").forEach(r=>L.push({lvl:"bad",t:"Rent late: "+r.p.tenant,s:gbp(r.p.rent)+" was due "+short(r.due),act:()=>rentSheet(r)}));
+ L.push({lvl:"warn",t:"Landlord register opens 15 May 2027",s:"North West · £65 per property · get certificates ready",act:()=>go("more","reg")});
+ return L.sort((a,b)=>({bad:0,warn:1,ok:2})[a.lvl]-({bad:0,warn:1,ok:2})[b.lvl]);
+}
+let tab="home";
+function nav(){const n=todo().filter(x=>x.lvl==="bad").length,rp=REP.filter(r=>!r.done).length;
+ $("nav").innerHTML=[["home","🏠","Home",n],["props","🏘️","Properties",0],["rent","£","Rent",RENT.filter(r=>r.st==="late").length],["rep","🔧","Repairs",rp],["more","☰","More",0]].map(([k,i,l,c])=>`<button data-t="${k}" class="${tab===k?"on":""}"><b>${i}</b>${l}${c?`<span class="dot">${c}</span>`:""}</button>`).join("");
+ $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.t))}
+function go(t,sub){tab=t;close_();nav();({home,props,rent,rep,more})[t](sub);$("body").scrollTop=0}
+
+function home(){
+ $("title").textContent="Good morning";const L=todo(),paid=RENT.filter(r=>r.st==="paid").length,late=RENT.filter(r=>r.st==="late");
+ $("body").innerHTML=`<div class="stats"><div class="stat"><b>${paid}/${RENT.length}</b><span>Rents in this month</span></div><div class="stat"><b style="color:${late.length?"var(--bad)":"var(--green)"}">${gbp(late.reduce((a,r)=>a+r.p.rent,0))}</b><span>Rent late</span></div></div>
+ <h2>Needs doing (${L.length})</h2>`+L.map((x,i)=>`<div class="card tap item" data-i="${i}"><span class="bar ${x.lvl}"></span><div style="flex:1"><div class="t">${esc(x.t)}</div><div class="s">${esc(x.s)}</div></div><span style="color:var(--muted);align-self:center">›</span></div>`).join("")+`<div class="note">Rules based on the Renters' Rights Act 2025 (England). Demo with made-up properties. Must be checked by a solicitor before real use. Not legal advice.</div>`;
+ $("body").querySelectorAll("[data-i]").forEach(e=>e.onclick=()=>L[e.dataset.i].act())}
+
+function props(){$("title").textContent="Your properties";
+ $("body").innerHTML=P.map(p=>{const worst=[certState(p.gas),certState(p.eicr)].includes("bad")?"bad":[certState(p.gas),certState(p.eicr),days(today,p.epc[1])<60?"warn":"ok"].includes("warn")?"warn":"ok";
+  return `<div class="card tap" data-p="${p.id}"><div class="row"><div><div class="t">${p.addr}</div><div class="s">${p.town} · ${p.type}</div><div class="s">${p.tenant?p.tenant+" · "+gbp(p.rent)+" a month":"Empty · ready to let at "+gbp(p.rent)}</div></div><span class="pill p-${worst}">${worst==="ok"?"All good":worst==="warn"?"Due soon":"Action"}</span></div></div>`}).join("");
+ $("body").querySelectorAll("[data-p]").forEach(e=>e.onclick=()=>prop(pr(e.dataset.p)))}
+function prop(p){const c=(n,d)=>`<div class="kv"><span>${n}</span><span class="pill p-${certState(d)}">${certState(d)==="ok"?"Valid to "+nice(d):due(d)}</span></div>`;
+ sheet(`<h3>${p.addr}</h3><div class="s">${p.town} · ${p.type}</div>
+ <div class="card" style="margin-top:12px">${p.tenant?`<div class="kv"><span>Tenant</span><b>${p.tenant}</b></div><div class="kv"><span>Rent</span><b>${gbp(p.rent)} a month</b></div><div class="kv"><span>Deposit</span><b>${p.dep}</b></div><div class="kv"><span>Next rent rise allowed</span><b>${short(nextRise(p))}</b></div>`:`<div class="kv"><span>Status</span><b>Empty, ready to let</b></div>`}</div>
+ <div class="card">${c("Gas safety",p.gas)}${c("Electrical (EICR)",p.eicr)}<div class="kv"><span>Energy (EPC)</span><span class="pill p-${days(today,p.epc[1])<60?"warn":"ok"}">Band ${p.epc[0]} · to ${nice(p.epc[1])}</span></div></div>
+ ${p.tenant?`<div class="btns"><a class="btn alt" href="tel:${p.tel.replace(/ /g,"")}" style="text-align:center;text-decoration:none">📞 Call</a><button class="btn alt" id="pm">💬 Message</button></div><button class="btn" id="pr">Raise the rent</button>`:`<button class="btn" id="pl">Find a tenant</button>`}
+ <button class="btn alt" id="pc">Upload a certificate</button><button class="btn alt" onclick="close_()">Close</button>`);
+ if($("pm"))$("pm").onclick=()=>msg(p);if($("pr"))$("pr").onclick=()=>rise(p);if($("pl"))$("pl").onclick=()=>toast("Listing drafted – finish it on the laptop version");
+ $("pc").onclick=()=>{$("cam").onchange=e=>{if(e.target.files[0]){toast("Certificate saved to "+p.addr);e.target.value=""}};$("cam").click()}}
+function msg(p,txt){sheet(`<h3>Message ${esc(p.tenant)}</h3><div class="s">${p.addr}</div><label>Message</label><textarea id="mt" rows="5">${esc(txt||"Hi, ")}</textarea><button class="btn" id="ms">Send</button><button class="btn alt" onclick="close_()">Cancel</button><div class="note">Saved to the tenancy record with the date and time, so you have proof it was sent.</div>`);
+ $("ms").onclick=()=>{SERVED.unshift({at:today,prop:p.id,what:"Message: "+$("mt").value.slice(0,40),how:"App message",proof:"Read receipt"});close_();toast("Sent and logged")}}
+function rise(p){const d=nextRise(p),ok=d<=addD(today,60);
+ sheet(`<h3>Raise the rent</h3><div class="s">${p.addr} · ${p.tenant}</div>
+ <div class="card" style="margin-top:12px"><div class="kv"><span>Rent now</span><b>${gbp(p.rent)} a month</b></div><div class="kv"><span>Last rise took effect</span><b>${nice(p.lastRise)}</b></div><div class="kv"><span>52 weeks since last rise</span><b>${addD(p.lastRise,364)<=today?"✓ Yes":"From "+nice(addD(p.lastRise,364))}</b></div><div class="kv"><span>Earliest new rent can start</span><b>${nice(d)}</b></div></div>
+ <div class="note">Rent can only go up once every 52 weeks, counted from when the last rise took effect, and must start on a rent day. You must give at least 2 months' notice on the official Form 4A.</div>
+ <label>New rent (a month)</label><input id="nr" inputmode="numeric" value="${Math.round(p.rent*1.04/5)*5}">
+ <div class="s" id="pct" style="margin-top:6px"></div>
+ <button class="btn" id="rg">Fill in the official Form 4A</button><button class="btn alt" onclick="close_()">Cancel</button>`);
+ const up=()=>{const n=+$("nr").value||0;$("pct").textContent=n>p.rent?`Up ${gbp(n-p.rent)} (${((n/p.rent-1)*100).toFixed(1)}%). Keep evidence of local rents in case the tenant challenges it.`:"Enter a higher rent."};$("nr").oninput=up;up();
+ $("rg").onclick=()=>serve(p,"Form 4A rent increase to "+gbp(+$("nr").value)+" from "+nice(d))}
+function serve(p,what){sheet(`<h3>How are you serving it?</h3><div class="s">${esc(what)}</div><label>Served by</label><select id="sh"><option>Hand delivered</option><option>First class post</option><option>Email (tenant agreed to email)</option></select><label>Date served</label><input type="date" id="sd" value="${today.toISOString().slice(0,10)}"><button class="btn alt" id="sp">📷 Photo as proof (optional)</button><button class="btn" id="sv">Save proof of service</button><div class="note">The app keeps the form, date, method and your photo together. If it ever goes to a tribunal, it's all in one place.</div>`);
+ $("sp").onclick=()=>{$("cam").onchange=e=>{if(e.target.files[0]){$("sp").textContent="✓ Photo added";e.target.value=""}};$("cam").click()};
+ $("sv").onclick=()=>{SERVED.unshift({at:new Date($("sd").value+"T12:00"),prop:p.id,what,how:$("sh").value,proof:$("sp").textContent.startsWith("✓")?"Photo saved":"Logged"});close_();toast("Served and logged");nav()}}
+function book(p,what){sheet(`<h3>Book: ${what}</h3><div class="s">${p.addr}</div><label>Trader</label><select><option>Sparky Electrical (example)</option><option>North West Gas Safe (example)</option><option>Someone else</option></select><label>Preferred date</label><input type="date" value="${addD(today,3).toISOString().slice(0,10)}"><button class="btn" id="bk">Send booking request</button><button class="btn alt" onclick="close_()">Cancel</button><div class="note">Your tenant gets the date automatically, with the legal notice for access.</div>`);
+ $("bk").onclick=()=>{close_();toast("Booking request sent")}}
+function infoSheet(p){sheet(`<h3>Information Sheet</h3><div class="s">${p.addr} · ${p.tenant}</div><div class="note">Tenancies that started before 1 May 2026 needed the government's Renters' Rights Act Information Sheet. Send it now and log it.</div><button class="btn" id="is">Send it and log as given</button><button class="btn alt" onclick="close_()">Later</button>`);
+ $("is").onclick=()=>{p.info=true;SERVED.unshift({at:today,prop:p.id,what:"Information Sheet",how:"App message",proof:"Read receipt"});close_();toast("Sent and logged");go("home")}}
+function pet(q){const p=pr(q.prop),by=addD(q.got,28);
+ sheet(`<h3>Pet request</h3><div class="s">${p.tenant} · ${p.addr}</div><div class="card" style="margin-top:10px"><div class="kv"><span>Pet</span><b>${esc(q.pet)}</b></div><div class="kv"><span>Asked on</span><b>${nice(q.got)}</b></div><div class="kv"><span>Reply by</span><b>${nice(by)} (${due(by)})</b></div></div>
+ <div class="note">You have 28 days to reply and can't refuse without a good reason. You can ask the tenant to take out pet insurance.</div>
+ <button class="btn" id="py">Yes, with pet insurance</button><button class="btn alt" id="pn">No – give a reason</button>`);
+ $("py").onclick=()=>{q.ans="yes";SERVED.unshift({at:today,prop:p.id,what:"Pet request: yes",how:"App message",proof:"Read receipt"});close_();toast("Reply sent and logged");go(tab)};
+ $("pn").onclick=()=>{sheet(`<h3>Reason for saying no</h3><select id="rs"><option>Superior lease does not allow pets</option><option>Property not suitable for this pet</option><option>Other reason</option></select><label>Explain</label><textarea rows="3" placeholder="Be specific"></textarea><button class="btn" id="rsS">Send reply</button>`);$("rsS").onclick=()=>{q.ans="no";close_();toast("Reply sent and logged");go(tab)}}}
+
+function rent(){$("title").textContent="Rent · "+today.toLocaleDateString("en-GB",{month:"long"});
+ const tot=RENT.reduce((a,r)=>a+r.p.rent,0),got=RENT.filter(r=>r.st==="paid").reduce((a,r)=>a+r.p.rent,0);
+ $("body").innerHTML=`<div class="stats"><div class="stat"><b>${gbp(got)}</b><span>Received of ${gbp(tot)}</span></div><div class="stat"><b style="color:${RENT.some(r=>r.st==="late")?"var(--bad)":"var(--green)"}">${RENT.filter(r=>r.st==="late").length}</b><span>Late</span></div></div><h2>This month</h2>`+
+ RENT.map((r,i)=>`<div class="card tap" data-r="${i}"><div class="row"><div><div class="t">${r.p.tenant}</div><div class="s">${r.p.addr} · due ${short(r.due)}</div></div><div style="text-align:right"><b>${gbp(r.p.rent)}</b><br><span class="pill ${r.st==="paid"?"p-ok":r.st==="late"?"p-bad":"p-plain"}">${r.st==="paid"?"Received":r.st==="late"?`Late · ${days(r.due,today)} days`:"Not due yet"}</span></div></div></div>`).join("");
+ $("body").querySelectorAll("[data-r]").forEach(e=>e.onclick=()=>rentSheet(RENT[e.dataset.r]))}
+function rentSheet(r){sheet(`<h3>${r.p.tenant}</h3><div class="s">${r.p.addr}</div><div class="card" style="margin-top:10px"><div class="kv"><span>Rent</span><b>${gbp(r.p.rent)}</b></div><div class="kv"><span>Due</span><b>${nice(r.due)}</b></div><div class="kv"><span>Status</span><b>${r.st==="paid"?"Received":r.st==="late"?"Late":"Not due yet"}</b></div></div>
+ ${r.st!=="paid"?`<button class="btn" id="rp">Mark as received</button>`:""}${r.st==="late"?`<button class="btn alt" id="rr">Send a friendly reminder</button><div class="note">If rent stays unpaid, the arrears ground for a Section 8 notice needs at least 3 months' arrears and 4 weeks' notice. The laptop version walks you through it.</div>`:""}<button class="btn alt" onclick="close_()">Close</button>`);
+ if($("rp"))$("rp").onclick=()=>{r.st="paid";close_();toast("Marked as received");go(tab)};
+ if($("rr"))$("rr").onclick=()=>msg(r.p,`Hi, just a reminder that this month's rent of ${gbp(r.p.rent)} was due on ${short(r.due)}. Can you let me know when it's on its way? Thanks`)}
+
+function rep(){$("title").textContent="Repairs";
+ const open=REP.filter(r=>!r.done),done=REP.filter(r=>r.done);
+ $("body").innerHTML=`<button class="btn alt" id="nrp" style="margin-top:0">+ Log a repair</button><h2>Open (${open.length})</h2>`+(open.map(r=>`<div class="card tap item" data-r="${r.id}"><span class="bar ${r.lvl}"></span><div style="flex:1"><div class="t">${r.lvl==="bad"?"🚨 ":""}${esc(r.what)}</div><div class="s">${pr(r.prop).addr} · ${ago(r.at)}${r.log.length?" · "+esc(r.log[r.log.length-1]):" · nothing done yet"}</div></div></div>`).join("")||`<div class="card s">No open repairs 🎉</div>`)+
+ (done.length?`<h2>Fixed</h2>`+done.map(r=>`<div class="card"><div class="t">✓ ${esc(r.what)}</div><div class="s">${pr(r.prop).addr}</div></div>`).join(""):"")+`<div class="note">Tenants report repairs with photos from their own link. Emergencies come straight to the top.</div>`;
+ $("body").querySelectorAll("[data-r]").forEach(e=>e.onclick=()=>repair(REP.find(x=>x.id===e.dataset.r)));
+ $("nrp").onclick=()=>{sheet(`<h3>Log a repair</h3><label>Property</label><select id="np">${P.map(p=>`<option value="${p.id}">${p.addr}</option>`).join("")}</select><label>What's wrong?</label><input id="nw" placeholder="e.g. Boiler not working"><label>How urgent?</label><select id="nl"><option value="bad">Emergency (today)</option><option value="warn">Urgent (this week)</option><option value="ok" selected>Routine</option></select><button class="btn alt" id="nph">📷 Add a photo</button><button class="btn" id="ns">Save repair</button>`);
+  $("nph").onclick=()=>{$("cam").onchange=e=>{if(e.target.files[0]){$("nph").textContent="✓ Photo added";e.target.value=""}};$("cam").click()};
+  $("ns").onclick=()=>{REP.unshift({id:"r"+Date.now(),prop:$("np").value,lvl:$("nl").value,what:$("nw").value||"Repair",desc:"",at:new Date(),log:[]});close_();toast("Repair logged");go("rep")}}}
+function repair(r){const p=pr(r.prop);
+ sheet(`<h3>${r.lvl==="bad"?"🚨 Emergency: ":""}${esc(r.what)}</h3><div class="s">${p.addr} · ${p.tenant||""} · reported ${ago(r.at)}</div>${r.desc?`<div class="card" style="margin-top:10px">${esc(r.desc)}<div class="s" style="margin-top:6px">📷 Tenant sent photos</div></div>`:""}
+ ${r.log.length?`<div class="card">${r.log.map(l=>`<div class="kv"><span>✓</span><span>${esc(l)}</span></div>`).join("")}</div>`:""}
+ <div class="btns">${p.tel?`<a class="btn alt" href="tel:${p.tel.replace(/ /g,"")}" style="text-align:center;text-decoration:none">📞 Tenant</a>`:""}<button class="btn alt" id="rt">🔧 Send a trader</button></div>
+ <button class="btn" id="rf">Mark as fixed</button><button class="btn alt" onclick="close_()">Close</button>
+ ${r.what.toLowerCase().includes("damp")?`<div class="note">Damp and mould: under Awaab's Law you must investigate and act within set time limits. Log every step here.</div>`:""}`);
+ $("rt").onclick=()=>{r.log.push("Trader booked "+short(addD(today,1)));close_();toast("Trader booked and tenant told");go(tab)};
+ $("rf").onclick=()=>{r.done=true;close_();toast("Marked as fixed");go(tab)}}
+
+function more(sub){$("title").textContent="More";
+ if(sub==="reg"){return regSheet()}
+ const items=[["📝","Notices served","Proof of everything you've sent",noticesSheet],["🐾","Pet requests",PETS.filter(q=>!q.ans).length+" waiting for a reply",()=>{const q=PETS.find(x=>!x.ans);q?pet(q):toast("No pet requests waiting")}],["📈","Raise a rent","52-week check and Form 4A",()=>sheet(`<h3>Which property?</h3>`+P.filter(p=>p.tenant).map(p=>`<button class="btn alt" data-rp="${p.id}">${p.addr}</button>`).join(""))||document.querySelectorAll("[data-rp]").forEach(b=>b.onclick=()=>rise(pr(b.dataset.rp)))],["🏛️","Landlord register","North West opens 15 May 2027",regSheet],["💷","Costs and receipts","Snap a receipt for your tax return",costsSheet],["🔑","Tenant leaving","Check their notice date",leaveSheet],["💻","Full version","Tenancy set-up, applicants, inspections, Section 8 and more",()=>location.href="/landlord?full=1"]];
+ $("body").innerHTML=`<ul class="more">`+items.map((x,i)=>`<li class="card tap" data-m="${i}"><div class="row"><div><div class="t">${x[0]} ${x[1]}</div><div class="s">${x[2]}</div></div><span style="color:var(--muted)">›</span></div></li>`).join("")+`</ul>`;
+ $("body").querySelectorAll("[data-m]").forEach(e=>e.onclick=()=>items[e.dataset.m][3]())}
+function noticesSheet(){sheet(`<h3>Notices served</h3><div class="s">Kept with the date, method and proof</div>`+SERVED.map(s=>`<div class="card" style="margin-top:8px"><div class="t" style="font-size:14px">${esc(s.what)}</div><div class="s">${pr(s.prop).addr} · ${nice(s.at)} · ${esc(s.how)} · ${esc(s.proof)}</div></div>`).join("")+`<button class="btn alt" onclick="close_()">Close</button>`)}
+function regSheet(){sheet(`<h3>Landlord register</h3><div class="note">The government's "Register your rental property" service. Registration opens in the North West on 15 May 2027. It costs £65 per property per year, and you'll need gas, electrical and energy certificates.</div>`+P.map(p=>{const r=certState(p.gas)!=="bad"&&certState(p.eicr)!=="bad";return `<div class="kv"><span>${p.addr}</span><span class="pill ${r?"p-ok":"p-bad"}">${r?"Ready":"Certificate needed"}</span></div>`}).join("")+`<div class="kv"><span><b>Cost from May 2027</b></span><b>${gbp(65*P.length)} a year</b></div><button class="btn" onclick="toast('We will remind you when it opens');close_()">Remind me when it opens</button><button class="btn alt" onclick="close_()">Close</button>`)}
+function costsSheet(){const tot=COSTS.reduce((a,c)=>a+c[3],0);sheet(`<h3>Costs this tax year</h3><button class="btn" id="cs">📷 Snap a receipt</button><div id="cn"></div>`+COSTS.map(c=>`<div class="kv"><span>${c[0]} · ${esc(c[2])}<br><small>${c[1]}</small></span><b>${gbp(c[3])}</b></div>`).join("")+`<div class="kv"><span><b>Total so far</b></span><b>${gbp(tot)}</b></div><div class="note">Ready for your accountant or Making Tax Digital.</div><button class="btn alt" onclick="close_()">Close</button>`);
+ $("cs").onclick=()=>{$("cam").onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);e.target.value="";$("cn").innerHTML=`<img class="photo" src="${u}"><label>What for</label><input id="cw" value="Plumbing repair"><label>Property</label><select id="cp">${P.map(p=>`<option>${p.addr}</option>`).join("")}</select><label>Amount</label><input id="ca" value="120" inputmode="decimal"><button class="btn" id="csv">Save cost</button>`;$("csv").onclick=()=>{COSTS.unshift([short(today).slice(4),$("cp").value,$("cw").value,+$("ca").value||0]);toast("Cost saved");costsSheet()}};$("cam").click()}}
+function leaveSheet(){sheet(`<h3>Tenant leaving</h3><label>Which tenancy?</label><select id="lp">${P.filter(p=>p.tenant).map(p=>`<option value="${p.id}">${p.addr} · ${p.tenant}</option>`).join("")}</select><label>Date they gave notice</label><input type="date" id="ld" value="${today.toISOString().slice(0,10)}"><div class="card" id="lr" style="margin-top:10px"></div><button class="btn alt" onclick="close_()">Close</button>`);
+ const calc=()=>{const p=pr($("lp").value),d=new Date($("ld").value+"T12:00");const e=addM(d,2),rd=p.rd;let n=new Date(e.getFullYear(),e.getMonth(),rd,12);if(addD(n,-1)<e)n=new Date(e.getFullYear(),e.getMonth()+1,rd,12);const c=addD(n,-1);$("lr").innerHTML=`<div class="kv"><span>Tenancy can end on</span><b>${nice(c)}</b></div><div class="s" style="margin-top:6px">Tenants give at least 2 months' notice, ending at the end of a rent period.</div>`};$("lp").onchange=calc;$("ld").onchange=calc;calc()}
+
+go("home");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/landlord/app/sw.js",{scope:"/landlord/app/"}).catch(()=>{});
+</script>
+</body>
+</html>

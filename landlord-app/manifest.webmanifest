@@ -1,0 +1,2 @@
+{"name":"Landlord App – demo","short_name":"Landlord","start_url":"/landlord/app/","scope":"/landlord/app/","display":"standalone","orientation":"portrait","background_color":"#f5f4ef","theme_color":"#1f5a46",
+"icons":[{"src":"/landlord/app/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"/landlord/app/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
