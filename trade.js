@@ -15,11 +15,11 @@ const TRADE = {
 
   /* demo firm: fictional, clearly a demo */
   company: {
-    name: "Summit Roofing (demo)", contact: "Dan Hughes", address: "Unit 4, Example Business Park, Lancaster LA1 0AA",
+    name: "Summit Roofing (demo)", contact: "Dan Hughes", address: "Unit 4, Example Business Park, Preston PR1 0AA",
     phone: "01524 000000", mobile: "07700 900000", email: "quotes@summitroofing.example", website: "summitroofing.example",
     companyNo: "", vatNo: "", scheme: "", guarantee: "10 year workmanship guarantee on full re-roofs, 12 months on repairs",
     leadTime: "Usually 2–4 weeks, weather permitting", validDays: "30", paymentTerms: "25% deposit to book. Balance on completion.",
-    merchantName: "", merchantEmail: "", depositValue: 25,
+    merchantName: "Northern Roofing Supplies (demo)", merchantEmail: "", depositValue: 25,
     bankName: "Summit Roofing (demo)", sortCode: "00-00-00", accountNo: "12345678"
   },
   team: [["Dan", "Owner"], ["Sarah", "Office"], ["Lee", "Roofer"], ["Josh", "Roofer"], ["Kyle", "Roofer"]],
