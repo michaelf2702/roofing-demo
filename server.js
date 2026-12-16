@@ -42,6 +42,9 @@ app.use("/landlord/app", express.static(path.join(__dirname, "landlord-app"), { 
 
 /* PriceMyDoor shop preview: /pricemydoor (page, checkout and order emails in pricemydoor/routes.js) */
 require("./pricemydoor/routes")(app, express);
+
+/* SteelFlow AI demo for steel stockholders: /steelflow */
+app.use("/steelflow", express.static(path.join(__dirname, "steelflow"), { setHeaders: (r) => r.setHeader("Cache-Control", "no-cache") }));
 app.use("/hgv", express.static(path.join(__dirname, "hgv"), { setHeaders: (r) => r.setHeader("Cache-Control", "no-cache") }));
 /* Kings Arms pub app demo: installable on a phone (Add to Home Screen) at /kingsarms/ */
 app.use("/kingsarms", express.static(path.join(__dirname, "kingsarms"), { setHeaders: (r) => r.setHeader("Cache-Control", "no-cache") }));
