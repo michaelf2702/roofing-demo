@@ -51,6 +51,9 @@ app.use("/weddings", express.static(path.join(__dirname, "weddings"), { setHeade
 
 /* Made-up pub app demo for prospects: /pub (the Kings Arms one stays just for Neil) */
 app.use("/pub", express.static(path.join(__dirname, "pub"), { setHeaders: (r) => r.setHeader("Cache-Control", "no-cache") }));
+
+/* Marquee and event hire demo: /marquees */
+app.use("/marquees", express.static(path.join(__dirname, "marquees"), { setHeaders: (r) => r.setHeader("Cache-Control", "no-cache") }));
 app.use("/hgv", express.static(path.join(__dirname, "hgv"), { setHeaders: (r) => r.setHeader("Cache-Control", "no-cache") }));
 /* Kings Arms pub app demo: installable on a phone (Add to Home Screen) at /kingsarms/ */
 app.use("/kingsarms", express.static(path.join(__dirname, "kingsarms"), { setHeaders: (r) => r.setHeader("Cache-Control", "no-cache") }));

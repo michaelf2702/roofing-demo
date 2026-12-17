@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ivy &amp; Oak Marquees · marquee hire app demo</title>
+<meta name="description" content="Demo of a marquee and event hire firm's own app: customers build their event with a live price and layout, book and pay; the office sees enquiries, stock clashes, deliveries and invoices; the crew get their jobs and loading lists on their phones.">
+<meta name="theme-color" content="#24352c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#24302a;--deep:#24352c;--deep2:#33473b;--moss:#6f8a6c;--moss2:#e7eee4;--oat:#f6f1e7;--paper:#fffdf8;--line:#e6dccb;--brass:#b08a4a;--brass2:#f3e8d4;--muted:#767c74;--ok:#3d7a55;--ok2:#e3f1e8;--warn:#9a6a12;--warn2:#fbf0d9;--err:#a33a2c;--err2:#fbe6e2;--ig:#c13584;
+--serif:"Cormorant Garamond",Georgia,serif;--sans:Jost,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.5 var(--sans);color:var(--ink);background:var(--oat)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.banner{background:var(--brass2);color:#5a4313;font-size:12.5px;text-align:center;padding:6px 12px}
+.switch{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px;background:var(--deep)}
+.switch button{border:1px solid #4f6455;background:none;color:#e6ece3;border-radius:22px;padding:7px 15px;font-weight:500;font-size:13.5px}
+.switch button.on{background:var(--brass);border-color:var(--brass);color:#22180a}
+.side{display:none}.side.on{display:block}
+h1,h2,h3{font-family:var(--serif);font-weight:600}h1{font-size:34px;line-height:1.05;margin:0 0 4px}h2{font-size:24px;margin:0 0 10px}h3{font-size:19px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 16px}
+.flourish{display:block;margin:4px 0 14px}
+.ph{position:relative;overflow:hidden;border-radius:16px}.ph svg{position:absolute;inset:0;width:100%;height:100%}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .cap{position:absolute;left:12px;bottom:10px;background:rgba(255,253,248,.9);border-radius:10px;padding:3px 10px;font-size:12.5px;color:var(--deep)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.kpi{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.kpi b{display:block;font:600 30px/1.05 var(--serif)}.kpi span{font-size:12.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted);font-weight:500}
+.r{text-align:right}.num{font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:11.5px;font-weight:600;border-radius:10px;padding:2px 9px;white-space:nowrap}
+.c-new{background:#e8eef9;color:#2d4d86}.c-q{background:var(--brass2);color:#7a561a}.c-book{background:var(--ok2);color:var(--ok)}.c-warn{background:var(--warn2);color:var(--warn)}.c-err{background:var(--err2);color:var(--err)}.c-lost{background:#eee;color:#666}
+.src{font-size:11.5px;font-weight:600;border-radius:6px;padding:1px 6px;border:1px solid currentColor}.s-ig{color:var(--ig)}.s-web{color:#2d4d86}.s-app{color:var(--moss)}.s-email{color:#555}.s-ven{color:#8a6a2c}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 13px;font-weight:500;font-size:13.5px}.btn.p{background:var(--moss);border-color:var(--moss);color:#fff}.btn.g{background:var(--brass);border-color:var(--brass);color:#22180a}.btn.d{background:var(--deep);border-color:var(--deep);color:#fff}.btn.sm{padding:5px 10px;font-size:12.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+input[type=number],input[type=text],input[type=date],textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;max-width:90vw}.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(30,36,32,.45);display:none;place-items:center;z-index:60;padding:16px}.modal.on{display:grid}.sheet{background:var(--paper);border-radius:20px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+.prem{font:600 10.5px/1 var(--sans);letter-spacing:.06em;color:#fff;background:#8a6fb4;border-radius:6px;padding:3px 6px;margin-left:8px;vertical-align:4px}
+/* office */
+.office{display:grid;grid-template-columns:232px 1fr;min-height:calc(100vh - 92px)}
+.rail{background:var(--deep);color:#d3dbd1;padding:18px 12px;display:flex;flex-direction:column;gap:2px}
+.brand{padding:2px 10px 10px}.brand .n{font:600 26px/1 var(--serif);color:#fff}.brand small{display:block;font-size:11px;color:#aab6a7;letter-spacing:.14em;text-transform:uppercase;margin-top:6px}
+.rail .grp{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8f9c8c;padding:14px 10px 6px}
+.nav{display:flex;align-items:center;gap:9px;border:0;background:none;color:inherit;text-align:left;padding:8px 10px;border-radius:9px;width:100%;font-size:14.5px}.nav:hover{background:var(--deep2);color:#fff}.nav.on{background:var(--moss);color:#fff}
+.nav .n{margin-left:auto;font-size:11.5px;background:rgba(255,255,255,.16);border-radius:10px;padding:1px 7px}
+.rail .who{margin-top:auto;font-size:12.5px;color:#aab6a7;border-top:1px solid #45584b;padding:12px 10px 0}.rail .who b{display:block;color:#fff;font-weight:500}
+main{padding:24px 28px;overflow:auto;min-width:0}.sec{display:none}.sec.on{display:block}
+.inbox{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start}
+.list{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:var(--paper);padding:12px 14px}.item.on{background:var(--moss2)}.item .t{display:flex;justify-content:space-between;gap:8px}.item b{font-weight:600}.item small{color:var(--muted)}.item .m{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.fresh{animation:fresh 2.5s ease-out 1}@keyframes fresh{0%{background:#fff4cf}100%{background:var(--paper)}}
+.msg{background:var(--oat);border-radius:12px;padding:12px 14px;margin:10px 0;white-space:pre-wrap}
+.auto{border-left:3px solid var(--moss);background:var(--moss2);border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0;font-size:14px;white-space:pre-wrap}.auto b{display:block;font-size:12px;color:var(--moss);margin-bottom:4px;white-space:normal}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}.fact{background:var(--oat);border-radius:10px;padding:8px 10px}.fact span{display:block;font-size:11.5px;color:var(--muted)}.fact b{font-weight:600}
+.stockbar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;display:flex}.stockbar i{display:block;height:100%}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.day{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;min-height:150px}.day h4{margin:0 0 6px;font:600 15px/1 var(--serif)}
+.job{border-radius:8px;padding:6px 7px;font-size:12px;margin-bottom:6px;border-left:3px solid}.job.build{background:var(--brass2);border-color:var(--brass)}.job.ev{background:var(--moss2);border-color:var(--moss)}.job.down{background:#eceff4;border-color:#7a8aa3}
+/* phones */
+.phones{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;padding:18px}
+.phone{width:410px;max-width:100%;background:var(--paper);border:1px solid var(--line);border-radius:30px;overflow:hidden;box-shadow:0 12px 34px rgba(60,50,30,.1);height:840px;display:flex;flex-direction:column}
+.ph-top{position:relative;color:#fff;padding:20px 18px 16px;background:var(--deep);overflow:hidden}.ph-top .bg{position:absolute;inset:0;opacity:.32}.ph-top>*{position:relative}
+.ph-top .v{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#d8e0d5}.ph-top .nm{font:600 28px/1.1 var(--serif);margin-top:4px}.ph-top .d{color:#ecd9b2;font-size:13.5px}
+.ph-body{padding:14px;flex:1;overflow:auto;display:grid;gap:12px;align-content:start}
+.ph-tabs{display:flex;border-top:1px solid var(--line);background:var(--paper)}.ph-tabs button{flex:1;border:0;background:none;padding:9px 2px 11px;font-size:11px;color:var(--muted);font-weight:500}.ph-tabs button.on{color:var(--deep)}.ph-tabs i{display:block;font-style:normal;font-size:18px;margin-bottom:1px}
+.pcard{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff}
+.opt{display:flex;gap:7px;flex-wrap:wrap}.opt button{border:1px solid var(--line);background:#fff;border-radius:18px;padding:7px 11px;font-size:13px;font-weight:500}.opt button.on{background:var(--moss);color:#fff;border-color:var(--moss)}
+.styles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.sty{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;text-align:left;padding:0}.sty.on{outline:2px solid var(--brass);border-color:var(--brass)}.sty .ph{height:82px;border-radius:0}.sty div.t{padding:7px 9px;font-size:13px}.sty div.t b{display:block;font-weight:600}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.line:last-child{border:0}
+.qty{display:flex;align-items:center;gap:7px}.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:17px;line-height:1}.qty b{min-width:28px;text-align:center}
+.pricebar{position:sticky;bottom:0;background:var(--deep);color:#fff;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.pricebar b{font:600 26px/1 var(--serif);color:#ecd9b2}.pricebar .btn{color:var(--ink)}
+.track{display:grid;gap:0}.step{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}.step .dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--line);color:var(--muted)}.step.done .dot{background:var(--ok);color:#fff}.step.now .dot{background:var(--brass);color:#fff}
+.check{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);margin:0;color:var(--ink);font-size:14px}.check input{width:20px;height:20px;accent-color:var(--moss);margin-top:1px}
+canvas.sig{width:100%;height:120px;border:1px dashed var(--line);border-radius:12px;background:#fff;touch-action:none}
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.album .ph{aspect-ratio:1;border-radius:10px}
+@media(max-width:900px){.office{grid-template-columns:1fr}.rail{flex-direction:row;flex-wrap:wrap;padding:10px}.rail .grp,.rail .who,.brand small{display:none}.brand{width:100%}.nav{width:auto}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.inbox{grid-template-columns:1fr}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.wk{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:16px}}
+@media(max-width:500px){.phones{padding:0}.phone{border:0;border-radius:0;box-shadow:none;height:calc(100vh - 92px)}}
+</style>
+</head>
+<body>
+<div class="banner">Demo with a made-up hire firm, customers and prices. Nothing is sent to anyone.</div>
+<div class="switch"><button data-side="cust" class="on">Customer app</button><button data-side="office">Office</button><button data-side="crew">Crew app</button></div>
+
+<section class="side on" id="s-cust"><div class="phones"><div class="phone">
+  <div class="ph-top"><div class="bg" data-photo="evening"></div><div class="v">Ivy &amp; Oak Marquees</div><div class="nm" id="cTitle">Build your event</div><div class="d" id="cSub">Instant price · live layout · book online</div></div>
+  <div class="ph-body" id="cBody"></div>
+  <div class="ph-tabs" id="cTabs"><button data-ct="build" class="on"><i>⛺</i>Build</button><button data-ct="pkgs"><i>✨</i>Packages</button><button data-ct="plan"><i>📐</i>Layout</button><button data-ct="mine"><i>📦</i>My booking</button><button data-ct="pay"><i>💷</i>Payments</button></div>
+</div></div></section>
+
+<section class="side" id="s-office"><div class="office">
+  <nav class="rail"><div class="brand"><div class="n">Ivy &amp; Oak</div><small>Marquees · office</small></div>
+    <div class="grp">Sales</div><button class="nav on" data-sec="dash">Dashboard</button><button class="nav" data-sec="enq">Enquiries &amp; quotes <span class="n" id="nEnq">0</span></button>
+    <div class="grp">Operations</div><button class="nav" data-sec="week">This week</button><button class="nav" data-sec="stock">Stock <span class="n" id="nClash">0</span></button>
+    <div class="grp">Money</div><button class="nav" data-sec="inv">Invoices</button><button class="nav" data-sec="set">Prices &amp; settings</button>
+    <div class="who"><b>Jack, owner</b>Ivy &amp; Oak Marquees (demo)</div></nav>
+  <main><div class="sec on" id="dash"></div><div class="sec" id="enq"></div><div class="sec" id="week"></div><div class="sec" id="stock"></div><div class="sec" id="inv"></div><div class="sec" id="set"></div></main>
+</div></section>
+
+<section class="side" id="s-crew"><div class="phones"><div class="phone">
+  <div class="ph-top"><div class="bg" data-photo="build"></div><div class="v">Ivy &amp; Oak · crew</div><div class="nm">Morning, Liam</div><div class="d" id="crewSub"></div></div>
+  <div class="ph-body" id="crewBody"></div>
+  <div class="ph-tabs" id="crewTabs"><button data-wt="jobs" class="on"><i>🚚</i>Today</button><button data-wt="load"><i>📋</i>Loading</button><button data-wt="site"><i>📸</i>On site</button><button data-wt="sign"><i>✍️</i>Sign-off</button></div>
+</div></div></section>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div><div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const gbp=n=>'£'+Number(Math.round(n*100)/100).toLocaleString('en-GB',{minimumFractionDigits:(Math.round(n*100)%100)?2:0,maximumFractionDigits:2});
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2800)};
+const openModal=h=>{$('#sheet').innerHTML=h;$('#modal').classList.add('on')},closeModal=()=>$('#modal').classList.remove('on');
+const fmtD=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const FLOURISH=`<svg class="flourish" width="150" height="14" viewBox="0 0 150 14"><path d="M2 7 H58 M92 7 H148" stroke="#b08a4a"/><path d="M75 1 C70 7 70 7 75 13 C80 7 80 7 75 1Z" fill="#b08a4a"/><circle cx="64" cy="7" r="2" fill="#b08a4a"/><circle cx="86" cy="7" r="2" fill="#b08a4a"/></svg>`;
+
+/* ---------- painted scenes until real photos are added at img/<name>.jpg ---------- */
+function scene(k){const night=k==='evening';let g=`<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice"><rect width="400" height="240" fill="${night?'#3a4658':k==='build'?'#dfe6ea':'#f1e4cf'}"/>${night?'':`<circle cx="320" cy="60" r="26" fill="${k==='build'?'#fff':'#f7dfae'}" opacity=".9"/>`}<path d="M0 175 Q120 150 240 168 T400 160 V240 H0Z" fill="${night?'#26332b':'#9fb391'}"/><path d="M0 195 Q140 175 260 192 T400 186 V240 H0Z" fill="${night?'#1f2a23':'#8aa07c'}"/>`;
+ const tent=(x,y,w,h,fill)=>`<path d="M${x} ${y+h} V${y+h*.45} L${x+w*.5} ${y} L${x+w} ${y+h*.45} V${y+h}Z" fill="${fill}" stroke="#d9cdb7"/>`;
+ if(k==='trad'||k==='hero'||k==='evening'||k==='build')g+=tent(90,92,220,100,night?'#f5e7c9':'#fbf7ef')+`<path d="M90 137 H310" stroke="#d9cdb7"/>`+[0,1,2,3,4,5].map(i=>`<rect x="${104+i*34}" y="150" width="14" height="26" rx="7" fill="${night?'#f7d98f':'#e9e2d3'}"/>`).join('');
+ if(k==='clear'||k==='clearroof')g+=`<path d="M70 190 V120 L200 82 L330 120 V190Z" fill="${k==='clear'?'#fbf7ef':'rgba(220,235,240,.65)'}" stroke="#c9d2d6" stroke-width="2"/>`+[0,1,2,3,4].map(i=>`<path d="M${95+i*55} 190 V${115-i%2*4}" stroke="#c9d2d6"/>`).join('');
+ if(k==='stretch')g+=`<path d="M40 188 L90 110 Q200 70 310 110 L360 188 Q200 150 40 188Z" fill="#efe3cc" stroke="#cdbb98"/><path d="M90 110 V188 M310 110 V188 M200 84 V170" stroke="#8a6a3d" stroke-width="3"/>`;
+ if(k==='pagoda')g+=[70,165,260].map(x=>`<path d="M${x} 190 V140 L${x+35} 90 L${x+70} 140 V190Z" fill="#fbf7ef" stroke="#d9cdb7"/>`).join('');
+ if(night)for(let i=0;i<16;i++)g+=`<circle cx="${20+i*24}" cy="${36+Math.sin(i/2)*9}" r="2.6" fill="#ffe7a3"/>`;
+ if(k==='build')g+=`<rect x="300" y="160" width="70" height="32" rx="4" fill="#2f4a3a"/><circle cx="315" cy="194" r="7" fill="#333"/><circle cx="355" cy="194" r="7" fill="#333"/>`;
+ return g+'</svg>'}
+const photo=(k,cap,h)=>`<div class="ph" style="height:${h||140}px">${scene(k)}<img src="img/${k}.jpg" alt="" onerror="this.remove()">${cap?`<span class="cap">${esc(cap)}</span>`:''}</div>`;
+function fillBgs(){$$('[data-photo]').forEach(el=>{el.innerHTML=scene(el.dataset.photo)+`<img src="img/${el.dataset.photo}.jpg" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`})}
+
+/* ---------- catalogue and prices (DEMO) ---------- */
+const FIRM={name:'Ivy & Oak Marquees',addr:'Unit 4, Old Mill Yard, Brookfield, Lancashire (demo address)',email:'hello@ivyandoak.example',phone:'01234 765432',vat:'GB 987 6543 21 (demo)'};
+const STYLES=[{id:'trad',name:'Traditional pole',rate:9,desc:'Classic peaks, lined and dressed'},{id:'clear',name:'Clear-span frame',rate:12,desc:'No poles inside, any ground'},{id:'stretch',name:'Stretch tent',rate:14,desc:'Relaxed, open sides, festival feel'},{id:'clearroof',name:'Clear roof',rate:16,desc:'Dine under the stars'},{id:'pagoda',name:'Pagoda (5×5 m units)',rate:17,desc:'Chic, modular, great for bars'}];
+const SIZES=[[6,9],[6,12],[9,12],[9,15],[9,18],[12,18],[12,24],[15,24],[15,30]];
+const EVENTS={wedding:['Wedding',1.5],birthday:['Birthday party',1.2],garden:['Garden party',1.0],corporate:['Corporate event',1.3],christmas:['Christmas party',1.3],festival:['Festival / fete',0.9]};
+const ITEMS={
+ floor:[['Coconut matting (per m²)',2,'m2'],['Wooden floor (per m²)',9,'m2']],
+ light:[['Festoon lighting',120,'',4],['Fairy-light canopy',280,'',2],['Crystal chandelier',45,'',12],['Uplighters',15,'',40]],
+ heat:[['Patio heater',95,'',8],['Indirect space heater',220,'',3]],
+ furn:[['Round table (seats 10)',12,'',40],['Trestle table (seats 8)',10,'',30],['Chiavari chair',4.5,'',300],['Cross-back chair',4,'',150],['Folding chair',1.5,'',400],['Poseur table',10,'',20],['Lounge set (sofa + 2 chairs)',150,'',6]],
+ extra:[['Dance floor 4.8 × 4.8 m',350,'',2],['Mobile bar',180,'',3],['Stage 4 × 3 m',250,'',2],['Luxury toilet trailer',895,'',2],['Generator',250,'',3],['Lined walkway (per m)',12,'m',60]]};
+const STOCKCAP={};Object.values(ITEMS).flat().forEach(i=>{if(i[3])STOCKCAP[i[0]]=i[3]});
+let ev={type:'wedding',guests:110,style:'trad',size:null,date:'2027-06-19',miles:18,floor:'Wooden floor (per m²)',sel:{'Fairy-light canopy':1,'Patio heater':2,'Round table (seats 10)':11,'Chiavari chair':110,'Dance floor 4.8 × 4.8 m':1,'Mobile bar':1}};
+function needArea(){let a=ev.guests*EVENTS[ev.type][1];if(ev.sel['Dance floor 4.8 × 4.8 m'])a+=23*ev.sel['Dance floor 4.8 × 4.8 m'];if(ev.sel['Mobile bar'])a+=12;if(ev.sel['Stage 4 × 3 m'])a+=12;if(ev.sel['Lounge set (sofa + 2 chairs)'])a+=8*ev.sel['Lounge set (sofa + 2 chairs)'];return Math.ceil(a)}
+function suggestSize(){const a=needArea();return SIZES.find(s=>s[0]*s[1]>=a)||SIZES[SIZES.length-1]}
+function size(){return ev.size||suggestSize()}
+function quoteLines(){const s=size(),st=STYLES.find(x=>x.id===ev.style),area=s[0]*s[1];const L=[[`${st.name} marquee ${s[0]} × ${s[1]} m (${area} m²)`,1,area*st.rate]];
+ if(ev.floor){const f=ITEMS.floor.find(x=>x[0]===ev.floor);L.push([f[0].replace(' (per m²)','')+` (${area} m²)`,area,f[1]])}
+ Object.entries(ev.sel).forEach(([n,q])=>{if(!q)return;const it=Object.values(ITEMS).flat().find(x=>x[0]===n);if(it)L.push([n,q,it[1]])});
+ L.push(['Delivery, build and collection ('+ev.miles+' miles)',1,ev.miles<=15?95:ev.miles<=30?150:150+(ev.miles-30)*3]);return L}
+const tot=L=>L.reduce((a,l)=>a+l[1]*l[2],0);
+/* other bookings for stock clashes */
+let jobs=[
+ {id:'J-2041',cust:'Ellie & Sam Whitworth',type:'Wedding',date:'2027-06-12',guests:120,style:'clear',size:[12,18],place:'Hollins Farm, Garstang (demo)',status:'Booked',sel:{'Chiavari chair':140,'Round table (seats 10)':13,'Patio heater':4,'Fairy-light canopy':1,'Dance floor 4.8 × 4.8 m':1,'Mobile bar':1},paid:[true,false]},
+ {id:'J-2043',cust:'Brookfield Cricket Club',type:'Festival / fete',date:'2027-06-12',guests:250,style:'trad',size:[15,30],place:'Brookfield CC ground (demo)',status:'Booked',sel:{'Folding chair':200,'Chiavari chair':180,'Trestle table (seats 8)':20,'Mobile bar':1,'Generator':1,'Patio heater':3},paid:[true,true]},
+ {id:'J-2038',cust:'Harrison 50th',type:'Birthday party',date:'2027-06-05',guests:80,style:'stretch',size:[9,12],place:'Private garden, Longridge (demo)',status:'Booked',sel:{'Cross-back chair':80,'Round table (seats 10)':8,'Festoon lighting':2},paid:[true,false]},
+ {id:'J-2050',cust:'Northgate Tech summer party',type:'Corporate event',date:'2027-07-02',guests:180,style:'clearroof',size:[12,24],place:'Northgate HQ lawn (demo)',status:'Quote sent',sel:{'Poseur table':15,'Lounge set (sofa + 2 chairs)':4,'Mobile bar':2,'Stage 4 × 3 m':1},paid:[false,false]}];
+let enqs=[
+ {id:1,src:'ig',name:'Megan & Ollie',when:'Today 07:40',type:'Wedding',date:'2027-08-21',guests:100,msg:'Hiya! Do you have anything for 21 Aug 2027? 100 guests in my parents\' field, thinking clear roof 😍',stage:'new'},
+ {id:2,src:'web',name:'Sarah Patel',when:'Today 06:55',type:'Birthday party',date:'2027-05-29',guests:60,msg:'Built a quote on your site: stretch tent 9×12, festoons, 6 round tables. Can someone come and look at the garden?',stage:'new',built:true},
+ {id:3,src:'ven',name:'Larkspur Barn (venue)',when:'Yesterday 15:10',type:'Wedding',date:'2027-07-17',guests:140,msg:'Our couple wants a drinks marquee on the lawn for 140 guests. Pagodas? Referral from Emma at Larkspur.',stage:'quote'},
+ {id:4,src:'email',name:'Kirkby Rotary Club',when:'Mon 14 Dec',type:'Festival / fete',date:'2027-06-12',guests:300,msg:'Annual fete 12 June. Last year we had 2 traditional marquees. Same again please?',stage:'quote'},
+ {id:5,src:'ig',name:'Dan & Chloe',when:'Fri 11 Dec',type:'Christmas party',date:'2027-12-11',guests:90,msg:'Company Xmas do in our car park, heated clear-span for 90?',stage:'new'}];
+let selEnq=1,invSeq=3101,invoices=[{no:'IO-3098',job:'J-2041',title:'Booking deposit (30%)',items:[['Booking deposit for marquee hire on Sat 12 Jun 2027',1,2140]],date:'4 Oct 2026',paid:true,auto:true},{no:'IO-3099',job:'J-2043',title:'Full payment',items:[['Marquee hire, Brookfield CC fete',1,7360]],date:'1 Nov 2026',paid:true,auto:true},{no:'IO-3100',job:'J-2038',title:'Booking deposit (30%)',items:[['Booking deposit for marquee hire on Sat 5 Jun 2027',1,1185]],date:'20 Nov 2026',paid:true,auto:true}];
+let myBooking=null;
+
+/* ---------- layout plan (drawn from the choices) ---------- */
+function planSvg(sz,sel,guests,mini){const W=sz[1],H=sz[0],sc=Math.min(360/W,250/H),w=W*sc,h=H*sc;let g=`<svg viewBox="0 0 ${w+20} ${h+44}" width="100%" style="max-height:${mini?220:320}px"><rect x="10" y="10" width="${w}" height="${h}" rx="6" fill="#fbf7ef" stroke="#b08a4a" stroke-width="2"/>`;
+ let x0=10,used=0;
+ if(sel['Stage 4 × 3 m']){g+=`<rect x="${x0+4}" y="${10+h/2-2*sc}" width="${3*sc}" height="${4*sc}" fill="#cfc2aa"/><text x="${x0+4+1.5*sc}" y="${10+h/2}" font-size="9" text-anchor="middle" fill="#5a4a30">STAGE</text>`;used=3.5}
+ if(sel['Dance floor 4.8 × 4.8 m']){const dx=x0+4+used*sc+2;g+=`<rect x="${dx}" y="${10+h/2-2.4*sc}" width="${4.8*sc}" height="${4.8*sc}" fill="url(#chk)" stroke="#555"/><text x="${dx+2.4*sc}" y="${10+h/2+3}" font-size="9" text-anchor="middle" fill="#fff" style="paint-order:stroke" stroke="#333" stroke-width="2">DANCE</text>`;used+=5.3}
+ if(sel['Mobile bar'])g+=`<rect x="${10+w-2.2*sc}" y="${14}" width="${1.6*sc}" height="${Math.min(h-8,4*sc)}" fill="#8a6a3d"/><text x="${10+w-1.4*sc}" y="${14+Math.min(h-8,4*sc)+10}" font-size="9" text-anchor="middle" fill="#5a4a30">BAR</text>`;
+ const nT=sel['Round table (seats 10)']||0,nTr=sel['Trestle table (seats 8)']||0;const left=x0+4+used*sc+6,right=10+w-(sel['Mobile bar']?2.6*sc:0.5*sc),r=0.9*sc;
+ let cx=left+r,cy=14+r;let placed=0;for(let i=0;i<nT;i++){if(cx+r>right){cx=left+r;cy+=2.6*r}if(cy+r>10+h)break;g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#e7eee4" stroke="#6f8a6c"/>`;placed++;cx+=2.6*r}
+ for(let i=0;i<nTr;i++){if(cx+r>right){cx=left+r;cy+=2.6*r}if(cy+r>10+h)break;g+=`<rect x="${cx-r}" y="${cy-.4*sc}" width="${2*r}" height="${.8*sc}" fill="#e7eee4" stroke="#6f8a6c"/>`;cx+=2.6*r}
+ g+=`<defs><pattern id="chk" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#222"/><rect x="5" y="5" width="5" height="5" fill="#222"/><rect x="5" width="5" height="5" fill="#eee"/><rect y="5" width="5" height="5" fill="#eee"/></pattern></defs>`;
+ g+=`<text x="${10+w/2}" y="${h+28}" font-size="11" text-anchor="middle" fill="#767c74">${sz[0]} × ${sz[1]} m · ${guests} guests · ${nT} round tables${nT>placed?' (some outside the plan: go bigger)':''}</text></svg>`;return g}
+
+/* ---------- customer app ---------- */
+let ctab='build';
+const allItems=()=>Object.values(ITEMS).flat();
+function stockUsed(n,date,exclude){return jobs.filter(j=>j.date===date&&j.id!==exclude&&j.status!=='Lost').reduce((a,j)=>a+(j.sel[n]||0),0)}
+function cRender(){$$('#cTabs button').forEach(b=>b.classList.toggle('on',b.dataset.ct===ctab));
+ const L=quoteLines(),T=tot(L),s=size(),sug=suggestSize();
+ $('#cTitle').textContent=myBooking?'Your booking':'Build your event';$('#cSub').textContent=myBooking?`${EVENTS[ev.type][0]} · ${fmtD(ev.date)}`:'Instant price · live layout · book online';
+ const grp=(title,key)=>`<div class="pcard"><h3>${title}</h3>${ITEMS[key].map(([n,p,u,cap])=>{const q=ev.sel[n]||0,left=cap?cap-stockUsed(n,ev.date):99;return `<div class="line"><div>${esc(n)}<br><small style="color:var(--muted)">${gbp(p)}${u==='m'?' per m':' each'}${cap&&left<cap*0.25?` · <span style="color:${left<=q?'var(--err)':'var(--warn)'}">only ${Math.max(0,left)} left that day</span>`:''}</small></div><div class="qty">${q?`<button data-q="${esc(n)}" data-d="-1">−</button><b>${q}</b>`:''}<button data-q="${esc(n)}" data-d="1">+</button></div></div>`}).join('')}</div>`;
+ const H={
+ build:`<div class="pcard"><h3>1. Your event</h3><div class="opt">${Object.entries(EVENTS).map(([k,v])=>`<button class="${ev.type===k?'on':''}" data-type="${k}">${v[0]}</button>`).join('')}</div>
+  <div class="row" style="margin-top:6px"><div style="flex:1"><label>Guests</label><input type="number" id="cGuests" value="${ev.guests}" min="10" max="600"></div><div style="flex:1.3"><label>Date</label><input type="date" id="cDate" value="${ev.date}"></div><div style="flex:.9"><label>Miles away</label><input type="number" id="cMiles" value="${ev.miles}" min="0"></div></div></div>
+ <div class="pcard"><h3>2. Marquee style</h3><div class="styles">${STYLES.map(st=>`<button class="sty ${ev.style===st.id?'on':''}" data-style="${st.id}"><div class="ph">${scene(st.id==='clearroof'?'clearroof':st.id)}<img src="img/${st.id}.jpg" alt="" onerror="this.remove()"></div><div class="t"><b>${st.name}</b>${esc(st.desc)} · ${gbp(st.rate)}/m²</div></button>`).join('')}</div></div>
+ <div class="pcard"><h3>3. Size</h3><p style="margin:0 0 8px;font-size:13.5px">For ${ev.guests} guests at a ${EVENTS[ev.type][0].toLowerCase()} with your extras you need about <b>${needArea()} m²</b>. We suggest <b>${sug[0]} × ${sug[1]} m</b>.</p><div class="opt">${SIZES.map(z=>`<button class="${s[0]===z[0]&&s[1]===z[1]?'on':''}" data-size="${z.join('x')}">${z[0]}×${z[1]}${z===sug?' ★':''}</button>`).join('')}</div></div>
+ <div class="pcard"><h3>4. Flooring</h3><div class="opt"><button class="${!ev.floor?'on':''}" data-floor="">None (grass)</button>${ITEMS.floor.map(f=>`<button class="${ev.floor===f[0]?'on':''}" data-floor="${esc(f[0])}">${f[0].replace(' (per m²)','')} · ${gbp(f[1])}/m²</button>`).join('')}</div></div>
+ ${grp('5. Lighting','light')}${grp('6. Heating','heat')}${grp('7. Tables &amp; chairs','furn')}${grp('8. Dance floor, bar &amp; extras','extra')}
+ <div class="pricebar"><div><small style="opacity:.8">Your price inc VAT</small><br><b>${gbp(T)}</b></div><div class="row"><button class="btn" data-ct2="plan">See layout</button><button class="btn g" data-book>${myBooking?'Update':'Book'}</button></div></div>`,
+ pkgs:`${[['garden','Garden party','50 guests · stretch tent · festoons · poseurs',{type:'garden',guests:50,style:'stretch',sel:{'Festoon lighting':2,'Poseur table':6,'Folding chair':30,'Mobile bar':1}}],['birthday','Birthday party','80 guests · stretch tent · dance floor · bar',{type:'birthday',guests:80,style:'stretch',sel:{'Festoon lighting':2,'Round table (seats 10)':8,'Cross-back chair':80,'Dance floor 4.8 × 4.8 m':1,'Mobile bar':1}}],['wedding','Wedding','120 guests · traditional · lined · chandeliers',{type:'wedding',guests:120,style:'trad',sel:{'Fairy-light canopy':1,'Crystal chandelier':4,'Round table (seats 10)':12,'Chiavari chair':120,'Dance floor 4.8 × 4.8 m':1,'Mobile bar':1,'Patio heater':2,'Luxury toilet trailer':1}}],['corporate','Corporate','180 guests · clear roof · stage · lounge',{type:'corporate',guests:180,style:'clearroof',sel:{'Poseur table':15,'Lounge set (sofa + 2 chairs)':4,'Mobile bar':2,'Stage 4 × 3 m':1,'Uplighters':16,'Generator':1}}],['christmas','Christmas party','100 guests · clear-span · heated · festive lights',{type:'christmas',guests:100,style:'clear',sel:{'Fairy-light canopy':1,'Indirect space heater':2,'Round table (seats 10)':10,'Chiavari chair':100,'Dance floor 4.8 × 4.8 m':1,'Mobile bar':1}}]].map(([k,n,d,p])=>`<div class="pcard" style="padding:0;overflow:hidden">${photo(p.style==='clearroof'?'clearroof':p.style,'',110).replace('border-radius:16px','')}<div style="padding:12px 14px"><h3>${n}</h3><p style="margin:0 0 8px;color:var(--muted);font-size:13.5px">${d}</p><button class="btn g" data-pkg="${k}" style="width:100%">Start from this package</button></div></div>`).join('')}`,
+ plan:`<div class="pcard"><h3>Your layout</h3><p style="margin:0 0 8px;font-size:13.5px;color:var(--muted)">Drawn from your choices. Our team checks it on the site visit.</p>${planSvg(s,ev.sel,ev.guests)}</div>
+ <div class="pcard"><h3>Where will it go?</h3><p style="margin:0 0 8px;font-size:13.5px">Add a photo of your garden or field so we can plan access and the build.</p><label class="btn" style="display:block;text-align:center;margin:0">📷 Add a photo of the space<input type="file" accept="image/*" id="cSite" style="display:none"></label><div id="cSitePrev" style="margin-top:8px"></div>
+ <label>Anything we should know?</label><textarea rows="2" placeholder="e.g. Gate is 2.4 m wide, slight slope at the bottom, power in the garage"></textarea></div>`,
+ mine:myBooking?`<div class="pcard"><h3>${EVENTS[ev.type][0]} · ${fmtD(ev.date)}</h3><p style="margin:0;font-size:13.5px">${STYLES.find(x=>x.id===ev.style).name} ${s[0]} × ${s[1]} m for ${ev.guests} guests · booking ${myBooking.id}</p></div>
+ <div class="pcard"><h3>Your booking tracker</h3><div class="track">${[['Booking confirmed','Deposit received and your date is secured.','done'],['Site visit','Tue 2 Feb, 10:00 with Jack.','done'],['Equipment prepared','Everything checked and loaded the day before.','now'],['Delivery & build','Fri '+new Date(new Date(ev.date+'T12:00').getTime()-864e5).getDate()+' '+new Date(ev.date+'T12:00').toLocaleDateString('en-GB',{month:'short'})+', crew arrive 8:00.',''],['Event day','Enjoy it! Our on-call number is in your app.',''],['Collection','Monday morning. Nothing for you to do.','']].map((t,i)=>`<div class="step ${t[2]}"><div class="dot">${t[2]==='done'?'✓':i+1}</div><div><b>${t[0]}</b><br><small style="color:var(--muted)">${t[1]}</small></div>${t[2]==='done'?'<span class="chip c-book">Done</span>':t[2]==='now'?'<span class="chip c-q">Next</span>':''}</div>`).join('')}</div></div>
+ <div class="pcard"><h3>What's coming</h3>${quoteLines().map(l=>`<div class="line"><span>${l[1]>1?l[1]+' × ':''}${esc(l[0])}</span></div>`).join('')}</div>`:`<div class="pcard"><h3>No booking yet</h3><p style="margin:0 0 10px">Build your event and press Book. You'll see your tracker here.</p><button class="btn g" data-ct2="build">Build my event</button></div>`,
+ pay:myBooking?`${[['Deposit (30%)',Math.round(T*.3),true],['Balance (70%)',T-Math.round(T*.3),false]].map(p=>`<div class="pcard"><div class="row" style="justify-content:space-between"><div><b>${p[0]}</b><br><small style="color:var(--muted)">${p[2]?'Paid today':'Due 4 weeks before your event'}</small></div><div class="r"><b>${gbp(p[1])}</b><br>${p[2]?'<span class="chip c-book">Paid</span>':'<button class="btn sm p" data-cpay>Pay now</button>'}</div></div></div>`).join('')}
+ <div class="pcard"><h3>Your invoices</h3>${invoices.filter(v=>v.job===myBooking.id).map(v=>`<div class="line"><div><b>${v.no}</b> · ${esc(v.title)}<br><small style="color:var(--muted)">${v.date}</small></div><button class="btn sm" data-pdf="${v.no}">Download</button></div>`).join('')}</div>`:`<div class="pcard"><p style="margin:0">Your payments and invoices appear here once you've booked.</p></div>`};
+ $('#cBody').innerHTML=H[ctab];
+ const g=$('#cGuests');if(g){g.onchange=()=>{ev.guests=Math.max(10,+g.value||10);ev.size=null;cRender()};$('#cDate').onchange=e=>{ev.date=e.target.value;cRender()};$('#cMiles').onchange=e=>{ev.miles=Math.max(0,+e.target.value||0);cRender()}}
+ const site=$('#cSite');if(site)site.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#cSitePrev').innerHTML=`<img src="${r.result}" style="width:100%;border-radius:12px">`;toast('Photo added. The team will see it with your booking')};r.readAsDataURL(f)}}
+function bookNow(){const L=quoteLines(),T=tot(L);if(!myBooking){myBooking={id:'J-'+(2052+jobs.length)};jobs.push({id:myBooking.id,cust:'You (demo customer)',type:EVENTS[ev.type][0],date:ev.date,guests:ev.guests,style:ev.style,size:size(),place:'Your garden (from your photo)',status:'Booked',sel:{...ev.sel},paid:[true,false],mine:true});
+  invoices.push({no:'IO-'+(invSeq++),job:myBooking.id,title:'Booking deposit (30%)',items:[['Booking deposit (30%) for marquee hire on '+fmtD(ev.date),1,Math.round(T*.3)]],date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),paid:true,auto:true});
+  enqs.unshift({id:Date.now(),src:'app',name:'You (demo customer)',when:'Just now',type:EVENTS[ev.type][0],date:ev.date,guests:ev.guests,msg:'Booked through the app: '+L.map(l=>(l[1]>1?l[1]+' × ':'')+l[0]).join(', '),stage:'book',fresh:true});
+  toast(`Booked! 30% deposit of ${gbp(Math.round(T*.3))} paid (demo). Jack will be in touch about a site visit`)}else{const j=jobs.find(x=>x.id===myBooking.id);Object.assign(j,{guests:ev.guests,style:ev.style,size:size(),sel:{...ev.sel},date:ev.date});toast('Booking updated. Jack can see the changes')}
+ ctab='mine';cRender();counts()}
+
+/* ---------- office ---------- */
+function counts(){$('#nEnq').textContent=enqs.filter(e=>e.stage==='new').length;$('#nClash').textContent=clashes().length}
+function clashes(){const out=[];const dates=[...new Set(jobs.map(j=>j.date))];dates.forEach(d=>Object.keys(STOCKCAP).forEach(n=>{const u=stockUsed(n,d);if(u>STOCKCAP[n])out.push([d,n,u,STOCKCAP[n]])}));return out}
+function dash(){const booked=jobs.filter(j=>j.status==='Booked'),val=booked.reduce((a,j)=>a+jobValue(j),0),cl=clashes();
+ $('#dash').innerHTML=`<div class="grid2" style="margin-bottom:14px">${photo('hero','Ivy & Oak · 2027 season',200)}<div class="card" style="display:flex;flex-direction:column;justify-content:center"><div style="font:600 34px/1.05 var(--serif);color:var(--brass)">Morning, Jack</div>${FLOURISH}<p class="sub" style="margin:0">${enqs.filter(e=>e.stage==='new').length} new enquiries, ${cl.length?`<b style="color:var(--err)">${cl.length} stock clash${cl.length>1?'es':''} to sort</b>`:'no stock clashes'}, and 3 builds this week.</p></div></div>
+ <div class="kpis"><div class="kpi"><b>${enqs.filter(e=>e.stage==='new').length}</b><span>New enquiries</span></div><div class="kpi"><b>${booked.length+21}</b><span>Events booked for 2027</span></div><div class="kpi"><b>${gbp(Math.round(val+148200))}</b><span>Booked value 2027</span></div><div class="kpi"><b>${cl.length}</b><span>Stock clashes</span></div></div>
+ <div class="grid2"><div class="card"><h2>Needs you today</h2><table>
+ ${cl.map(c=>`<tr><td>⚠️</td><td><b>Stock clash ${fmtD(c[0])}:</b> ${esc(c[1])}, ${c[2]} booked but you own ${c[3]}</td><td class="r"><button class="btn sm" data-go="stock">Sort it</button></td></tr>`).join('')}
+ <tr><td>💬</td><td><b>Instagram:</b> Megan &amp; Ollie, clear roof for 100 on 21 Aug</td><td class="r"><button class="btn sm" data-go="enq" data-e="1">Reply</button></td></tr>
+ <tr><td>🏡</td><td><b>Site visit request:</b> Sarah Patel built a quote on your website</td><td class="r"><button class="btn sm" data-go="enq" data-e="2">Open</button></td></tr>
+ <tr><td>🤝</td><td><b>Venue referral:</b> Larkspur Barn, drinks marquee for 140</td><td class="r"><button class="btn sm" data-go="enq" data-e="3">Open</button></td></tr></table></div>
+ <div class="card"><h2>2027 so far</h2><table><tr><td>Enquiry to booking</td><td class="r">36%</td></tr><tr><td>Average booking</td><td class="r">${gbp(6850)}</td></tr><tr><td>Busiest month</td><td class="r">June (all weekends full)</td></tr><tr><td>Top source</td><td class="r">Instagram (34%)</td></tr><tr><td>Venue referrals</td><td class="r">7 bookings</td></tr></table><p class="sub" style="margin:10px 0 0;font-size:12.5px">Demo figures.</p></div></div>`}
+function jobValue(j){const st=STYLES.find(x=>x.id===j.style);let v=j.size[0]*j.size[1]*st.rate+150;Object.entries(j.sel).forEach(([n,q])=>{const it=allItems().find(x=>x[0]===n);if(it)v+=q*it[1]});return v}
+function autoReply(e){const first=e.name.split(' ')[0];const busy=jobs.filter(j=>j.date===e.date).length;
+ return `Hi ${first}! Thanks for getting in touch 🌿 ${busy>=2?`${fmtD(e.date)} is busy but we can still do it if you book soon.`:`Good news: we're free on ${fmtD(e.date)}.`} For ${e.guests} guests we'd suggest about ${Math.round(e.guests*1.5)+35} m² (with a dance floor and bar). You can build your event and see the price instantly here: ivyandoak.example/build\n\nOr book a free site visit and Jack will come and look.\n\nJack`}
+function enq(){const e=enqs.find(x=>x.id===selEnq)||enqs[0];counts();
+ $('#enq').innerHTML=`<h1>Enquiries &amp; quotes</h1>${FLOURISH}<p class="sub">Instagram, your website builder, email and venue referrals in one place. Everyone gets an instant reply with a link to build their event and see the price.</p>
+ <div class="inbox"><div class="list">${enqs.map(x=>`<button class="item${x.id===e.id?' on':''}${x.fresh?' fresh':''}" data-enq="${x.id}"><div class="t"><b>${esc(x.name)}</b><small>${esc(x.when)}</small></div><small>${esc(x.type)} · ${fmtD(x.date)} · ${x.guests} guests</small><div class="m"><span class="src ${{ig:'s-ig',web:'s-web',app:'s-app',email:'s-email',ven:'s-ven'}[x.src]}">${{ig:'Instagram',web:'Website',app:'App booking',email:'Email',ven:'Venue referral'}[x.src]}</span><span class="chip ${{new:'c-new',quote:'c-q',book:'c-book',lost:'c-lost'}[x.stage]}">${{new:'New',quote:'Quote sent',book:'Booked',lost:'Not going ahead'}[x.stage]}</span></div></button>`).join('')}</div>
+ <div class="card"><h2 style="margin:0">${esc(e.name)}</h2><div class="facts"><div class="fact"><span>Event</span><b>${esc(e.type)}</b></div><div class="fact"><span>Date</span><b>${fmtD(e.date)}</b></div><div class="fact"><span>Guests</span><b>${e.guests}</b></div><div class="fact"><span>Other jobs that day</span><b>${jobs.filter(j=>j.date===e.date).length}</b></div></div>
+ <div class="msg">${esc(e.msg)}</div>${e.stage!=='book'?`<div class="auto"><b>✓ Instant reply sent</b>${esc(autoReply(e))}</div>`:'<div class="auto"><b>✓ Booked and deposit paid in the app</b>The job, the stock and the deposit invoice were all created automatically.</div>'}
+ <div class="row" style="margin-top:12px">${e.stage==='new'?`<button class="btn p" data-eact="visit" data-id="${e.id}">Book a site visit</button><button class="btn g" data-eact="quote" data-id="${e.id}">Send a quote</button>`:''}${e.stage==='quote'?`<button class="btn g" data-eact="book" data-id="${e.id}">Booked! Send deposit invoice</button>`:''}${e.stage!=='book'&&e.stage!=='lost'?`<button class="btn" data-eact="lost" data-id="${e.id}">Not going ahead</button>`:''}</div></div></div>`}
+function week(){const days=[['Mon 7 Jun',[]],['Tue 8',[]],['Wed 9',[]],['Thu 10',[['build','Load: J-2043 (2 lorries)']]],['Fri 11',[['build','Build: Brookfield CC (Crew A)'],['build','Build: Whitworth wedding (Crew B)']]],['Sat 12',[['ev','Whitworth wedding'],['ev','Brookfield CC fete'],['ev','On call: Jack']]],['Sun 13',[['down','Take down: Brookfield CC']]]];
+ $('#week').innerHTML=`<h1>This week</h1>${FLOURISH}<p class="sub">Builds, events and take-downs, with crews and vans. The crew see their own jobs on their phones.</p>
+ <div class="wk">${days.map(d=>`<div class="day"><h4>${d[0]}</h4>${d[1].map(j=>`<div class="job ${j[0]}">${esc(j[1])}</div>`).join('')}</div>`).join('')}</div>
+ <div class="grid2" style="margin-top:14px"><div class="card"><h2>Crews &amp; vans</h2><table><tr><th>Crew</th><th>People</th><th>Van</th><th>Friday</th></tr><tr><td>Crew A</td><td>Liam, Kyle, Josh, Ben</td><td>Lorry 1 + Lorry 2</td><td>Brookfield CC (15 × 30 m)</td></tr><tr><td>Crew B</td><td>Dom, Sam, Ryan</td><td>Lorry 3</td><td>Whitworth wedding (12 × 18 m)</td></tr></table></div>
+ <div class="card"><h2>Weather watch</h2><p style="margin:0">Fri: light winds, dry. Sat: gusts up to 25 mph after 6pm. <span class="chip c-warn">Check ballast on the stretch tents</span></p></div></div>`}
+function stock(){const d='2027-06-12';const cl=clashes();
+ $('#stock').innerHTML=`<h1>Stock</h1>${FLOURISH}<p class="sub">What you own, and what's out on each date. The app warns you <b>before</b> you double-book, and customers only see what's really left.</p>
+ ${cl.length?cl.map(c=>`<div class="card" style="border-color:#e9b9b1;background:var(--err2);margin-bottom:10px"><b style="color:var(--err)">⚠️ ${fmtD(c[0])}: ${esc(c[1])}</b><br>${c[2]} booked, you own ${c[3]}. Short by ${c[2]-c[3]}. <div class="row" style="margin-top:8px"><button class="btn sm" data-fix="${esc(c[1])}|${c[0]}|swap">Offer cross-back chairs instead</button><button class="btn sm" data-fix="${esc(c[1])}|${c[0]}|hire">Hire in from a partner</button></div></div>`).join(''):''}
+ <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Sat 12 Jun 2027</h2><span class="chip ${cl.length?'c-err':'c-book'}">${jobs.filter(j=>j.date===d).length} jobs that day</span></div>
+ <table><tr><th>Item</th><th class="r">Own</th><th class="r">Out that day</th><th>Use</th><th class="r">Left</th></tr>${Object.entries(STOCKCAP).map(([n,c])=>{const u=stockUsed(n,d);const pct=Math.min(100,u/c*100);return `<tr><td>${esc(n)}</td><td class="r">${c}</td><td class="r">${u}</td><td style="width:30%"><div class="stockbar"><i style="width:${pct}%;background:${u>c?'var(--err)':pct>80?'var(--warn)':'var(--moss)'}"></i></div></td><td class="r"><b style="color:${u>c?'var(--err)':'inherit'}">${c-u}</b></td></tr>`}).join('')}</table></div>`}
+/* invoices */
+function inv(){$('#inv').innerHTML=`<div class="row" style="justify-content:space-between"><h1>Invoices <span class="prem">PREMIUM</span></h1><button class="btn g" data-newinv>+ New invoice</button></div>${FLOURISH}
+ <p class="sub">Deposits and balances are invoiced automatically. Make one on the spot for extras, damage or a late add-on, then download the PDF or send it.</p>
+ <div class="card"><table><tr><th>Invoice</th><th>Job</th><th>For</th><th>Date</th><th class="r">Amount</th><th>Status</th><th></th></tr>${invoices.slice().reverse().map(v=>{const j=jobs.find(x=>x.id===v.job);return `<tr><td><b>${v.no}</b>${v.auto?'<br><small style="color:var(--moss)">Automatic</small>':''}</td><td>${esc(j?j.cust:'')}</td><td>${esc(v.title)}</td><td>${v.date}</td><td class="r num">${gbp(tot(v.items))}</td><td>${v.paid?'<span class="chip c-book">Paid</span>':'<span class="chip c-q">Sent</span>'}</td><td class="r"><div class="row" style="justify-content:flex-end"><button class="btn sm" data-pdf="${v.no}">PDF</button>${v.paid?'':`<button class="btn sm p" data-send="${v.no}">Send again</button>`}</div></td></tr>`}).join('')}</table></div>`}
+function newInv(){openModal(`<h2>New invoice</h2>${FLOURISH}<label>Job</label><select id="niJ">${jobs.map(j=>`<option value="${j.id}">${j.id} · ${esc(j.cust)} · ${fmtD(j.date)}</option>`).join('')}</select>
+ <label>What for</label><select id="niT"><option value="bal">Balance (70%)</option><option value="extra">Late add-on (extra heaters)</option><option value="dmg">Damage / missing items</option><option value="custom">Something else</option></select><div id="niL"></div>
+ <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-close>Cancel</button><button class="btn" data-ni="pdf">Download PDF</button><button class="btn g" data-ni="send">Create &amp; send</button></div>`);
+ const upd=()=>{const j=jobs.find(x=>x.id===$('#niJ').value),t=$('#niT').value,v=jobValue(j);let L=[];if(t==='bal')L=[['Balance (70%) for marquee hire on '+fmtD(j.date),1,Math.round(v*.7)]];if(t==='extra')L=[['Patio heater (late add-on)',2,95]];if(t==='dmg')L=[['Chiavari chair, broken',2,38],['Table linen, wine stain',3,12]];if(t==='custom')L=[['',1,0]];newInv.L=L;newInv.title={bal:'Balance (70%)',extra:'Late add-on',dmg:'Damage / missing',custom:'Invoice'}[t];
+  $('#niL').innerHTML=`<label>Lines</label>${L.map((l,i)=>`<div class="row" style="margin-bottom:6px"><input type="text" value="${esc(l[0])}" data-li="${i}" data-f="0" style="flex:3"><input type="number" value="${l[1]}" data-li="${i}" data-f="1" style="flex:.7"><input type="number" step="0.01" value="${l[2]}" data-li="${i}" data-f="2" style="flex:1"></div>`).join('')}<p style="text-align:right;margin:6px 0 0">Total <b id="niTot">${gbp(tot(L))}</b> <small style="color:var(--muted)">inc VAT</small></p>`};
+ $('#niJ').onchange=upd;$('#niT').onchange=upd;upd();$('#niL').oninput=e=>{const el=e.target;if(el.dataset.li===undefined)return;const l=newInv.L[+el.dataset.li];l[+el.dataset.f]=el.dataset.f==='0'?el.value:+el.value||0;$('#niTot').textContent=gbp(tot(newInv.L))}}
+function loadPdf(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='/hgv/jspdf.umd.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function pdf(v){try{await loadPdf()}catch(e){return toast('PDF tool could not load')}const j=jobs.find(x=>x.id===v.job);const d=new jspdf.jsPDF({unit:'mm',format:'a4'});
+ d.setFillColor(36,53,44);d.rect(0,0,210,38,'F');d.setTextColor(255,255,255);d.setFont('times','bold');d.setFontSize(24);d.text('Ivy & Oak Marquees',18,20);d.setFont('helvetica','normal');d.setFontSize(9);d.text(FIRM.addr,18,28);d.text(FIRM.email+'  ·  '+FIRM.phone,18,33);
+ d.setTextColor(176,138,74);d.setFont('times','bold');d.setFontSize(20);d.text('INVOICE',192,20,{align:'right'});d.setTextColor(255,255,255);d.setFont('helvetica','normal');d.setFontSize(10);d.text(v.no,192,27,{align:'right'});
+ d.setTextColor(36,48,42);d.text('Bill to',18,52);d.setFont('helvetica','bold');d.text(j.cust,18,58);d.setFont('helvetica','normal');d.text('Job '+j.id+' · '+j.type+' · '+fmtD(j.date),18,63);d.text(j.place,18,68);d.text('Invoice date: '+v.date,192,58,{align:'right'});d.text('Due: within 14 days',192,63,{align:'right'});
+ let y=82;d.setFillColor(243,232,212);d.rect(18,y-6,174,9,'F');d.setFont('helvetica','bold');d.text('Description',21,y);d.text('Qty',140,y,{align:'right'});d.text('Price',162,y,{align:'right'});d.text('Amount',189,y,{align:'right'});d.setFont('helvetica','normal');
+ v.items.forEach(l=>{y+=9;d.text(d.splitTextToSize(String(l[0]),110),21,y);d.text(String(l[1]),140,y,{align:'right'});d.text(gbp(l[2]),162,y,{align:'right'});d.text(gbp(l[1]*l[2]),189,y,{align:'right'})});
+ const T=tot(v.items),net=T/1.2;y+=12;d.text('Net',162,y,{align:'right'});d.text(gbp(net),189,y,{align:'right'});y+=6;d.text('VAT 20%',162,y,{align:'right'});d.text(gbp(T-net),189,y,{align:'right'});y+=8;d.setFont('helvetica','bold');d.setFontSize(12);d.text('Total',162,y,{align:'right'});d.text(gbp(T),189,y,{align:'right'});
+ if(v.paid){d.setTextColor(61,122,85);d.setFontSize(18);d.text('PAID',21,y)}d.setTextColor(118,124,116);d.setFont('helvetica','normal');d.setFontSize(9);d.text('Pay by card using the link in your email, or by bank transfer quoting '+v.no+'.',18,262);d.text('VAT '+FIRM.vat+'. Demo invoice: Ivy & Oak Marquees is a made-up firm.',18,268);d.save(v.no+'.pdf')}
+function set(){$('#set').innerHTML=`<h1>Prices &amp; settings</h1>${FLOURISH}<p class="sub">Your prices drive the customer builder, quotes and invoices. Change them here and everything updates.</p>
+ <div class="grid2"><div class="card"><h2>Marquees (per m²)</h2><table>${STYLES.map(s=>`<tr><td>${s.name}</td><td class="r">${gbp(s.rate)}</td></tr>`).join('')}</table><h3 style="margin-top:12px">Space per guest</h3><table>${Object.values(EVENTS).map(e=>`<tr><td>${e[0]}</td><td class="r">${e[1]} m²</td></tr>`).join('')}</table></div>
+ <div class="card"><h2>Hire items</h2><table>${allItems().map(i=>`<tr><td>${esc(i[0])}</td><td class="r">${gbp(i[1])}</td><td class="r"><small style="color:var(--muted)">${i[3]?'own '+i[3]:''}</small></td></tr>`).join('')}</table><h3 style="margin-top:12px">Delivery, build and collection</h3><p style="margin:0">Up to 15 miles £95 · 16–30 miles £150 · then £3 a mile</p><h3 style="margin-top:12px">Payments</h3><p style="margin:0">30% deposit to book · balance 4 weeks before · invoices sent automatically</p></div></div>`}
+const R={dash,enq,week,stock,inv,set};function show(s){$$('.nav').forEach(n=>n.classList.toggle('on',n.dataset.sec===s));$$('.sec').forEach(x=>x.classList.toggle('on',x.id===s));R[s]();window.scrollTo(0,0)}
+
+/* ---------- crew app ---------- */
+let wtab='jobs',loaded={},sitePhotos=[],signed=false,damage=[];
+const CREWJOB=()=>jobs.find(j=>j.id==='J-2043');
+function crewRender(){const j=CREWJOB();$('#crewSub').textContent='Friday 11 June · Crew A · Lorry 1 + 2';$$('#crewTabs button').forEach(b=>b.classList.toggle('on',b.dataset.wt===wtab));
+ const load=[[`Traditional marquee 15 × 30 m (frames, roof, walls, pegs)`,1]].concat(Object.entries(j.sel)).concat([['Ballast weights',24],['Tool kit + first aid',1]]);
+ const W={
+ jobs:`<div class="pcard"><h3>Build: Brookfield Cricket Club fete</h3><p style="margin:0 0 6px">${esc(j.place)}</p><small style="color:var(--muted)">Arrive 8:00 · Contact: Pete (club secretary) 07700 900777</small>
+ <div class="auto"><b>Site notes from the customer</b>Gate on Mill Lane is 3 m wide. Build on the outfield, NOT the square. Power from the pavilion, 20 m away. Toilets go behind the scoreboard.</div>
+ <div class="row"><button class="btn p" data-wt2="load">Start loading</button><button class="btn" data-nav>Open in Maps</button></div></div>
+ <div class="pcard"><h3>Then: take-down Sunday</h3><p style="margin:0">Sun 13 June, 9:00 · same site</p></div>
+ <div class="pcard"><h3>Crew A</h3><p style="margin:0">Liam (lead), Kyle, Josh, Ben</p></div>`,
+ load:`<div class="pcard"><h3>Loading list · J-2043</h3><p style="margin:0 0 6px;font-size:13.5px;color:var(--muted)">Tick each item as it goes on the lorry. The office sees it live.</p>${load.map(([n,q],i)=>`<label class="check"><input type="checkbox" data-load="${i}" ${loaded[i]?'checked':''}><span><b>${q} ×</b> ${esc(n)}</span></label>`).join('')}</div><div class="pcard"><b>${Object.values(loaded).filter(Boolean).length} of ${load.length}</b> loaded</div>`,
+ site:`<div class="pcard"><h3>Build photos</h3><p style="margin:0 0 8px;font-size:13.5px;color:var(--muted)">Snap the finished build. They go to the customer and the office.</p><label class="btn g" style="display:block;text-align:center;margin:0 0 10px">📸 Add photos<input type="file" accept="image/*" multiple id="wPh" style="display:none"></label><div class="album">${sitePhotos.map(s=>`<div class="ph"><img src="${s}" alt=""></div>`).join('')||'<small style="color:var(--muted)">No photos yet</small>'}</div></div>
+ <div class="pcard"><h3>Damage or missing</h3>${damage.map(d=>`<div class="line"><span>${esc(d)}</span><span class="chip c-warn">Reported</span></div>`).join('')}<div class="row" style="margin-top:6px"><input type="text" id="wDmg" placeholder="e.g. 2 chairs broken on arrival" style="flex:1"><button class="btn" data-dmg>Report</button></div></div>`,
+ sign:`<div class="pcard"><h3>Customer sign-off</h3><p style="margin:0 0 8px;font-size:13.5px">Pete checks the build and signs here. A copy goes to him by email.</p>${signed?'<div class="auto"><b>✓ Signed by Pete at 15:42</b>Build complete. The office and the customer have the sign-off and photos.</div>':`<canvas class="sig" id="sig"></canvas><div class="row" style="margin-top:8px"><button class="btn" data-sigclear>Clear</button><button class="btn g" data-sign style="flex:1">Sign and complete the build</button></div>`}</div>`};
+ $('#crewBody').innerHTML=W[wtab];fillBgs();
+ const ph=$('#wPh');if(ph)ph.onchange=e=>{[...e.target.files].slice(0,6).forEach(f=>{const r=new FileReader();r.onload=()=>{sitePhotos.push(r.result);crewRender();toast('Photo sent to the office and customer')};r.readAsDataURL(f)})};
+ const c=$('#sig');if(c){const x=c.getContext('2d');c.width=c.clientWidth*2;c.height=c.clientHeight*2;x.scale(2,2);x.lineWidth=2;x.lineCap='round';x.strokeStyle='#24352c';let dr=false;const pos=e=>{const r=c.getBoundingClientRect();const p=e.touches?e.touches[0]:e;return[p.clientX-r.left,p.clientY-r.top]};
+  const st=e=>{dr=true;const[a,b]=pos(e);x.beginPath();x.moveTo(a,b);e.preventDefault()},mv=e=>{if(!dr)return;const[a,b]=pos(e);x.lineTo(a,b);x.stroke();c.dataset.inked=1;e.preventDefault()},en=()=>dr=false;
+  c.addEventListener('mousedown',st);c.addEventListener('mousemove',mv);window.addEventListener('mouseup',en);c.addEventListener('touchstart',st,{passive:false});c.addEventListener('touchmove',mv,{passive:false});c.addEventListener('touchend',en)}}
+
+/* ---------- events ---------- */
+function setSide(s){$$('.switch button').forEach(b=>b.classList.toggle('on',b.dataset.side===s));$$('.side').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));if(s==='cust')cRender();if(s==='office'){const c=$('.sec.on');R[c.id]();counts()}if(s==='crew')crewRender();fillBgs();window.scrollTo(0,0)}
+document.addEventListener('click',ev2=>{const t=ev2.target.closest('button,[data-close]');if(!t)return;
+ if(t.hasAttribute('data-close'))return closeModal();
+ if(t.dataset.side)return setSide(t.dataset.side);
+ if(t.dataset.ct){ctab=t.dataset.ct;return cRender()}if(t.dataset.ct2){ctab=t.dataset.ct2;return cRender()}
+ if(t.dataset.type){ev.type=t.dataset.type;ev.size=null;return cRender()}
+ if(t.dataset.style){ev.style=t.dataset.style;return cRender()}
+ if(t.dataset.size){ev.size=t.dataset.size.split('x').map(Number);return cRender()}
+ if(t.dataset.floor!==undefined){ev.floor=t.dataset.floor||null;return cRender()}
+ if(t.dataset.q){const n=t.dataset.q,it=allItems().find(x=>x[0]===n);let q=Math.max(0,(ev.sel[n]||0)+ +t.dataset.d*(n.includes('chair')&&ev.sel[n]>=10?10:1));const left=it[3]?it[3]-stockUsed(n,ev.date,myBooking&&myBooking.id):999;if(q>left){q=Math.max(0,left);toast(`Only ${left} ${n.toLowerCase()}s left on that date. Try another style or date`)}ev.sel[n]=q;if(!q)delete ev.sel[n];if(['Dance floor 4.8 × 4.8 m','Mobile bar','Stage 4 × 3 m','Lounge set (sofa + 2 chairs)'].includes(n))ev.size=null;return cRender()}
+ if(t.dataset.pkg){const P={garden:{type:'garden',guests:50,style:'stretch',sel:{'Festoon lighting':2,'Poseur table':6,'Folding chair':30,'Mobile bar':1}},birthday:{type:'birthday',guests:80,style:'stretch',sel:{'Festoon lighting':2,'Round table (seats 10)':8,'Cross-back chair':80,'Dance floor 4.8 × 4.8 m':1,'Mobile bar':1}},wedding:{type:'wedding',guests:120,style:'trad',sel:{'Fairy-light canopy':1,'Crystal chandelier':4,'Round table (seats 10)':12,'Chiavari chair':120,'Dance floor 4.8 × 4.8 m':1,'Mobile bar':1,'Patio heater':2,'Luxury toilet trailer':1}},corporate:{type:'corporate',guests:180,style:'clearroof',sel:{'Poseur table':15,'Lounge set (sofa + 2 chairs)':4,'Mobile bar':2,'Stage 4 × 3 m':1,'Uplighters':16,'Generator':1}},christmas:{type:'christmas',guests:100,style:'clear',sel:{'Fairy-light canopy':1,'Indirect space heater':2,'Round table (seats 10)':10,'Chiavari chair':100,'Dance floor 4.8 × 4.8 m':1,'Mobile bar':1}}}[t.dataset.pkg];Object.assign(ev,JSON.parse(JSON.stringify(P)),{size:null});ctab='build';toast('Package loaded. Change anything you like');return cRender()}
+ if(t.hasAttribute('data-book'))return bookNow();
+ if(t.hasAttribute('data-cpay'))return toast('Demo: this opens a secure card payment');
+ if(t.dataset.sec)return show(t.dataset.sec);
+ if(t.dataset.go){if(t.dataset.e)selEnq=+t.dataset.e;return show(t.dataset.go)}
+ if(t.dataset.enq){selEnq=+t.dataset.enq;return enq()}
+ if(t.dataset.eact){const e=enqs.find(x=>x.id===+t.dataset.id),a=t.dataset.eact;if(a==='visit'){e.stage='quote';toast('Site visit booked: Tue 12 Jan, 10:00. Reminder sent')}if(a==='quote'){e.stage='quote';toast('Quote sent with a link to change it and book online')}if(a==='book'){e.stage='book';const id='J-'+(2060+jobs.length);jobs.push({id,cust:e.name,type:e.type,date:e.date,guests:e.guests,style:'pagoda',size:[10,15],place:'(from enquiry)',status:'Booked',sel:{'Poseur table':10,'Mobile bar':1},paid:[false,false]});invoices.push({no:'IO-'+(invSeq++),job:id,title:'Booking deposit (30%)',items:[['Booking deposit (30%) for marquee hire on '+fmtD(e.date),1,1350]],date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),paid:false,auto:true});toast('Booked. Deposit invoice sent with a payment link')}if(a==='lost')e.stage='lost';return enq()}
+ if(t.dataset.fix){const[n,d,how]=t.dataset.fix.split('|');const js=jobs.filter(j=>j.date===d&&j.sel[n]);const j=js[js.length-1];if(how==='swap'&&j){const over=stockUsed(n,d)-STOCKCAP[n];j.sel[n]-=over;j.sel['Cross-back chair']=(j.sel['Cross-back chair']||0)+over;toast(`Swapped ${over} to cross-back chairs on ${j.cust}. Customer told`)}if(how==='hire'){STOCKCAP[n]=stockUsed(n,d);toast('Hire-in order sent to your partner firm. Clash cleared')}counts();return stock()}
+ if(t.dataset.pdf)return pdf(invoices.find(v=>v.no===t.dataset.pdf));
+ if(t.dataset.send)return toast(`${t.dataset.send} sent again with a payment link (demo)`);
+ if(t.hasAttribute('data-newinv'))return newInv();
+ if(t.dataset.ni){const j=$('#niJ').value;const v={no:'IO-'+(invSeq++),job:j,title:newInv.title,items:newInv.L.map(l=>[...l]),date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),paid:false,auto:false};invoices.push(v);closeModal();if(t.dataset.ni==='pdf')pdf(v);else toast(`${v.no} sent with a payment link (demo)`);return inv()}
+ if(t.dataset.wt){wtab=t.dataset.wt;return crewRender()}if(t.dataset.wt2){wtab=t.dataset.wt2;return crewRender()}
+ if(t.hasAttribute('data-nav'))return toast('Demo: opens the site in Maps');
+ if(t.hasAttribute('data-dmg')){const v=$('#wDmg').value.trim();if(!v)return;damage.push(v);toast('Reported to the office with a photo prompt');return crewRender()}
+ if(t.hasAttribute('data-sigclear'))return crewRender();
+ if(t.hasAttribute('data-sign')){const c=$('#sig');if(!c||!c.dataset.inked)return toast('Ask the customer to sign first');signed=true;toast('Build signed off. Office and customer have a copy');return crewRender()}
+});
+document.addEventListener('change',e=>{if(e.target.dataset.load!==undefined){loaded[e.target.dataset.load]=e.target.checked;crewRender()}});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+/* a new Instagram enquiry lands during the demo */
+setTimeout(()=>{enqs.unshift({id:99,src:'ig',name:'Priya & Tom',when:'Just now',type:'Wedding',date:'2027-07-17',guests:130,msg:'Saw your clear roof marquee reel 😍 Are you free 17 July 2027? About 130 guests.',stage:'new',fresh:true});counts();if($('#s-office').classList.contains('on')){const c=$('.sec.on');R[c.id]()}toast('New Instagram enquiry: instant reply sent with the build-your-event link');setTimeout(()=>enqs[0].fresh=false,3000)},25000);
+cRender();fillBgs();dash();counts();
+</script>
+</body>
+</html>
