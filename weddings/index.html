@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Venue app demo · Larkspur Barn</title>
+<meta name="description" content="Demo of a wedding venue's own app: enquiries from Instagram, website and wedding sites in one inbox, date availability, viewings, holds, bookings with payment plans and a couple's app.">
+<meta name="theme-color" content="#2f3a33">
+<style>
+:root{--ink:#26302a;--deep:#2f3a33;--sage:#6b7f6a;--sage2:#e6ece4;--cream:#f7f3ec;--card:#fff;--line:#e4ddd0;--gold:#b8955a;--gold2:#f3e8d6;--muted:#6f766f;--ok:#2f7a4f;--ok2:#e2f1e7;--warn:#9a6a12;--warn2:#fbf0d9;--err:#a33a2c;--err2:#fbe6e2;--ig:#c13584;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--cream)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.banner{background:var(--gold2);color:#5a4313;font-size:12.5px;text-align:center;padding:6px 12px}
+.switch{display:flex;gap:6px;justify-content:center;padding:10px;background:var(--deep)}
+.switch button{border:1px solid #4d5a50;background:none;color:#dfe6dd;border-radius:20px;padding:7px 14px;font-weight:600;font-size:13.5px}
+.switch button.on{background:var(--gold);border-color:var(--gold);color:#241a08}
+.side{display:none}.side.on{display:block}
+/* office */
+.office{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 92px)}
+.rail{background:var(--deep);color:#cdd6cb;padding:18px 12px;display:flex;flex-direction:column;gap:3px}
+.brand{font:700 22px/1.1 var(--serif);color:#fff;padding:2px 10px 4px}.brand small{display:block;font:500 11px/1.4 system-ui;color:#a9b5a6;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.rail .grp{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8d9a8a;padding:16px 10px 6px}
+.nav{display:flex;align-items:center;gap:9px;border:0;background:none;color:inherit;text-align:left;padding:9px 10px;border-radius:8px;width:100%}
+.nav:hover{background:#3b4840;color:#fff}.nav.on{background:var(--sage);color:#fff}
+.nav .n{margin-left:auto;font-size:11.5px;background:rgba(255,255,255,.16);border-radius:10px;padding:1px 7px}
+.rail .who{margin-top:auto;font-size:12.5px;color:#a9b5a6;border-top:1px solid #415048;padding:12px 10px 0}.rail .who b{display:block;color:#fff;font-weight:600}
+main{padding:22px 26px;overflow:auto;min-width:0}
+h1{font:600 28px/1.1 var(--serif);margin:0 0 4px}h2{font:600 20px/1.2 var(--serif);margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 16px}
+.sec{display:none}.sec.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.kpi b{display:block;font:600 26px/1.1 var(--serif)}.kpi span{font-size:12.5px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted);font-weight:600}
+.r{text-align:right}.num{font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 8px;white-space:nowrap}
+.c-new{background:#e8eef9;color:#2d4d86}.c-view{background:var(--gold2);color:#7a561a}.c-hold{background:var(--warn2);color:var(--warn)}.c-book{background:var(--ok2);color:var(--ok)}.c-lost{background:#eee;color:#666}
+.src{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 6px;border:1px solid currentColor}.s-ig{color:var(--ig)}.s-web{color:#2d4d86}.s-hitched{color:#a14a6b}.s-bride{color:#6b4aa1}.s-email{color:#555}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 12px;font-weight:600;font-size:13.5px}
+.btn.p{background:var(--sage);border-color:var(--sage);color:#fff}.btn.g{background:var(--gold);border-color:var(--gold);color:#241a08}.btn.sm{padding:5px 9px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:default}
+.inbox{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start}
+.list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:12px 14px}
+.item.on{background:var(--sage2)}.item .t{display:flex;justify-content:space-between;gap:8px}.item b{font-weight:650}.item small{color:var(--muted)}
+.item .m{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.fresh{animation:fresh 2.5s ease-out 1}@keyframes fresh{0%{background:#fff4cf}100%{background:#fff}}
+.msg{background:var(--cream);border-radius:12px;padding:12px 14px;margin:10px 0;white-space:pre-wrap}
+.auto{border-left:3px solid var(--sage);background:var(--sage2);border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0;font-size:13.5px}
+.auto b{display:block;font-size:12px;color:var(--sage);margin-bottom:4px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.fact{background:var(--cream);border-radius:10px;padding:8px 10px}.fact span{display:block;font-size:11.5px;color:var(--muted)}.fact b{font-weight:650}
+.stages{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mon{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.mon h3{margin:0 0 8px;font:600 15px/1.2 var(--serif)}
+.sats{display:flex;flex-wrap:wrap;gap:5px}
+.sat{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:#fff}
+.sat.b{background:var(--deep);color:#fff;border-color:var(--deep)}.sat.h{background:var(--warn2);color:var(--warn);border-color:#ecd39e}.sat.f{background:var(--ok2);color:var(--ok);border-color:#bfe0ca}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin:10px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bar{height:8px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sage)}
+.pay{display:grid;gap:8px}.payrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw}
+.toast.on{opacity:1}
+.prem{font-size:10.5px;font-weight:800;color:#fff;background:#7a5ea8;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+/* couple app */
+.phone{max-width:420px;margin:18px auto;background:#fff;border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.08);min-height:760px;display:flex;flex-direction:column}
+.ph-top{background:var(--deep);color:#fff;padding:22px 20px 18px;text-align:center}
+.ph-top .v{font:600 13px/1 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#c9d3c6}
+.ph-top h2{color:#fff;font-size:26px;margin:8px 0 2px}.ph-top .d{color:#e6d3ad}
+.count{display:flex;justify-content:center;gap:10px;margin-top:14px}.count div{background:rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;min-width:62px}.count b{display:block;font:600 22px/1 var(--serif)}.count span{font-size:11px;color:#c9d3c6}
+.ph-body{padding:16px;flex:1;overflow:auto;display:grid;gap:12px;align-content:start}
+.ph-tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#fff}
+.ph-tabs button{border:0;background:none;padding:10px 2px 12px;font-size:11.5px;color:var(--muted);font-weight:600}.ph-tabs button.on{color:var(--sage)}
+.ph-tabs i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
+.pcard{border:1px solid var(--line);border-radius:14px;padding:14px}.pcard h3{margin:0 0 6px;font:600 16px/1.2 var(--serif)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.check:last-child{border:0}
+.check input{width:20px;height:20px;margin-top:1px;accent-color:var(--sage)}
+.opt{display:flex;gap:8px;flex-wrap:wrap}.opt button{border:1px solid var(--line);background:#fff;border-radius:18px;padding:7px 12px;font-size:13px;font-weight:600}.opt button.on{background:var(--sage);color:#fff;border-color:var(--sage)}
+label{display:block;font-size:12.5px;color:var(--muted);margin:8px 0 4px}input[type=number],input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fff}
+.bubble{max-width:80%;padding:9px 12px;border-radius:14px;margin:4px 0;font-size:14px}.bubble.me{background:var(--sage);color:#fff;margin-left:auto;border-bottom-right-radius:4px}.bubble.them{background:var(--cream);border-bottom-left-radius:4px}
+@media(max-width:500px){.phone{margin:0;border:0;border-radius:0;box-shadow:none;min-height:calc(100vh - 110px)}.ph-tabs{position:sticky;bottom:0}}
+@media(max-width:900px){.office{grid-template-columns:1fr}.rail{flex-direction:row;flex-wrap:wrap;padding:10px}.rail .grp,.rail .who,.brand small{display:none}.nav{width:auto}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.inbox{grid-template-columns:1fr}.cal{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:16px}}
+</style>
+</head>
+<body>
+<div class="banner">Demo with a made-up venue, couples and figures. Nothing is sent to anyone.</div>
+<div class="switch"><button data-side="office" class="on">Venue office</button><button data-side="couple">Couple's app</button></div>
+
+<section class="side on" id="s-office">
+<div class="office">
+  <nav class="rail">
+    <div class="brand">Larkspur Barn<small>Venue office · demo</small></div>
+    <div class="grp">Today</div>
+    <button class="nav on" data-sec="dash">Dashboard</button>
+    <button class="nav" data-sec="enq">Enquiries <span class="n" id="nEnq">0</span></button>
+    <button class="nav" data-sec="dates">Dates 2027</button>
+    <button class="nav" data-sec="view">Viewings <span class="n" id="nView">0</span></button>
+    <div class="grp">Weddings</div>
+    <button class="nav" data-sec="book">Bookings &amp; payments</button>
+    <button class="nav" data-sec="final">Final details</button>
+    <button class="nav" data-sec="set">Packages &amp; auto-replies</button>
+    <div class="who"><b>Emma (venue manager)</b>Larkspur Barn (demo)</div>
+  </nav>
+  <main>
+    <div class="sec on" id="dash"></div>
+    <div class="sec" id="enq"></div>
+    <div class="sec" id="dates"></div>
+    <div class="sec" id="view"></div>
+    <div class="sec" id="book"></div>
+    <div class="sec" id="final"></div>
+    <div class="sec" id="set"></div>
+  </main>
+</div>
+</section>
+
+<section class="side" id="s-couple">
+  <div class="phone">
+    <div class="ph-top"><div class="v">Larkspur Barn</div><h2>Sophie &amp; James</h2><div class="d" id="cDate"></div>
+      <div class="count" id="cCount"></div></div>
+    <div class="ph-body" id="cBody"></div>
+    <div class="ph-tabs" id="cTabs">
+      <button data-ct="home" class="on"><i>🏡</i>Home</button><button data-ct="pay"><i>💷</i>Payments</button><button data-ct="menu"><i>🍽️</i>Menu</button><button data-ct="plan"><i>📋</i>Plan</button><button data-ct="chat"><i>💬</i>Chat</button>
+    </div>
+  </div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const gbp=n=>'£'+Math.round(n).toLocaleString('en-GB');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtD=d=>{const x=new Date(d);return x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
+
+/* ---------- demo data ---------- */
+const PKG=[
+ {id:'sat',name:'Saturday, peak (May–Sep)',price:9500,guests:'80 day / 120 evening'},
+ {id:'sat-off',name:'Saturday, off-peak',price:7200,guests:'80 day / 120 evening'},
+ {id:'fri',name:'Friday or Sunday',price:6400,guests:'80 day / 120 evening'},
+ {id:'mid',name:'Midweek',price:4800,guests:'60 day / 100 evening'},
+];
+const EXTRA=[['Extra day guest',72],['Extra evening guest',28],['Evening food upgrade (hog roast)',14],['Late bar to 1am',450],['Ceremony in the orchard',350]];
+const PLAN=[['Booking deposit',2000,'on booking'],['Second payment',0.5,'6 months before'],['Final balance',1,'6 weeks before']];
+// Saturdays 2027: b booked, h held, else free
+const booked=new Set(['2027-05-15','2027-05-29','2027-06-05','2027-06-12','2027-06-26','2027-07-03','2027-07-10','2027-07-24','2027-07-31','2027-08-07','2027-08-14','2027-08-28','2027-09-04','2027-09-11','2027-09-18','2027-10-02','2027-04-24','2027-06-19']);
+const held=new Map([['2027-05-22','Chloe & Ryan'],['2027-07-17','Priya & Tom'],['2027-08-21','Megan & Ollie']]);
+let enqs=[
+ {id:1,src:'ig',name:'Hannah & Josh',when:'Today 07:12',date:'2027-08-21',guests:95,budget:'£10–12k',stage:'new',msg:'Hiya! Is 21st August 2027 free? We\'d have about 95 day guests. Can you send prices? 😊',auto:true},
+ {id:2,src:'web',name:'Laura & Dan',when:'Today 06:40',date:'2027-06-19',guests:110,budget:'£12k+',stage:'new',msg:'Website form: Date 19 June 2027 (flexible on Friday). 110 day guests, 150 evening. Would love a viewing on a weekend.',auto:true},
+ {id:3,src:'hitched',name:'Amy & Connor',when:'Yesterday 21:03',date:'2027-09-25',guests:70,budget:'£8–10k',stage:'view',view:'Sat 9 Jan, 11:00',msg:'Hitched enquiry: 25 Sept 2027, 70 day guests. Is the orchard ceremony available in September?'},
+ {id:4,src:'ig',name:'Georgia & Sam',when:'Yesterday 18:47',date:'2027-10-09',guests:85,budget:'£9k',stage:'view',view:'Sun 10 Jan, 14:00',msg:'Do you do autumn weddings? We\'re thinking 9th Oct 2027.'},
+ {id:5,src:'bride',name:'Chloe & Ryan',when:'Mon 14 Dec',date:'2027-05-22',guests:100,budget:'£11k',stage:'hold',holdTo:'Mon 4 Jan',msg:'Bridebook: Loved the viewing! Can we hold 22 May while we talk to family?'},
+ {id:6,src:'email',name:'Priya & Tom',when:'Sat 12 Dec',date:'2027-07-17',guests:120,budget:'£14k',stage:'hold',holdTo:'Sat 2 Jan',msg:'Thanks for showing us round. Please hold 17 July for us, we\'ll confirm after Christmas.'},
+ {id:7,src:'ig',name:'Ellie & Marcus',when:'Fri 11 Dec',date:'2027-08-07',guests:90,budget:'£10k',stage:'lost',msg:'Is 7 Aug free?',lostWhy:'Date already booked. Offered 8 Aug (Sun) and 21 Aug.'},
+ {id:8,src:'web',name:'Becky & Liam',when:'Thu 10 Dec',date:'2027-09-25',guests:80,budget:'£9–10k',stage:'new',msg:'Website form: 25 Sept 2027 or 2 Oct. 80 guests. Do you have a payment plan?',auto:true},
+];
+let bookings=[
+ {name:'Sophie & James',date:'2027-06-05',pkg:'sat',guests:96,eve:130,extras:['Late bar to 1am'],paid:[true,true,false],due2:'Sat 5 Dec 2026'},
+ {name:'Rachel & Ben',date:'2027-05-15',pkg:'sat',guests:80,eve:120,extras:[],paid:[true,false,false],due2:'Sun 15 Nov 2026',late:true},
+ {name:'Natalie & Chris',date:'2027-07-10',pkg:'sat',guests:110,eve:140,extras:['Ceremony in the orchard'],paid:[true,false,false],due2:'Sun 10 Jan 2027'},
+ {name:'Jess & Adam',date:'2027-04-24',pkg:'sat-off',guests:70,eve:100,extras:[],paid:[true,true,false],due2:'Sat 24 Oct 2026'},
+ {name:'Kate & Will',date:'2027-08-14',pkg:'sat',guests:90,eve:120,extras:['Evening food upgrade (hog roast)'],paid:[true,false,false],due2:'Sun 14 Feb 2027'},
+];
+const finals=[
+ {name:'Jess & Adam',date:'2027-04-24',due:'Fri 12 Mar',items:{guests:true,menu:true,dietary:false,timeline:true,tables:false,suppliers:true}},
+ {name:'Rachel & Ben',date:'2027-05-15',due:'Fri 2 Apr',items:{guests:true,menu:false,dietary:false,timeline:false,tables:false,suppliers:true}},
+ {name:'Sophie & James',date:'2027-06-05',due:'Fri 23 Apr',items:{guests:true,menu:true,dietary:true,timeline:false,tables:false,suppliers:false}},
+];
+let selEnq=1;
+const SRC={ig:['Instagram','s-ig'],web:['Website','s-web'],hitched:['Hitched','s-hitched'],bride:['Bridebook','s-bride'],email:['Email','s-email']};
+const STG={new:['New','c-new'],view:['Viewing booked','c-view'],hold:['Date held','c-hold'],book:['Booked','c-book'],lost:['Not going ahead','c-lost']};
+const pkgOf=d=>{const m=new Date(d).getMonth();return m>=4&&m<=8?PKG[0]:PKG[1]};
+const total=b=>{const p=PKG.find(x=>x.id===b.pkg);let t=p.price+Math.max(0,b.guests-80)*72+Math.max(0,b.eve-120)*28;b.extras.forEach(e=>{const x=EXTRA.find(z=>z[0]===e);if(x)t+=x[1]*(x[0].includes('upgrade')?b.eve:1)});return t};
+const dateStatus=d=>booked.has(d)?'booked':held.has(d)?'held':'free';
+
+/* ---------- dashboard ---------- */
+function dash(){
+ const nb=bookings.length+booked.size-5, rev=bookings.reduce((a,b)=>a+total(b),0)+ (booked.size-5)*9100;
+ const sats=allSats(), free=sats.filter(d=>dateStatus(d)==='free'&&new Date(d).getMonth()>=3&&new Date(d).getMonth()<=9).length;
+ const owed=bookings.filter(b=>b.late).length;
+ $('#dash').innerHTML=`<h1>Good morning, Emma</h1><p class="sub">Here's Larkspur Barn today. 3 new enquiries came in overnight and all 3 got an instant reply with their date and the brochure.</p>
+ <div class="kpis">
+  <div class="kpi"><b>${enqs.filter(e=>e.stage==='new').length}</b><span>New enquiries to answer</span></div>
+  <div class="kpi"><b>${enqs.filter(e=>e.stage==='view').length}</b><span>Viewings this weekend</span></div>
+  <div class="kpi"><b>${held.size}</b><span>Dates on hold</span></div>
+  <div class="kpi"><b>${free}</b><span>Peak Saturdays left in 2027</span></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h2>Needs you today</h2><table>
+   <tr><td>🔔</td><td><b>Hold ends Sat 2 Jan:</b> Priya &amp; Tom, 17 Jul 2027</td><td class="r"><button class="btn sm" data-go="enq" data-e="6">Open</button></td></tr>
+   <tr><td>🔔</td><td><b>Hold ends Mon 4 Jan:</b> Chloe &amp; Ryan, 22 May 2027</td><td class="r"><button class="btn sm" data-go="enq" data-e="5">Open</button></td></tr>
+   ${owed?`<tr><td>💷</td><td><b>Payment overdue:</b> Rachel &amp; Ben, second payment</td><td class="r"><button class="btn sm" data-go="book">Open</button></td></tr>`:''}
+   <tr><td>📋</td><td><b>Final details due 12 Mar:</b> Jess &amp; Adam (2 items missing)</td><td class="r"><button class="btn sm" data-go="final">Open</button></td></tr>
+   <tr><td>💬</td><td><b>Instagram:</b> Hannah &amp; Josh asked about 21 Aug (on hold for someone else)</td><td class="r"><button class="btn sm" data-go="enq" data-e="1">Reply</button></td></tr>
+  </table></div>
+  <div class="card"><h2>2027 so far</h2>
+   <table><tr><td>Weddings booked</td><td class="r num"><b>${nb}</b></td></tr><tr><td>Booked value</td><td class="r num"><b>${gbp(rev)}</b></td></tr><tr><td>Enquiry to viewing</td><td class="r num">41%</td></tr><tr><td>Viewing to booking</td><td class="r num">48%</td></tr><tr><td>Busiest source</td><td class="r">Instagram (38%)</td></tr></table>
+   <p class="sub" style="margin:10px 0 0;font-size:12.5px">Demo figures.</p></div>
+ </div>`;
+}
+
+/* ---------- enquiries ---------- */
+function autoReply(e){
+ const st=dateStatus(e.date), p=pkgOf(e.date), first=e.name.split(' ')[0];
+ if(st==='free') return `Hi ${first}! Thank you so much for getting in touch 💛 Great news: ${fmtD(e.date)} is still available. Our ${p.name.toLowerCase()} package starts at ${gbp(p.price)} for ${p.guests}. I've attached our brochure and price guide. You can book a viewing here: larkspurbarn.example/viewing\n\nEmma`;
+ if(st==='held') return `Hi ${first}! Thank you for getting in touch 💛 ${fmtD(e.date)} is on hold for another couple until early January. I can add you as first reserve and let you know straight away if it frees up. Nearby dates that are free: ${nearFree(e.date).map(d=>fmtD(d)).join(', ')}. Brochure attached!\n\nEmma`;
+ return `Hi ${first}! Thank you for getting in touch 💛 Sadly ${fmtD(e.date)} is already booked. These nearby dates are still free: ${nearFree(e.date).map(d=>fmtD(d)).join(', ')}. Brochure attached, and I'd love to show you round!\n\nEmma`;
+}
+function nearFree(d){const t=new Date(d).getTime();return allSats().concat(allSuns()).filter(x=>dateStatus(x)==='free').sort((a,b)=>Math.abs(new Date(a)-t)-Math.abs(new Date(b)-t)).slice(0,3).sort()}
+function enq(){
+ const e=enqs.find(x=>x.id===selEnq)||enqs[0];
+ $('#nEnq').textContent=enqs.filter(x=>x.stage==='new').length;$('#nView').textContent=enqs.filter(x=>x.stage==='view').length;
+ const st=dateStatus(e.date);
+ $('#enq').innerHTML=`<h1>Enquiries</h1><p class="sub">Instagram DMs, your website form, Hitched, Bridebook and email, all in one place. Every enquiry gets an instant reply with their date and prices, day or night.</p>
+ <div class="inbox"><div class="list">${enqs.map(x=>`<button class="item${x.id===e.id?' on':''}${x.fresh?' fresh':''}" data-enq="${x.id}"><div class="t"><b>${esc(x.name)}</b><small>${esc(x.when)}</small></div><small>${fmtD(x.date)} · ${x.guests} guests</small><div class="m"><span class="src ${SRC[x.src][1]}">${SRC[x.src][0]}</span><span class="chip ${STG[x.stage][1]}">${STG[x.stage][0]}</span></div></button>`).join('')}</div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(e.name)}</h2><span class="src ${SRC[e.src][1]}">${SRC[e.src][0]}</span></div>
+  <div class="facts"><div class="fact"><span>Date wanted</span><b>${fmtD(e.date)}</b></div><div class="fact"><span>Date is</span><b style="color:${st==='free'?'var(--ok)':st==='held'?'var(--warn)':'var(--err)'}">${st==='free'?'Free':st==='held'?'On hold':'Booked'}</b></div><div class="fact"><span>Guests</span><b>${e.guests}</b></div><div class="fact"><span>Budget</span><b>${esc(e.budget)}</b></div></div>
+  <div class="msg">${esc(e.msg)}</div>
+  ${e.auto?`<div class="auto"><b>✓ Instant reply sent ${esc(e.when.split(' ').pop())}, with brochure</b>${esc(autoReply(e))}</div>`:''}
+  ${e.view?`<div class="auto"><b>📅 Viewing booked</b>${esc(e.view)}. Reminder texts go the day before and 2 hours before.</div>`:''}
+  ${e.holdTo?`<div class="auto" style="border-color:var(--warn);background:var(--warn2)"><b style="color:var(--warn)">⏳ Date held until ${esc(e.holdTo)}</b>They get a reminder 2 days before the hold ends. If they don't book, the date goes back on sale and the first reserve is told.</div>`:''}
+  ${e.lostWhy?`<div class="auto" style="border-color:#999;background:#f3f3f3"><b style="color:#666">Not going ahead</b>${esc(e.lostWhy)}</div>`:''}
+  <div class="stages"><span class="chip ${STG[e.stage][1]}">${STG[e.stage][0]}</span></div>
+  <div class="row">
+   ${e.stage==='new'?`<button class="btn p" data-act="view" data-id="${e.id}">Book a viewing</button>`:''}
+   ${(e.stage==='new'||e.stage==='view')&&st==='free'?`<button class="btn" data-act="hold" data-id="${e.id}">Hold the date (14 days)</button>`:''}
+   ${(e.stage==='view'||e.stage==='hold')&&st!=='booked'?`<button class="btn g" data-act="book" data-id="${e.id}">Booked! Send contract &amp; deposit link</button>`:''}
+   ${e.stage!=='lost'&&e.stage!=='book'?`<button class="btn" data-act="lost" data-id="${e.id}">Not going ahead</button>`:''}
+  </div></div></div>`;
+}
+/* ---------- dates ---------- */
+function allSats(){const a=[];let d=new Date('2027-01-02');while(d.getFullYear()===2027){a.push(d.toISOString().slice(0,10));d=new Date(d.getTime()+7*864e5)}return a}
+function allSuns(){return allSats().map(s=>new Date(new Date(s).getTime()+864e5).toISOString().slice(0,10)).filter(s=>s.startsWith('2027'))}
+function dates(){
+ const by={};allSats().forEach(s=>{const m=+s.slice(5,7)-1;(by[m]=by[m]||[]).push(s)});
+ $('#dates').innerHTML=`<h1>Saturdays in 2027</h1><p class="sub">Tap a date to see who has it. Your instant replies use this calendar, so couples always get the right answer.</p>
+ <div class="legend"><span><i style="background:var(--deep)"></i>Booked</span><span><i style="background:var(--warn2);border:1px solid #ecd39e"></i>On hold</span><span><i style="background:var(--ok2);border:1px solid #bfe0ca"></i>Free</span></div>
+ <div class="cal">${Object.keys(by).map(m=>`<div class="mon"><h3>${MON[m]} 2027</h3><div class="sats">${by[m].map(s=>{const st=dateStatus(s);return `<button class="sat ${st[0]}" data-date="${s}" title="${fmtD(s)}">${+s.slice(8)}</button>`}).join('')}</div></div>`).join('')}</div>`;
+}
+/* ---------- viewings ---------- */
+function view(){
+ const v=enqs.filter(e=>e.stage==='view');
+ $('#view').innerHTML=`<h1>Viewings</h1><p class="sub">Couples pick a slot from your link. Reminders go the day before and 2 hours before, and a "lovely to meet you" message with prices goes after.</p>
+ <div class="card"><table><tr><th>When</th><th>Couple</th><th>Date wanted</th><th>Guests</th><th></th></tr>${v.map(e=>`<tr><td><b>${esc(e.view)}</b></td><td>${esc(e.name)}</td><td>${fmtD(e.date)}</td><td>${e.guests}</td><td class="r"><button class="btn sm" data-go="enq" data-e="${e.id}">Open</button></td></tr>`).join('')||'<tr><td colspan="5">No viewings booked.</td></tr>'}</table></div>
+ <div class="card" style="margin-top:14px"><h2>Viewing slots</h2><p class="sub" style="margin:0">Saturdays 10:00–15:00 and Sundays 11:00–14:00, every hour. Midweek viewings on request.</p></div>`;
+}
+/* ---------- bookings ---------- */
+function book(){
+ $('#book').innerHTML=`<h1>Bookings &amp; payments <span class="prem">PREMIUM</span></h1><p class="sub">Each wedding's payment plan runs itself: invoices and payment links go out on time, with friendly reminders if a payment is late.</p>
+ <div class="card"><table><tr><th>Couple</th><th>Wedding</th><th class="r">Total</th><th>Deposit</th><th>2nd payment</th><th>Balance</th><th></th></tr>
+ ${bookings.map((b,i)=>{const t=total(b);const st=(k,amt)=>b.paid[k]?`<span class="chip c-book">Paid ${gbp(amt)}</span>`:(k===1&&b.late?`<span class="chip" style="background:var(--err2);color:var(--err)">Overdue ${gbp(amt)}</span>`:`<span class="chip c-new">Due ${gbp(amt)}</span>`);
+ const d=2000,s=Math.round((t-2000)/2),f=t-2000-s;
+ return `<tr><td><b>${esc(b.name)}</b><br><small>${b.guests} day · ${b.eve} evening</small></td><td>${fmtD(b.date)}</td><td class="r num">${gbp(t)}</td><td>${st(0,d)}</td><td>${st(1,s)}<br><small>${esc(b.due2)}</small></td><td>${st(2,f)}</td><td class="r">${b.late?`<button class="btn sm g" data-remind="${i}">Send reminder</button>`:(!b.paid[1]?`<button class="btn sm" data-paid="${i}">Mark paid</button>`:'')}</td></tr>`}).join('')}</table></div>`;
+}
+/* ---------- final details ---------- */
+function final(){
+ const L={guests:'Final guest numbers',menu:'Menu choices',dietary:'Dietary needs',timeline:'Order of the day',tables:'Table plan',suppliers:'Supplier details'};
+ $('#final').innerHTML=`<h1>Final details</h1><p class="sub">Couples fill these in on their app. You see what's done and what's missing, and they get reminders before the deadline.</p>
+ <div class="card"><table><tr><th>Couple</th><th>Wedding</th><th>Deadline</th>${Object.values(L).map(x=>`<th>${x}</th>`).join('')}</tr>
+ ${finals.map(f=>`<tr><td><b>${esc(f.name)}</b></td><td>${fmtD(f.date)}</td><td>${esc(f.due)}</td>${Object.keys(L).map(k=>`<td>${f.items[k]?'<span class="chip c-book">Done</span>':'<span class="chip c-hold">Missing</span>'}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+/* ---------- settings ---------- */
+function set(){
+ $('#set').innerHTML=`<h1>Packages &amp; auto-replies</h1><p class="sub">Your prices and wording. Change them here and every instant reply and invoice uses them.</p>
+ <div class="grid2"><div class="card"><h2>Packages (2027)</h2><table>${PKG.map(p=>`<tr><td><b>${p.name}</b><br><small>${p.guests}</small></td><td class="r num">${gbp(p.price)}</td></tr>`).join('')}</table>
+ <h2 style="margin-top:14px">Extras</h2><table>${EXTRA.map(e=>`<tr><td>${e[0]}</td><td class="r num">${gbp(e[1])}${e[0].includes('guest')||e[0].includes('upgrade')?' each':''}</td></tr>`).join('')}</table></div>
+ <div class="card"><h2>Payment plan</h2><table><tr><td>Booking deposit</td><td class="r">£2,000 on booking</td></tr><tr><td>Second payment</td><td class="r">Half the rest, 6 months before</td></tr><tr><td>Final balance</td><td class="r">6 weeks before</td></tr></table>
+ <h2 style="margin-top:14px">Auto-replies</h2><table><tr><td>Instant reply with date and brochure</td><td class="r"><span class="chip c-book">On</span></td></tr><tr><td>Viewing reminders</td><td class="r"><span class="chip c-book">On</span></td></tr><tr><td>"Lovely to meet you" after viewings</td><td class="r"><span class="chip c-book">On</span></td></tr><tr><td>Hold ending reminders</td><td class="r"><span class="chip c-book">On</span></td></tr><tr><td>Payment reminders</td><td class="r"><span class="chip c-book">On</span></td></tr></table>
+ <p class="sub" style="margin:10px 0 0;font-size:12.5px">Instagram replies use Instagram's own messaging tools for business accounts.</p></div></div>`;
+}
+const R={dash,enq,dates,view,book,final,set};
+function show(s){$$('.nav').forEach(n=>n.classList.toggle('on',n.dataset.sec===s));$$('.sec').forEach(x=>x.classList.toggle('on',x.id===s));R[s]();window.scrollTo(0,0)}
+
+/* ---------- couple app ---------- */
+const C=bookings[0];let ctab='home',menuSel={starter:'Ham hock terrine',main:'Slow-roast lamb',dessert:'Sticky toffee pudding'},chat=[['them','Hi Sophie & James! Your second payment is all paid, thank you 💛 Final details are due by Fri 23 April.'],['me','Thank you! Can we have the ceremony in the orchard if it\'s dry?'],['them','Of course! I\'ve added it as a wet-weather backup in the barn too, no extra charge for the backup.']];
+const plan=[['Book registrar',true],['Send save the dates',true],['Choose photographer',true],['Menu choices',true],['Final guest numbers',true],['Dietary needs',true],['Order of the day',false],['Table plan',false],['Supplier contact details',false]];
+function cRender(){
+ const days=Math.ceil((new Date(C.date)-new Date())/864e5);
+ $('#cDate').textContent=fmtD(C.date);
+ $('#cCount').innerHTML=`<div><b>${Math.max(0,days)}</b><span>days</span></div><div><b>${C.guests}</b><span>day guests</span></div><div><b>${C.eve}</b><span>evening</span></div>`;
+ $$('#cTabs button').forEach(b=>b.classList.toggle('on',b.dataset.ct===ctab));
+ const t=total(C),s=Math.round((t-2000)/2),f=t-2000-s,done=plan.filter(p=>p[1]).length;
+ const H={
+ home:`<div class="pcard"><h3>Next up</h3><p style="margin:0">Final balance of <b>${gbp(f)}</b> due <b>Sat 24 Apr 2027</b>. Final details due <b>Fri 23 Apr</b>.</p></div>
+ <div class="pcard"><h3>Your plan</h3><div class="bar"><i style="width:${Math.round(done/plan.length*100)}%"></i></div><p style="margin:8px 0 0;font-size:13px;color:var(--muted)">${done} of ${plan.length} done</p></div>
+ <div class="pcard"><h3>Your package</h3><p style="margin:0">Saturday peak · ${C.guests} day / ${C.eve} evening guests · Late bar to 1am</p><p style="margin:6px 0 0"><b>${gbp(t)}</b> total</p></div>
+ <div class="pcard"><h3>Getting here</h3><p style="margin:0">Map, parking, taxi numbers and nearby hotels to share with your guests.</p></div>`,
+ pay:`<div class="pay">${[['Booking deposit',2000,'Paid 14 Mar 2026',true],['Second payment',s,'Paid 2 Dec 2026',true],['Final balance',f,'Due Sat 24 Apr 2027',false]].map(p=>`<div class="payrow"><div><b>${p[0]}</b><br><small style="color:var(--muted)">${p[2]}</small></div><div class="r"><b>${gbp(p[1])}</b><br>${p[3]?'<span class="chip c-book">Paid</span>':'<button class="btn sm p" data-cpay>Pay now</button>'}</div></div>`).join('')}</div>
+ <p style="font-size:12.5px;color:var(--muted);margin:0">Card or bank transfer. You'll get a receipt by email.</p>`,
+ menu:`${[['starter',['Ham hock terrine','Roast tomato soup (v)','Smoked salmon']],['main',['Slow-roast lamb','Chicken supreme','Wild mushroom risotto (v)']],['dessert',['Sticky toffee pudding','Lemon tart','Cheese board']]].map(([k,o])=>`<div class="pcard"><h3>${k[0].toUpperCase()+k.slice(1)}</h3><div class="opt">${o.map(x=>`<button class="${menuSel[k]===x?'on':''}" data-menu="${k}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`).join('')}
+ <div class="pcard"><h3>Numbers and dietary needs</h3><label>Final day guests</label><input type="number" value="${C.guests}" id="cGuests"><label>Dietary needs</label><textarea rows="2">2 vegetarian, 1 gluten free, 1 nut allergy (table 4)</textarea><button class="btn p" style="margin-top:10px;width:100%" data-csave>Save and send to Emma</button></div>`,
+ plan:`<div class="pcard">${plan.map((p,i)=>`<label class="check" style="color:var(--ink);font-size:14.5px;margin:0"><input type="checkbox" ${p[1]?'checked':''} data-plan="${i}">${esc(p[0])}</label>`).join('')}</div>`,
+ chat:`<div class="pcard" style="display:grid">${chat.map(c=>`<div class="bubble ${c[0]}">${esc(c[1])}</div>`).join('')}</div><div class="row"><input type="text" id="cMsg" placeholder="Message Emma" style="flex:1"><button class="btn p" data-csend>Send</button></div>`};
+ $('#cBody').innerHTML=H[ctab];
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',ev=>{
+ const t=ev.target.closest('button');if(!t)return;
+ if(t.dataset.side){$$('.switch button').forEach(b=>b.classList.toggle('on',b===t));$$('.side').forEach(s=>s.classList.toggle('on',s.id==='s-'+t.dataset.side));if(t.dataset.side==='couple')cRender();return}
+ if(t.dataset.sec)return show(t.dataset.sec);
+ if(t.dataset.go){if(t.dataset.e)selEnq=+t.dataset.e;return show(t.dataset.go)}
+ if(t.dataset.enq){selEnq=+t.dataset.enq;return enq()}
+ if(t.dataset.act){const e=enqs.find(x=>x.id===+t.dataset.id),a=t.dataset.act;
+  if(a==='view'){e.stage='view';e.view='Sat 16 Jan, 12:00';toast('Viewing link sent. They picked Sat 16 Jan, 12:00')}
+  if(a==='hold'){e.stage='hold';e.holdTo='Sat 9 Jan';held.set(e.date,e.name);toast('Date held for 14 days. Reminder set')}
+  if(a==='book'){e.stage='book';held.delete(e.date);booked.add(e.date);bookings.push({name:e.name,date:e.date,pkg:pkgOf(e.date).id,guests:Math.max(e.guests,80),eve:Math.max(e.guests+30,120),extras:[],paid:[false,false,false],due2:'6 months before'});toast('Contract and £2,000 deposit link sent. Date now booked')}
+  if(a==='lost'){e.stage='lost';e.lostWhy='Marked not going ahead by Emma.';if(held.get(e.date)===e.name)held.delete(e.date);toast('Logged. Any hold is released')}
+  return enq()}
+ if(t.dataset.date){const d=t.dataset.date,st=dateStatus(d);return toast(st==='booked'?`${fmtD(d)}: booked`:st==='held'?`${fmtD(d)}: on hold for ${held.get(d)}`:`${fmtD(d)}: free`)}
+ if(t.dataset.remind){const b=bookings[+t.dataset.remind];toast(`Friendly reminder and payment link sent to ${b.name}`);return}
+ if(t.dataset.paid){const b=bookings[+t.dataset.paid];b.paid[1]=true;b.late=false;toast('Marked paid. Receipt sent');return book()}
+ if(t.dataset.ct){ctab=t.dataset.ct;return cRender()}
+ if(t.dataset.menu){menuSel[t.dataset.menu]=t.dataset.v;return cRender()}
+ if(t.hasAttribute('data-csave')){toast('Saved. Emma can see your choices');return}
+ if(t.hasAttribute('data-cpay')){toast('Demo: this opens a secure card payment');return}
+ if(t.hasAttribute('data-csend')){const m=$('#cMsg').value.trim();if(!m)return;chat.push(['me',m]);cRender();setTimeout(()=>{chat.push(['them','Thanks! I\'ll get back to you today 💛']);if(ctab==='chat')cRender()},1200);return}
+});
+document.addEventListener('change',ev=>{if(ev.target.dataset.plan!==undefined){plan[+ev.target.dataset.plan][1]=ev.target.checked;cRender()}});
+
+/* a new Instagram enquiry lands during the demo */
+setTimeout(()=>{enqs.unshift({id:99,src:'ig',name:'Zara & Kieran',when:'Just now',date:'2027-06-26',guests:100,budget:'£11k',stage:'new',msg:'Hi! Do you have any Saturdays left in June 2027? 💍',auto:true,fresh:true});
+ const cur=$('.sec.on');if(cur&&R[cur.id])R[cur.id]();
+ toast('New Instagram enquiry from Zara & Kieran: instant reply sent');
+ setTimeout(()=>{enqs[0].fresh=false},3000)},25000);
+dash();enq();
+</script>
+</body>
+</html>
