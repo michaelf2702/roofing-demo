@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f3a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fox & Lantern">
+<link rel="manifest" href="/pub/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/pub/apple-touch-icon.png">
+<link rel="icon" href="/pub/icon-192.png">
+<title>The Fox &amp; Lantern – pub app demo</title>
+<style>
+:root{--green:#1f3a2e;--green2:#2c5242;--cream:#f6f0e3;--brass:#b8893a;--ink:#1d1d1b;--muted:#6b6558;--line:#e2d9c6;--ok:#2f7d4f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#d9d3c4;color:var(--ink);display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:20px 12px}
+.top{max-width:760px;text-align:center;margin-bottom:14px}
+.top h1{font-family:Georgia,serif;margin:0 0 4px;font-size:22px;color:var(--green)}
+.top p{margin:0;color:var(--muted);font-size:13px}
+.switch{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.switch button{border:1px solid var(--green);background:#fff;color:var(--green);padding:7px 14px;border-radius:20px;font-weight:600;cursor:pointer}
+.switch button.on{background:var(--green);color:#fff}
+.phone{width:380px;max-width:100%;height:760px;background:var(--cream);border-radius:34px;border:10px solid #111;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25);position:relative}
+.hdr{background:var(--green);color:var(--cream);padding:18px 18px 14px}
+.hdr .nm{font-family:Georgia,serif;font-size:22px;letter-spacing:.5px}
+.hdr .sub{font-size:12px;opacity:.8;margin-top:2px}
+.hdr .tbl{display:inline-block;margin-top:10px;background:var(--brass);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px}
+.body{flex:1;overflow-y:auto;padding:14px}
+.nav{display:flex;border-top:1px solid var(--line);background:#fff}
+.nav button{flex:1;border:0;background:none;padding:10px 0 12px;font-size:11px;color:var(--muted);cursor:pointer}
+.nav button b{display:block;font-size:18px;margin-bottom:2px}
+.nav button.on{color:var(--green);font-weight:700}
+h3{font-family:Georgia,serif;color:var(--green);margin:14px 0 8px;font-size:17px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.cats button{flex:none;border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 12px;font-size:13px;cursor:pointer}
+.cats button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item .t{font-weight:600;font-size:14px}
+.item .d{font-size:12px;color:var(--muted);margin-top:2px}
+.item .tags span{font-size:10px;background:#efe7d4;color:#6b5420;border-radius:6px;padding:1px 6px;margin-right:4px}
+.add{flex:none;border:0;background:var(--green);color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer}
+.price{font-size:13px;font-weight:700;color:var(--green);margin-top:4px}
+.cartbar{position:absolute;left:24px;right:24px;bottom:78px;background:var(--brass);color:#fff;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.card .when{font-size:12px;color:var(--brass);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.card .t{font-weight:700;margin:3px 0}
+.btn{display:block;width:100%;border:0;background:var(--green);color:#fff;padding:12px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px}
+.btn.alt{background:#fff;color:var(--green);border:1px solid var(--green)}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+select,input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.stamps div{aspect-ratio:1;border-radius:50%;border:2px dashed var(--brass);display:flex;align-items:center;justify-content:center;font-size:18px}
+.stamps div.f{background:var(--brass);border-style:solid;color:#fff}
+.note{font-size:11px;color:var(--muted);text-align:center;margin:14px 0 4px}
+.toast{position:absolute;left:50%;top:120px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+/* owner */
+.owner{width:760px;max-width:100%;background:#fff;border-radius:14px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--cream);border-radius:10px;padding:12px}
+.kpi .v{font-size:22px;font-weight:800;color:var(--green)}
+.kpi .l{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
+.p-new{background:#fde8c8;color:#8a5a00}.p-prep{background:#dbe9f7;color:#1d4f80}.p-done{background:#d8efe0;color:#226b3f}
+.bars{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:8px}
+.bars div{flex:1;background:var(--green2);border-radius:4px 4px 0 0;position:relative}
+.bars span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}}
+.demo{font-size:11px;color:var(--muted);margin-top:14px;text-align:center}
+
+.ownbtn{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));background:rgba(255,255,255,.14);color:var(--cream);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer}
+.hdr{position:relative}
+.back{display:none;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:16px;padding:6px 12px;font-weight:700;margin-bottom:10px;cursor:pointer}
+@media (max-width:520px){
+ body{padding:0;background:var(--cream)}
+ .top{display:none}
+ .phone{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}
+ .hdr{padding-top:calc(18px + env(safe-area-inset-top))}
+ .nav{padding-bottom:env(safe-area-inset-bottom)}
+ .cartbar{bottom:calc(78px + env(safe-area-inset-bottom))}
+ .owner{border-radius:0;box-shadow:none;min-height:100vh;padding-top:calc(20px + env(safe-area-inset-top))}
+ .back{display:inline-block}
+}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:6}
+.sheet .in{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h4{margin:0 0 2px;font-family:Georgia,serif;color:var(--green);font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 10px;font-size:13px;cursor:pointer}
+.chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
+textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:14px;resize:none}
+.inote{font-size:12px;color:var(--brass);font-style:italic;margin-top:2px}
+.item.out{opacity:.45}.item.out .add{background:#999;cursor:not-allowed}
+.sold{font-size:11px;font-weight:700;color:#a33;text-transform:uppercase;letter-spacing:.4px}
+.qty{display:flex;align-items:center;gap:10px}.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--green);background:#fff;color:var(--green);font-size:17px;cursor:pointer}.qty b{min-width:16px;text-align:center}
+.ticket{border:2px dashed var(--brass);border-radius:14px;padding:14px;text-align:center;background:#fff}
+.qr{width:120px;height:120px;margin:10px auto;background:repeating-conic-gradient(#1d1d1b 0 25%,#fff 0 50%) 0 0/20px 20px;border:6px solid #fff;outline:2px solid #1d1d1b}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.slots button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer}.slots button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px}
+.team-in{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.bkrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.bkrow b{font-size:14px}.src{font-size:10px;font-weight:700;padding:2px 7px;border-radius:9px;background:var(--cream);color:var(--green);margin-left:4px}
+.mini{border:1px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:4px 9px;font-size:12px;font-weight:700;cursor:pointer}
+.mini.ok{background:#d8efe0;border-color:#d8efe0;color:#226b3f}.mini.no{background:#f6d6d2;border-color:#f6d6d2;color:#9a2a22}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:8px}.frm input,.frm select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px}.frm .full{grid-column:1/-1}
+.tg{border:0;border-radius:12px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;background:#d8efe0;color:#226b3f}.tg.off{background:#f6d6d2;color:#9a2a22}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>The Fox &amp; Lantern – pub app demo</h1>
+  <p>A made-up pub to show what your own pub app could look like. Menu, prices, orders and figures are examples only.</p>
+  <div class="switch"><button id="vGuest" class="on">Guest app</button><button id="vTeam">Pub team</button><button id="vOwner">Owner</button></div>
+</div>
+
+<div class="phone" id="phone">
+  <div class="hdr">
+    <div class="nm">The Fox &amp; Lantern</div>
+    <div class="sub">Village freehouse · Food, real ale &amp; live music</div>
+    <div class="tbl" id="tblTag">Table 7 · scanned</div>
+    <button class="ownbtn" id="ownBtn">Staff</button>
+  </div>
+  <div class="body" id="body"></div>
+  <div class="cartbar" id="cartbar" hidden></div>
+  <div class="nav" id="nav">
+    <button data-t="order" class="on"><b>🍽</b>Order</button>
+    <button data-t="events"><b>🎸</b>What's on</button>
+    <button data-t="book"><b>📅</b>Book</button>
+    <button data-t="takeaway"><b>🍕</b>Takeaway</button>
+    <button data-t="loyalty"><b>⭐</b>Rewards</button>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<div class="owner" id="team" hidden>
+  <div class="team-in"><button class="back" id="tBack">← Guest app</button><button class="back" id="tOwn">Owner view →</button></div>
+  <h3 style="margin-top:0">Pub team · bookings &amp; service</h3>
+  <div style="font-size:12px;color:var(--muted);margin-top:-6px">For the team running the pub day to day. No takings or money figures here, those stay on the owner's view.</div>
+  <div class="cols">
+    <div>
+      <h3>Bookings</h3>
+      <select id="tDay" style="padding:7px;border-radius:8px;border:1px solid var(--line);font:inherit"></select>
+      <div id="tSum" style="font-size:13px;margin:8px 0;color:var(--muted)"></div>
+      <div id="tList"></div>
+    </div>
+    <div>
+      <h3>Add a booking <span style="font-weight:400;font-size:12px;color:var(--muted)">(phone or walk-in)</span></h3>
+      <div class="frm">
+        <select id="fDay"></select><select id="fTime"></select>
+        <input id="fName" placeholder="Name"><select id="fPpl"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select>
+        <input id="fTel" placeholder="Phone (optional)"><select id="fSrc"><option>Phone</option><option>Walk-in</option></select>
+        <input id="fNote" class="full" placeholder="Notes: dog, high chair, allergies, birthday…">
+        <button class="btn full" id="fAdd" style="margin:0">Add booking</button>
+      </div>
+      <h3 style="margin-top:20px">Live orders</h3>
+      <table><tr><th>Table</th><th>Order</th><th></th></tr><tbody id="tLive"></tbody></table>
+    </div>
+  </div>
+  <div class="cols">
+    <div><h3>Menu · tap to mark sold out</h3><div id="tSold"></div></div>
+    <div><h3>Sunday roast pre-orders · Sun 10 Jan</h3><table id="tRoast"></table>
+      <h3 style="margin-top:20px">Takeaway collections</h3><table id="tTake"></table></div>
+  </div>
+  <div class="demo">Example bookings for the demo only.</div>
+</div>
+
+<div class="owner" id="owner" hidden>
+  <button class="back" id="backBtn">← Guest app</button>
+  <h3 style="margin-top:0">Tonight at a glance</h3>
+  <div class="kpis">
+    <div class="kpi"><div class="v">£1,284</div><div class="l">App orders today</div></div>
+    <div class="kpi"><div class="v" id="covK">46</div><div class="l">Covers booked tonight</div></div>
+    <div class="kpi"><div class="v">7 min</div><div class="l">Avg time to table</div></div>
+    <div class="kpi"><div class="v">212</div><div class="l">Rewards members</div></div>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>Live orders</h3>
+      <table><tr><th>Table</th><th>Order</th><th>Status</th></tr><tbody id="live"></tbody></table>
+    </div>
+    <div>
+      <h3>Takings this week</h3>
+      <div class="bars" id="bars"></div>
+      <h3 style="margin-top:30px">Best sellers</h3>
+      <table><tr><th>Item</th><th>Sold</th></tr>
+        <tr><td>Lantern Amber (pint)</td><td>184</td></tr>
+        <tr><td>Steak &amp; ale pie</td><td>61</td></tr>
+        <tr><td>Fish &amp; chips</td><td>57</td></tr></table>
+    </div>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>Menu · tap to mark sold out</h3><div id="soldList"></div>
+    </div>
+    <div>
+      <h3>Sunday roast pre-orders · Sun 10 Jan</h3><table id="roastTbl"></table>
+      <h3 style="margin-top:20px">Event tickets</h3><table id="tixTbl"></table>
+      <h3 style="margin-top:20px">Takeaway collections</h3><table id="takeTbl"></table>
+      <h3 style="margin-top:20px">Google reviews this month</h3><div style="font-size:13px" id="revBox">⭐ 4.7 average · <b id="revN">18</b> new reviews from the app</div>
+    </div>
+  </div>
+  <div class="demo">Example figures for the demo only.</div>
+</div>
+
+<script>
+const MENU={
+ "Starters":[["Soup of the day","Crusty bread and salted butter",7,["V"]],["Crispy salt & pepper squid","Lime aioli, pickled chilli",9,[]],["Ham hock terrine","Piccalilli, toasted sourdough",8.5,[]],["Whipped goat's cheese","Beetroot, candied walnuts, honey",8,["V"]],["Sticky chicken wings","BBQ, buffalo or honey & sriracha",8.5,[]],["Garlic mushrooms","On toasted brioche, tarragon cream",7.5,["V"]]],
+ "Mains":[["Beer-battered fish & chips","Mushy peas, tartare sauce, lemon",17,[]],["Steak & ale pie","Mash, buttered greens, gravy",17.5,[]],["Lantern burger","Bacon, smoked cheddar, burger sauce, fries, slaw",17,[]],["8oz sirloin steak","Flat mushroom, roast tomato, chips, peppercorn sauce",26,[]],["Chicken, leek & ham pie","Mash, seasonal greens",16.5,[]],["Butternut & sage risotto","Parmesan, toasted seeds",15,["V"]],["Bangers & mash","Local sausages, onion gravy",15,[]],["Halloumi & falafel burger","Harissa mayo, fries, slaw",15.5,["V"]]],
+ "Sunday roasts":[["Roast sirloin of beef","Yorkshire pudding, roasties, seasonal veg, gravy",19,[]],["Roast pork belly","Crackling, apple sauce, roasties, veg",18,[]],["Roast chicken","Stuffing, roasties, veg, gravy",17,[]],["Nut roast","Roasties, veg, vegetarian gravy",16,["V"]]],
+ "Sandwiches":[["Fish finger","Tartare, little gem",11,[]],["Steak & caramelised onion","Horseradish mayo",13,[]],["Ham & mature cheddar","Pickle",10,[]],["Brie & cranberry","Rocket",10,["V"]]],
+ "Sides":[["Chips","",4.5,[]],["Skin-on fries","",4.5,[]],["Onion rings","",4.5,[]],["Seasonal greens","",4.5,[]],["Cauliflower cheese","",5.5,[]],["Garlic bread","",4.5,["V"]]],
+ "Desserts":[["Sticky toffee pudding","Toffee sauce, vanilla ice cream",7.5,["V"]],["Chocolate brownie","Salted caramel ice cream",7.5,["V"]],["Apple & blackberry crumble","Custard or ice cream",7.5,["V"]],["Lemon posset","Shortbread",7,["V"]],["Ice cream","Per scoop",2,["V"]]],
+ "Little guests":[["Chicken goujons","Chips and peas",6.5,["12 & under"]],["Mini fish & chips","Peas",6.5,["12 & under"]],["Sausage & mash","Gravy and peas",6.5,["12 & under"]],["Cheese & tomato pizza","",6.5,["12 & under"]],["Mini roast","Sundays only",8,["12 & under"]]],
+ "Dogs 🐾":[["Doggy Sunday roast","",4,[]],["Pup sausages","",3,[]],["Dog treats","",1.5,[]],["Bowl of water","On the house",0,[]]],
+ "Ales":[["Lantern Amber","House bitter · 4%",4.8,["Handpump"]],["Fox Gold","Golden ale · 4.2%",4.8,["Handpump"]],["Local guest ale","Ask what's on today",5,["Changing"]],["Craft lager","4.6%",5.6,["Keg"]]],
+ "Soft":[["Coke / Diet Coke","",3.2,[]],["Lemonade","",3.2,["VG"]],["Elderflower pressé","",3.4,["VG"]]]
+};
+const EVENTS=[["Fri 8 Jan · 9pm","Live music: acoustic night","Local acts by the fire. Free entry."],["Thu 14 Jan · 8pm","Pub quiz","Teams of up to 6. £2 a head, winners take the pot."],["Sat 23 Jan · 7pm","Burns Night supper","Three courses and a dram. Tickets in the app."],["Sat 13 Feb · 7pm","Valentine's dinner","Set menu for two. Tickets in the app."]];
+let cat="Starters",cart=[],stamps=6;
+const TIXN={"Burns Night supper":"Burns Night supper","Valentine's dinner":"Valentine's dinner"};
+const $=id=>document.getElementById(id), body=$("body");
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1600)}
+function cartBar(){const b=$("cartbar");if(!cart.length){b.hidden=true;return}const tot=cart.reduce((s,i)=>s+i[1],0);b.hidden=false;b.innerHTML=`<span>View order · ${cart.length} item${cart.length>1?"s":""}</span><span>£${tot.toFixed(2)}</span>`}
+function order(){
+ body.innerHTML=`<div class="cats">${Object.keys(MENU).map(c=>`<button class="${c===cat?"on":""}" data-c="${c}">${c}</button>`).join("")}</div>`+
+ MENU[cat].map((m,i)=>`<div class="item ${SOLD.has(m[0])?"out":""}"><div><div class="t">${m[0]} ${SOLD.has(m[0])?'<span class="sold">Sold out</span>':""}</div>${m[1]?`<div class="d">${m[1]}</div>`:""}<div class="tags">${m[3].map(x=>`<span>${x}</span>`).join("")}</div><div class="price">£${m[2].toFixed(2)}</div></div><button class="add" data-i="${i}">+</button></div>`).join("")+
+ `<div class="note">Allergen info on every dish · Example menu for the demo</div><div style="height:60px"></div>`;
+ body.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cat=b.dataset.c;order()});
+ body.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const m=MENU[cat][b.dataset.i];if(SOLD.has(m[0]))return toast("Sorry, "+m[0]+" has sold out");noteSheet(m)});
+ cartBar();
+}
+const QUICK={Ales:["In a jug","Half pint","Top up please"],Soft:["No ice","Ice and lemon","No straw"],Mains:["Peppercorn sauce on the side","Gravy on the side","No peas","Gluten free please","Well done","Allergy: please speak to me"],Pudding:["Custard instead","Cream instead","Two spoons"]};
+function noteSheet(m){
+ const el=document.createElement("div");el.className="sheet";const picked=new Set();
+ el.innerHTML=`<div class="in"><h4>${m[0]}</h4><div style="font-size:13px;color:var(--muted)">£${m[2].toFixed(2)} · Any requests for the bar or kitchen?</div>
+ <div class="chips">${(QUICK[cat]||[]).map(q=>`<button type="button">${q}</button>`).join("")}</div>
+ <textarea id="nt" rows="2" placeholder="Add a note (optional), e.g. no ice"></textarea>
+ <button class="btn" id="ntAdd">Add to order · £${m[2].toFixed(2)}</button><button class="btn alt" id="ntX">Cancel</button></div>`;
+ $("phone").appendChild(el);
+ el.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{b.classList.toggle("on");b.classList.contains("on")?picked.add(b.textContent):picked.delete(b.textContent)});
+ el.onclick=e=>{if(e.target===el)el.remove()};
+ el.querySelector("#ntX").onclick=()=>el.remove();
+ el.querySelector("#ntAdd").onclick=()=>{const note=[...picked,el.querySelector("#nt").value.trim()].filter(Boolean).join(", ");cart.push([m[0],m[2],note]);el.remove();cartBar();toast(m[0]+" added")};
+}
+function checkout(){
+ const tot=cart.reduce((s,i)=>s+i[1],0);
+ $("cartbar").hidden=true;
+ body.innerHTML=`<h3>Your order · Table 7</h3>`+cart.map(c=>`<div class="item"><div><div class="t">${c[0]}</div>${c[2]?`<div class="inote">Note: ${c[2].replace(/</g,"&lt;")}</div>`:""}</div><div class="price">£${c[1].toFixed(2)}</div></div>`).join("")+
+ `<div class="item"><div class="t">Total</div><div class="price">£${tot.toFixed(2)}</div></div>
+ <button class="btn" id="pay"> Pay £${tot.toFixed(2)}</button><button class="btn alt" id="back">Add more</button>`;
+ $("back").onclick=()=>{setTab("order")};
+ $("pay").onclick=()=>{LIVE.unshift(["7",cart.map(c=>c[0]+(c[2]?` (${c[2]})`:"")).join(", "),"new"]);paintLive();paintTeam();cart=[];stamps=Math.min(10,stamps+1);body.innerHTML=`<h3>Order sent ✓</h3><div class="card"><div class="t">Your order is with the bar and kitchen</div><div class="d" style="font-size:13px;color:var(--muted)">Drinks in about 3 minutes, food in about 15. We'll bring it to Table 7.</div></div><div class="card"><div class="when">Reward earned</div><div class="t">+1 stamp · ${stamps}/10</div></div>${reviewCard()}<button class="btn alt" id="again">Order something else</button>`;$("again").onclick=()=>setTab("order");wireReview()};
+}
+function events(){
+ body.innerHTML=`<h3>What's on</h3>`+EVENTS.map(e=>`<div class="card"><div class="when">${e[0]}</div><div class="t">${e[1]}</div><div style="font-size:13px;color:var(--muted)">${e[2]}</div>${TIXN[e[1]]?`<button class="btn" data-tk="${TIXN[e[1]]}">Buy tickets · £${TIX[TIXN[e[1]]][2]}</button>`:""}<button class="btn alt" data-r="${e[0].split(" · ")[0]}">Book a table</button></div>`).join("")+`<div class="note">Example events for the demo</div>`;
+ body.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{setTab("book",b.dataset.r)});
+ body.querySelectorAll("[data-tk]").forEach(b=>b.onclick=()=>tickets(b.dataset.tk));
+}
+function book(pre){
+ const days=["Fri 8 Jan","Sat 9 Jan","Sun 10 Jan","Mon 11 Jan","Tue 12 Jan","Wed 13 Jan","Thu 14 Jan","Fri 15 Jan","Sat 16 Jan","Thu 21 Jan"];
+ const times=[];for(let h=12;h<=21;h++)for(const mm of ["00","30"])times.push(`${h}:${mm}`);
+ body.innerHTML=`<h3>Book a table</h3>
+ ${pre?`<div class="card" style="margin-top:0"><div class="when">For the event</div><div class="t">${EVENTS.find(e=>e[0].startsWith(pre))[1]}</div></div>`:""}
+ <label>Date</label><select>${days.map(d=>`<option ${d===pre?"selected":""}>${d}</option>`).join("")}</select>
+ <label>Time</label><select>${times.map(t=>`<option ${t===(pre?"19:00":"12:30")?"selected":""}>${t}</option>`).join("")}</select>
+ <label>People</label><select id="gPpl"><option>2</option><option>4</option><option>6</option><option>8+</option></select>
+ <div id="roastBox"></div>
+ <label>Dogs coming?</label><select id="gDog"><option>No</option><option>Yes 🐕</option></select>
+ <label>Name</label><input id="gName" placeholder="Your name">
+ <button class="btn" id="bk">Book table</button><div class="note">Deposits can be taken for big groups and event nights</div>`;
+ const ro={};const dateSel=body.querySelector("select");
+ const paintRoast=()=>{const box=$("roastBox");if(!dateSel.value.startsWith("Sun")){box.innerHTML="";return}
+  box.innerHTML=`<div class="card"><div class="when">Sunday lunch</div><div class="t">Pre-order your roasts</div><div style="font-size:12px;color:var(--muted);margin-bottom:6px">Saves you waiting, and we'll never run out of yours.</div>${ROAST.map(r=>`<div class="sw" style="padding:8px 0"><div><b>${r[0]}</b><div style="font-size:12px;color:var(--muted)">${r[1]} · £${r[2].toFixed(2)}</div></div>${stepper(r[0].replace(/ /g,"_"),ro[r[0].replace(/ /g,"_")]||0)}</div>`).join("")}</div>`;
+  wireSteppers(box,ro)};
+ dateSel.onchange=paintRoast;paintRoast();
+ $("bk").onclick=()=>{const sels=body.querySelectorAll("select");BOOK.push({d:sels[0].value,t:sels[1].value,n:$("gName").value.trim()||"Guest",p:parseInt($("gPpl").value),note:$("gDog").value.startsWith("Yes")?"Dog coming 🐕":"",src:"App",st:""});paintTeam();const pre=Object.entries(ro).filter(([,v])=>v>0);pre.forEach(([k,v])=>{const n=k.replace(/_/g," ");ROASTS[n]=(ROASTS[n]||0)+v});if(pre.length)paintOwnerExtras();
+ body.innerHTML=`<h3>Booked ✓</h3><div class="card"><div class="t">See you soon</div><div style="font-size:13px;color:var(--muted)">Confirmation sent by text and email. You can change or cancel in the app.</div>${pre.length?`<div class="inote" style="margin-top:6px">Roasts pre-ordered: ${pre.map(([k,v])=>v+"× "+k.replace(/_/g," ")).join(", ")}</div>`:""}</div><button class="btn alt" id="bb">Back</button>`;$("bb").onclick=()=>setTab("book")};
+}
+function loyalty(){
+ body.innerHTML=`<h3>Fox &amp; Lantern Rewards</h3><div class="card"><div class="t">${stamps} of 10 stamps</div><div style="font-size:13px;color:var(--muted)">Every order through the app earns a stamp. 10 stamps = a free pint or pudding.</div>
+ <div class="stamps">${Array.from({length:10},(_,i)=>`<div class="${i<stamps?"f":""}">${i<stamps?"🍺":""}</div>`).join("")}</div></div>
+ <div class="card"><div class="when">Members' offer</div><div class="t">Sunday lunch: free pudding for members</div></div>
+ <div class="note">Example rewards for the demo</div>`;
+}
+function setTab(t,arg){$("tblTag").textContent=t==="takeaway"?"Takeaway · collect from the bar":t==="order"?"Table 7 · scanned":"Welcome back";document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t!=="order")$("cartbar").hidden=true;({order,events,book,loyalty,takeaway})[t](arg)}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+$("cartbar").onclick=checkout;
+
+// ===== extras: sold out, roast pre-order, reviews, tickets, takeaway =====
+const SOLD=new Set(["Hand dived scallops"]);
+const ROAST=[["Roast sirloin of beef","Yorkshire pudding, roasties, seasonal veg, gravy",19],["Roast chicken","Stuffing, roasties, veg, gravy",17],["Roast pork belly","Crackling, apple sauce, roasties, veg",18],["Roast beef (large)","Two Yorkshires, extra roasties",23],["Nut roast","Roasties, veg, vegetarian gravy",16]];
+const ROASTS={"Roast sirloin of beef":22,"Roast chicken":9,"Roast pork belly":11,"Roast beef (large)":7,"Nut roast":3};
+const TIX={"Burns Night supper":[38,60,32],"Valentine's dinner":[22,40,55]};
+const PIZZA=[["Margherita","Tomato, fior di latte, basil",11],["Pepperoni","Tomato, mozzarella, pepperoni",13],["Nduja & hot honey","Spicy nduja, mozzarella, chilli honey",14],["Roast veg & goat's cheese","Peppers, red onion, goat's cheese",13],["BBQ chicken","BBQ base, chicken, red onion, peppers",14]];
+const TAKE=[["18:00","Sarah M.","2× Margherita, Pepperoni"],["18:30","James T.","Nduja & hot honey"]];
+let tCart=[],slot="";
+function paintOwnerExtras(){
+ const items=Object.values(MENU).flat().map(m=>m[0]);
+ $("soldList").innerHTML=items.map(n=>`<div class="sw"><span>${n}</span><button class="tg ${SOLD.has(n)?"off":""}" data-sold="${n}">${SOLD.has(n)?"Sold out":"Available"}</button></div>`).join("");
+ $("soldList").querySelectorAll("[data-sold]").forEach(b=>b.onclick=()=>{const n=b.dataset.sold;SOLD.has(n)?SOLD.delete(n):SOLD.add(n);paintOwnerExtras();toast(SOLD.has(n)?n+" hidden from the menu":n+" back on the menu")});
+ $("roastTbl").innerHTML=`<tr><th>Roast</th><th>Pre-ordered</th></tr>`+Object.entries(ROASTS).map(([k,v])=>`<tr><td>${k}</td><td><b>${v}</b></td></tr>`).join("")+`<tr><td><b>Total</b></td><td><b>${Object.values(ROASTS).reduce((a,b)=>a+b,0)}</b></td></tr>`;
+ $("tixTbl").innerHTML=`<tr><th>Event</th><th>Sold</th><th>Taken</th></tr>`+Object.entries(TIX).map(([k,[n,cap,p]])=>`<tr><td>${k}</td><td>${n} / ${cap}</td><td>£${(n*p).toLocaleString()}</td></tr>`).join("");
+ $("takeTbl").innerHTML=`<tr><th>Collect</th><th>Name</th><th>Order</th></tr>`+TAKE.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td></tr>`).join("");
+ $("tSold").innerHTML=$("soldList").innerHTML;$("tRoast").innerHTML=$("roastTbl").innerHTML;$("tTake").innerHTML=$("takeTbl").innerHTML;
+ $("tSold").querySelectorAll("[data-sold]").forEach(b=>b.onclick=()=>{const n=b.dataset.sold;SOLD.has(n)?SOLD.delete(n):SOLD.add(n);paintOwnerExtras();toast(SOLD.has(n)?n+" hidden from the menu":n+" back on the menu")});
+}
+function stepper(id,v){return `<div class="qty"><button type="button" data-dn="${id}">−</button><b id="q-${id}">${v}</b><button type="button" data-up="${id}">+</button></div>`}
+function wireSteppers(root,obj,cb){root.querySelectorAll("[data-up],[data-dn]").forEach(b=>b.onclick=()=>{const k=b.dataset.up||b.dataset.dn;obj[k]=Math.max(0,(obj[k]||0)+(b.dataset.up?1:-1));root.querySelector("#q-"+CSS.escape(k)).textContent=obj[k];cb&&cb()})}
+function reviewCard(){return `<div class="card"><div class="when">Enjoyed your visit?</div><div class="t">Leave us a Google review</div><div style="font-size:22px;letter-spacing:4px;color:var(--brass);margin:4px 0">★★★★★</div><button class="btn alt" id="rev">Review us on Google</button></div>`}
+function wireReview(){const r=$("rev");if(r)r.onclick=()=>{r.textContent="✓ Thanks! Opening Google reviews…";const n=$("revN");n.textContent=+n.textContent+1}}
+function tickets(name){
+ const [sold,cap,price]=TIX[name];const q={t:2};
+ body.innerHTML=`<h3>${name}</h3><div class="card"><div class="t">£${price} per ${name.includes("quiz")?"person":"ticket"}</div><div style="font-size:13px;color:var(--muted)">${cap-sold} left · ${name.includes("quiz")?"Teams of up to 6":"Live music till late, fizz at midnight"}</div><div style="margin-top:10px">${stepper("t",2)}</div></div><button class="btn" id="buy">Pay £${2*price}</button><button class="btn alt" id="tb">Back</button>`;
+ wireSteppers(body,q,()=>{$("buy").textContent=`Pay £${q.t*price}`});
+ $("tb").onclick=()=>setTab("events");
+ $("buy").onclick=()=>{if(!q.t)return toast("Choose how many");TIX[name][0]+=q.t;paintOwnerExtras();body.innerHTML=`<h3>You're in ✓</h3><div class="ticket"><div class="when">${name}</div><div class="t">${q.t} ${q.t>1?"tickets":"ticket"}</div><div class="qr"></div><div style="font-size:12px;color:var(--muted)">Show this at the bar. Also sent by email.</div></div><button class="btn alt" id="tb2">Back to What's on</button>`;$("tb2").onclick=()=>setTab("events")};
+}
+function takeaway(){
+ const total=()=>tCart.reduce((s,i)=>s+i[1],0);
+ const slots=["17:30","17:45","18:00","18:15","18:30","18:45","19:00","19:15","19:30"];
+ body.innerHTML=`<h3>Takeaway pizza</h3><div style="font-size:13px;color:var(--muted);margin-top:-4px">Order now, collect from the bar. Example menu for the demo.</div>`+
+ PIZZA.map((m,i)=>`<div class="item"><div><div class="t">${m[0]}</div><div class="d">${m[1]}</div><div class="price">£${m[2].toFixed(2)}</div></div><button class="add" data-pz="${i}">+</button></div>`).join("")+
+ `<div class="card"><div class="t">Collection time</div><div class="slots">${slots.map(t=>`<button type="button" data-sl="${t}" class="${t===slot?"on":""}">${t}</button>`).join("")}</div>
+ <label>Name</label><input id="tn" placeholder="Your name"></div>
+ <button class="btn" id="tpay">${tCart.length?`Pay £${total().toFixed(2)} · ${tCart.length} pizza${tCart.length>1?"s":""}`:"Add a pizza to order"}</button><div style="height:20px"></div>`;
+ body.querySelectorAll("[data-pz]").forEach(b=>b.onclick=()=>{const m=PIZZA[b.dataset.pz];tCart.push([m[0],m[2]]);toast(m[0]+" added");const y=body.scrollTop;takeaway();body.scrollTop=y});
+ body.querySelectorAll("[data-sl]").forEach(b=>b.onclick=()=>{slot=b.dataset.sl;const y=body.scrollTop;takeaway();body.scrollTop=y});
+ $("tpay").onclick=()=>{if(!tCart.length)return toast("Add a pizza first");if(!slot)return toast("Pick a collection time");
+  const nm=$("tn").value.trim()||"Guest";TAKE.push([slot,nm,tCart.map(c=>c[0]).join(", ")]);TAKE.sort((a,b)=>a[0]<b[0]?-1:1);paintOwnerExtras();
+  body.innerHTML=`<h3>Order placed ✓</h3><div class="card"><div class="t">Collect at ${slot} from the bar</div><div style="font-size:13px;color:var(--muted)">${tCart.map(c=>c[0]).join(", ")} · £${total().toFixed(2)} paid. We'll text you when it's ready.</div></div>${reviewCard()}<button class="btn alt" id="ta">Back to takeaway</button>`;
+  tCart=[];slot="";$("ta").onclick=()=>setTab("takeaway");wireReview()};
+}
+// owner
+const LIVE=[["4","2× Lantern Amber, 8oz sirloin (peppercorn sauce on the side)","new"],["3","Fish & chips, Coke (no ice)","prep"],["12","Sticky toffee pudding ×2","prep"],["Bar","Local guest ale ×4, Pup sausages 🐾","done"],["5","Steak &amp; ale pie, lemonade","done"]];
+function paintLive(){$("live").innerHTML=LIVE.slice(0,6).map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td><span class="pill p-${l[2]}">${{new:"New",prep:"Preparing",done:"Served"}[l[2]]}</span></td></tr>`).join("");}
+paintLive();
+paintOwnerExtras();
+$("bars").innerHTML=[["Tue",38],["Wed",45],["Thu",52],["Fri",88],["Sat",100],["Sun",74]].map(d=>`<div style="height:${d[1]}%"><span>${d[0]}</span></div>`).join("");
+const BDAYS=["Fri 8 Jan","Sat 9 Jan","Sun 10 Jan","Tue 12 Jan","Wed 13 Jan","Thu 14 Jan","Fri 15 Jan","Sat 16 Jan","Thu 21 Jan"];
+const BOOK=[{d:"Fri 8 Jan",t:"12:30",n:"Hargreaves",p:2,note:"",src:"App",st:"in"},{d:"Fri 8 Jan",t:"13:00",n:"Pickering",p:4,note:"High chair",src:"Phone",st:""},{d:"Fri 8 Jan",t:"18:00",n:"Atkinson",p:6,note:"Birthday 🎂",src:"App",st:""},{d:"Fri 8 Jan",t:"18:30",n:"Walsh",p:2,note:"Dog coming 🐕",src:"App",st:""},{d:"Fri 8 Jan",t:"19:00",n:"Benson",p:4,note:"Nut allergy",src:"Phone",st:""},{d:"Fri 8 Jan",t:"19:30",n:"Dixon",p:8,note:"Acoustic night",src:"App",st:""},{d:"Fri 8 Jan",t:"20:00",n:"Lund",p:2,note:"",src:"Walk-in",st:""},{d:"Sat 9 Jan",t:"12:00",n:"Fell walkers",p:10,note:"Muddy boots, by the fire",src:"Phone",st:""},{d:"Sat 9 Jan",t:"19:00",n:"Cross",p:4,note:"",src:"App",st:""},{d:"Sun 10 Jan",t:"13:00",n:"Holden",p:6,note:"Roasts pre-ordered",src:"App",st:""},{d:"Sun 10 Jan",t:"14:00",n:"Nolan",p:4,note:"Dog coming 🐕",src:"App",st:""}];
+function paintTeam(){
+ const day=$("tDay").value||BDAYS[0];
+ const l=BOOK.filter(b=>b.d===day).sort((a,b)=>a.t<b.t?-1:1);
+ const cov=l.reduce((a,b)=>a+b.p,0);
+ $("tSum").innerHTML=`<b>${l.length}</b> bookings · <b>${cov}</b> covers`;
+ $("covK").textContent=BOOK.filter(b=>b.d===BDAYS[0]).reduce((a,b)=>a+b.p,0);
+ $("tList").innerHTML=l.length?l.map(b=>{const i=BOOK.indexOf(b);return `<div class="bkrow"><div><b>${b.t}</b> · ${b.n} · ${b.p} people<span class="src">${b.src}</span>${b.note?`<div style="font-size:12px;color:var(--muted)">${b.note}</div>`:""}</div><div>${b.st==="in"?'<button class="mini ok">Arrived ✓</button>':b.st==="no"?'<button class="mini no">No-show</button>':`<button class="mini" data-in="${i}">Arrived</button> <button class="mini" data-no="${i}">No-show</button>`}</div></div>`}).join(""):'<div style="font-size:13px;color:var(--muted)">No bookings yet.</div>';
+ $("tList").querySelectorAll("[data-in]").forEach(x=>x.onclick=()=>{BOOK[x.dataset.in].st="in";paintTeam()});
+ $("tList").querySelectorAll("[data-no]").forEach(x=>x.onclick=()=>{BOOK[x.dataset.no].st="no";paintTeam();toast("Marked as no-show")});
+ $("tLive").innerHTML=LIVE.slice(0,6).map((o,i)=>`<tr><td>${o[0]}</td><td>${o[1]}</td><td>${o[2]==="done"?'<span class="pill p-done">Served</span>':`<button class="mini" data-adv="${i}">${o[2]==="new"?"Start":"Served"}</button>`}</td></tr>`).join("");
+ $("tLive").querySelectorAll("[data-adv]").forEach(x=>x.onclick=()=>{const o=LIVE[x.dataset.adv];o[2]=o[2]==="new"?"prep":"done";paintLive();paintTeam()});
+}
+function initTeam(){
+ const opts=BDAYS.map(d=>`<option>${d}</option>`).join("");$("tDay").innerHTML=opts;$("fDay").innerHTML=opts;
+ const tm=[];for(let h=12;h<=21;h++)for(const mm of ["00","30"])tm.push(`${h}:${mm}`);$("fTime").innerHTML=tm.map(t=>`<option ${t==="19:00"?"selected":""}>${t}</option>`).join("");
+ $("tDay").onchange=paintTeam;
+ $("fAdd").onclick=()=>{const n=$("fName").value.trim();if(!n)return toast("Add a name");BOOK.push({d:$("fDay").value,t:$("fTime").value,n,p:parseInt($("fPpl").value),note:$("fNote").value.trim(),src:$("fSrc").value,st:""});$("tDay").value=$("fDay").value;["fName","fTel","fNote"].forEach(k=>$(k).value="");paintTeam();toast("Booking added for "+n)};
+ paintTeam();
+}
+initTeam();
+function view(v){$("phone").hidden=v!=="guest";$("owner").hidden=v!=="owner";$("team").hidden=v!=="team";$("vGuest").classList.toggle("on",v==="guest");$("vOwner").classList.toggle("on",v==="owner");$("vTeam").classList.toggle("on",v==="team");if(v==="team")paintTeam();if(v==="guest"&&document.querySelector("#nav button.on")?.dataset.t==="order")setTab("order");window.scrollTo(0,0)}
+$("vGuest").onclick=()=>view("guest");$("ownBtn").onclick=()=>view("team");$("backBtn").onclick=()=>view("guest");$("vOwner").onclick=()=>view("owner");$("vTeam").onclick=()=>view("team");$("tBack").onclick=()=>view("guest");$("tOwn").onclick=()=>view("owner");
+order();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/pub/sw.js",{scope:"/pub/"}).catch(()=>{});
+</script>
+</body>
+</html>
